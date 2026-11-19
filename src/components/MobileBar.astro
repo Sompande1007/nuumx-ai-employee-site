@@ -26,9 +26,9 @@ const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would li
 <noscript><style>.mbar.is-off{transform:none!important;visibility:visible!important}</style></noscript>
 
 <script>
-  // Hide the bar while a page-level "Book a free demo" (hero, ROI receipt or closing CTA) is visible.
+  // Hide the bar while a page-level "Book a free demo" (hero, Meet Nia, ROI receipt or closing CTA) is visible.
   const bar = document.querySelector<HTMLElement>('.mbar');
-  const targets = [document.querySelector('#hero .btn-primary'), document.querySelector('#roi .roi-cta'), document.getElementById('demo')].filter(Boolean) as Element[];
+  const targets = [document.querySelector('#hero .btn-primary'), document.querySelector('#nia .btn-primary'), document.querySelector('#roi .roi-cta'), document.getElementById('demo')].filter(Boolean) as Element[];
   if (bar && targets.length && 'IntersectionObserver' in window) {
     const seen = new Set<Element>();
     const io = new IntersectionObserver((entries) => {

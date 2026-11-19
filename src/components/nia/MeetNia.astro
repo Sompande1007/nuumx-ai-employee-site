@@ -1,0 +1,48 @@
+---
+// Meet Nia: introduces the AI Employee just before How it works, where she works Priya's lead on the phone. Her voice
+// orb (a sphere of points that stretch out on glowing lines as she speaks, inside a dark glass lens) is the play button
+// for a short sample call; captions fill in word by word under it. Screen readers get the whole call as a plain list. Copy lives in src/data/nia.ts.
+// The voice is a placeholder until Nia's real recording exists (see NIA.audio).
+import { Icon } from 'astro-icon/components';
+import '../../styles/nia.css';
+import { NIA as N } from '../../data/nia';
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+---
+<section class="nia ribbed" id="nia" aria-labelledby="niaTitle">
+  <div class="nia-in">
+    <p class="nia-eyebrow">{N.eyebrow}</p>
+    <h2 id="niaTitle">{N.title} <span>{N.titleSoft}</span></h2>
+    <p class="nia-lede">{N.lede}</p>
+
+    <button class="nia-orb" type="button" aria-pressed="false" aria-label="Play a sample call with Nia" data-track="nia_play">
+      <canvas aria-hidden="true"></canvas>
+      <span class="nia-play" aria-hidden="true"><b></b></span>
+    </button>
+
+    <div class="nia-tl" aria-hidden="true"><span class="nia-t0">0:00</span><i></i><span>{mmss(N.length)}</span></div>
+    <div class="nia-cap" aria-hidden="true"><p class="nia-idle">{N.idle}</p></div>
+    {!N.audio && <span class="nia-ph">{N.placeholder}</span>}
+    {N.audio && <audio src={N.audio} preload="none"></audio>}
+
+    <ul class="sr-only" aria-label="The sample call, as text">
+      {N.call.map((l) => <li>{l.who}: {l.text}</li>)}
+    </ul>
+
+    <div class="nia-row">
+      <button class="btn-primary" type="button" data-open="demo" data-track="nia_demo">{N.demo}</button>
+      <button class="nia-call" type="button" data-open="call" data-track="nia_call">
+        <span class="nia-call-ic glass"><Icon name="material-symbols:call-outline" class="icon" /></span>{N.callMe}
+      </button>
+    </div>
+
+    <ul class="nia-facts">
+      {N.facts.map((f) => <li><b>{f.big}</b><span>{f.label}</span></li>)}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { startMeetNia } from '../../scripts/nia';
+  startMeetNia();
+</script>
