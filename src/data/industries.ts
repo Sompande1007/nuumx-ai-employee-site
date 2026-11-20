@@ -19,7 +19,5 @@ export const INDUSTRIES = {
   // what screen readers hear once, instead of the moving phrases
   summary: 'Nia turns every enquiry into a customer: interior design enquiries into scheduled design consultations, property enquiries into scheduled site visits, admission enquiries into counselling appointments, patient enquiries into confirmed appointments, loan enquiries into submitted applications, policy renewals into renewals on time, and course enquiries into enrolment conversations.',
   supporting: 'Whatever you sell, Nia learns your products, prices and scripts during onboarding, then works every lead the same way: chat, call, WhatsApp, email and CRM.',
-  call: 'Get a call from Nia',
-  callLong: ', as your customer would',
   small: 'Don’t see your industry? Nia is trained on yours during onboarding.'
 } as const;

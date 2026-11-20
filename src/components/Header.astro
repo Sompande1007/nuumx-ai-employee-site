@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import wordmark from '../assets/nuumx-wordmark.png';
 import { SITE } from '../config/site';
-import NiaMark from './nia/NiaMark.astro';
 ---
 <header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="nuumx home">
@@ -12,10 +11,6 @@ import NiaMark from './nia/NiaMark.astro';
     {SITE.nav.map((item) => <a href={item.href} data-track={item.track}>{item.label}</a>)}
   </nav>
   <div class="nav-end">
-    <!-- Nia's live status: also a way to ask her to call -->
-    <button class="nav-nia" type="button" data-open="call" data-track="nav_nia" aria-label="Nia is online. Get a call from Nia">
-      <NiaMark size={30} /><b>Nia</b><i aria-hidden="true"></i><span>online</span>
-    </button>
     <button class="nav-cta" type="button" data-open="demo" data-track="nav_demo">Book a free demo</button>
   </div>
 </header>
@@ -31,13 +26,6 @@ import NiaMark from './nia/NiaMark.astro';
   .links a:hover{color:var(--ink);background:rgba(255,255,255,.7)}
   .links a[aria-current="true"]{color:var(--ink);background:#fff;box-shadow:0 2px 8px -4px rgba(30,40,58,.3)}
   .nav-end{justify-self:end;display:flex;align-items:center;gap:10px}
-  .nav-nia{display:none;align-items:center;gap:7px;min-height:38px;padding:3px 14px 3px 3px;border-radius:999px;border:1px solid #fff;background:rgba(255,255,255,.75);box-shadow:0 6px 16px -12px rgba(30,40,58,.5);font:inherit;font-size:13.5px;color:var(--ink);white-space:nowrap;cursor:pointer;transition:background .2s}
-  .nav-nia:hover{background:#fff}
-  .nav-nia b{font-weight:500}
-  .nav-nia i{width:7px;height:7px;border-radius:50%;background:var(--nx-teal);box-shadow:0 0 0 3px var(--nx-teal-soft)}
-  .nav-nia span{font-size:12.5px;color:var(--muted)}
-  .nav-nia:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-  @media (min-width:1180px){ .nav-nia{display:inline-flex} }
   .nav-cta{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--nx-grad);box-shadow:0 10px 24px -14px rgba(6,90,90,.65);color:var(--paper);font-weight:500;font-size:13.5px;white-space:nowrap;transition:transform .2s var(--ease-out)}
   .nav-cta:hover{transform:translateY(-1px)}
   .nav-cta:active{transform:translateY(1px)}

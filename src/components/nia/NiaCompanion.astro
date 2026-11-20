@@ -1,7 +1,7 @@
 ---
-// Nia stays with the visitor on laptops and tablets: a small dark pill in the corner with her orb and a way to get a
-// call. It comes in once the hero has gone, and steps aside where a section already shows her or where it would cover
-// figures (Meet Nia, It frees them, ROI, the final panel, the footer) and while the lead form is open. Phones get the same through the bottom bar instead (see MobileBar).
+// The one sticky "Get a call" on laptops and tablets: a small dark pill in the corner with Nia's orb. It comes in once the
+// hero has gone, and steps aside in Meet Nia (which has its own call button under her orb), where it would cover figures
+// (It frees them, ROI) and while the lead form is open. Phones keep their own sticky bar (see MobileBar).
 import NiaMark from './NiaMark.astro';
 ---
 <aside class="nia-comp" aria-label="Nia" hidden>
@@ -24,11 +24,10 @@ import NiaMark from './NiaMark.astro';
 </style>
 
 <script>
-  // Shown once the hero is out of view; hidden while Meet Nia, It frees them, ROI, the final panel or the footer is on screen, and while
-  // the lead form is open (it locks scrolling with nx:scroll-lock).
+  // Shown once the hero is out of view; hidden while Meet Nia, It frees them or ROI is on screen, and while the lead form
+  // is open (it locks scrolling with nx:scroll-lock).
   const el = document.querySelector<HTMLElement>('.nia-comp');
-  const hero = document.getElementById('hero'), stops = ['nia', 'frees', 'roi', 'demo'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-  const foot = document.querySelector('footer');
+  const hero = document.getElementById('hero'), stops = ['nia', 'frees', 'roi'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
   if (el && hero && 'IntersectionObserver' in window) {
     el.hidden = false;
     let heroIn = true, locked = false;
@@ -36,7 +35,7 @@ import NiaMark from './NiaMark.astro';
     const sync = () => el.classList.toggle('is-on', !heroIn && !locked && inView.size === 0);
     new IntersectionObserver(([e]) => { heroIn = e.isIntersecting; sync(); }).observe(hero);
     const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target))); sync(); }, { threshold: .15 });
-    stops.forEach((s) => io.observe(s)); if (foot) io.observe(foot);
+    stops.forEach((s) => io.observe(s));
     addEventListener('nx:scroll-lock', () => { locked = true; sync(); });
     addEventListener('nx:scroll-unlock', () => { locked = false; sync(); });
   }

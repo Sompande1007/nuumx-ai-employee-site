@@ -12,7 +12,6 @@ const hour = (h: number) => {
   return `${Math.floor(x)}${x % 1 ? ':30' : ''} ${h >= 12 ? 'pm' : 'am'}`;
 };
 const pos = (s: number, d: number) => `--s:${s - F.start};--d:${d}`;
-import NiaMark from '../nia/NiaMark.astro';
 ---
 <section class="fr" id="frees" aria-labelledby="frTitle">
   <div class="fr-in">
@@ -39,7 +38,7 @@ import NiaMark from '../nia/NiaMark.astro';
         </div>
       </div>
       <div class="fr-riya">
-        <div class="fr-rtop"><h3><NiaMark size={26} dark />{F.riyaTitle}</h3><p>{F.riyaSub}</p></div>
+        <div class="fr-rtop"><h3>{F.riyaTitle}</h3><p>{F.riyaSub}</p></div>
         <ul class="fr-tasks">
           {F.tasks.map((t) => <li class="fr-task" data-t={t.id} data-n={F.busy.filter((b) => b[4] === t.id).length}><span class="fr-ck">✓</span>{t.label}<span class="fr-n">0</span></li>)}
         </ul>

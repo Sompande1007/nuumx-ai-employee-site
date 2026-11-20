@@ -4,11 +4,11 @@
 // glowing lines as she speaks, inside a dark glass lens) reacts and captions fill in word by word. A small button beside
 // the progress line pauses, plays or replays it (tapping the orb does the same). Screen readers get the whole call as a plain list. Copy lives in src/data/nia.ts.
 // The voice is a placeholder until Nia's real recording exists (see NIA.audio).
+import { Icon } from 'astro-icon/components';
 import '../../styles/nia.css';
 import { NIA as N } from '../../data/nia';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-import NiaMark from './NiaMark.astro';
 ---
 <section class="nia ribbed" id="nia" aria-labelledby="niaTitle">
   <div class="nia-in">
@@ -33,7 +33,7 @@ import NiaMark from './NiaMark.astro';
     <div class="nia-row">
       <button class="btn-primary" type="button" data-open="demo" data-track="nia_demo">{N.demo}</button>
       <button class="nia-call" type="button" data-open="call" data-track="nia_call">
-        <NiaMark size={40} class="nia-call-ic" />{N.callMe}
+        <span class="nia-call-ic glass"><Icon name="material-symbols:call-outline" class="icon" /></span>{N.callMe}
       </button>
     </div>
 

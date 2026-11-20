@@ -8,7 +8,6 @@ import { FAQ, FAQ_HEAD as H } from '../../data/faq';
 import { LEADS } from '../../config/site';
 const wa = String(LEADS.whatsapp || '').replace(/\D/g, '');
 const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I have a question about the nuumx AI Employee.')}` : '';
-import NiaMark from '../nia/NiaMark.astro';
 ---
 <section class="faq ribbed" id="faq" aria-labelledby="faqTitle">
   <div class="faq-in">
@@ -19,7 +18,6 @@ import NiaMark from '../nia/NiaMark.astro';
         <p class="faq-ask-t">{H.askTitle}</p>
         <p class="faq-ask-b">{H.askBody}</p>
         <div class="faq-ask-a">
-          <button class="faq-call" type="button" data-open="call" data-track="faq_call"><NiaMark size={26} dark />Get a call from Nia</button>
           {waHref && <a class="faq-wa" href={waHref} target="_blank" rel="noopener" data-track="faq_whatsapp"><Icon name="material-symbols:chat-outline" />WhatsApp us</a>}
         </div>
       </div>

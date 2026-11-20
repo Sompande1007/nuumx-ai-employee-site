@@ -6,7 +6,7 @@ export const FAQ_HEAD = {
   titleSoft: 'answered.',
   lede: 'The things owners ask us most before they hire Nia.',
   askTitle: 'Still have a question?',
-  askBody: 'Talk to a person, or let Nia call you and answer it herself.'
+  askBody: 'Message us on WhatsApp and a person from our team will answer.'
 };
 
 export const FAQ = [

@@ -3,10 +3,10 @@
 // phrases sit on frosted tiles; Nia deletes each phrase and types the next at a human rhythm, industry after industry,
 // ending on "every enquiry into a customer". A small button in the corner pauses it.
 // Screen readers get one complete summary instead of the moving words. Copy lives in src/data/industries.ts.
+import { Icon } from 'astro-icon/components';
 import '../../styles/industries.css';
 import { INDUSTRIES as D } from '../../data/industries';
 const first = D.beats[0];
-import NiaMark from '../nia/NiaMark.astro';
 ---
 <section class="ind ribbed" id="industries" aria-labelledby="indTitle">
   <div class="ind-in">
@@ -21,9 +21,6 @@ import NiaMark from '../nia/NiaMark.astro';
     </h2>
     <p class="ind-sup">{D.supporting}</p>
     <div class="ind-cta">
-      <button class="ind-call" type="button" data-open="call" data-track="industries_call">
-        <NiaMark size={42} class="ind-ic" /><span>{D.call}<span class="ind-long">{D.callLong}</span></span>
-      </button>
       <span class="ind-small">{D.small}</span>
     </div>
   </div>
