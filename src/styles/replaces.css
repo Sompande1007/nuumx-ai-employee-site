@@ -24,7 +24,7 @@
 .wr-spec thead .wr-r{padding-left:clamp(20px,2.4vw,32px)}
 .wr-pill{display:inline-flex;padding:5px 12px;border-radius:999px;font-weight:500;font-size:12.5px}
 .wr-spec thead .wr-t .wr-pill{background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--muted)}
-.wr-spec thead .wr-r .wr-pill{background:var(--ink);color:#fff}
+.wr-spec thead .wr-r .wr-pill{background:var(--nx-grad);color:#fff}
 .wr-spec tbody th,.wr-spec tbody td{height:clamp(62px,8.6svh,92px);padding:0;border-top:1px solid var(--line);vertical-align:middle}
 .wr-spec tbody th{font-weight:400;font-size:15px;color:var(--ink-2)}
 .wr-spec tbody .wr-r{padding-left:clamp(20px,2.4vw,32px);border-top-color:rgba(14,16,19,.07)}

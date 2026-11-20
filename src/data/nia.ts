@@ -9,7 +9,7 @@ export const NIA = {
   title: 'This is Nia.',
   titleSoft: 'Hear her work a lead.',
   lede: 'An enquiry comes in at 11:40 pm. Nia calls back in two minutes, already knows what Priya asked, and books the site visit.',
-  idle: 'Press the orb to hear Nia call Priya back at 11:42 pm.',
+  idle: 'Nia calls Priya back at 11:42 pm.',
   placeholder: 'Placeholder voice · real sample coming',
   demo: 'Book a free demo',
   callMe: 'Get a call from Nia',

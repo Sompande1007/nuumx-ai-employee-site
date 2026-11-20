@@ -1,0 +1,11 @@
+---
+// Nia's orb, small: drawn and animated by startNiaMarks (src/scripts/nia-orb.ts). `dark` draws the bare glow for dark
+// sections; otherwise the glass lens for light ones. Decorative: the text next to it always says "Nia".
+interface Props { size: number; dark?: boolean; class?: string }
+const { size, dark = false, class: cls } = Astro.props;
+---
+<span class:list={['nia-mark', cls]} style={`--s:${size}px`} data-dark={dark ? '' : undefined} aria-hidden="true"><canvas></canvas></span>
+<style>
+  .nia-mark{display:inline-block;flex:none;width:var(--s);height:var(--s);vertical-align:middle}
+  .nia-mark canvas{display:block;width:100%;height:100%}
+</style>

@@ -7,16 +7,18 @@ import { FINAL_CTA as C } from '../../data/final-cta';
 import { LEADS } from '../../config/site';
 const wa = String(LEADS.whatsapp || '').replace(/\D/g, '');
 const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would like a demo of the nuumx AI Employee.')}` : '';
+import NiaMark from '../nia/NiaMark.astro';
 ---
 <section class="fc" id="demo" aria-labelledby="fcTitle">
   <div class="fc-in">
     <div class="fc-panel">
+      <NiaMark size={132} dark class="fc-orb" />
       <span class="fc-eyebrow">{C.eyebrow}</span>
       <h2 id="fcTitle">{C.title}<br /><span>{C.titleSoft}</span></h2>
       <p class="fc-lede">{C.lede}</p>
       <div class="fc-actions">
         <button class="fc-primary" type="button" data-open="demo" data-track="final_demo">{C.primary}<Icon name="material-symbols:arrow-forward" class="fc-arrow" /></button>
-        <button class="fc-secondary" type="button" data-open="call" data-track="final_call"><span class="fc-ic"><Icon name="material-symbols:call-outline" /></span>{C.secondary}</button>
+        <button class="fc-secondary" type="button" data-open="call" data-track="final_call"><NiaMark size={44} dark class="fc-ic" />{C.secondary}</button>
       </div>
       {waHref && <a class="fc-wa" href={waHref} target="_blank" rel="noopener" data-track="final_whatsapp"><Icon name="material-symbols:chat-outline" />{C.whatsapp}</a>}
       <ul class="fc-facts">{C.facts.map((f) => <li>{f}</li>)}</ul>

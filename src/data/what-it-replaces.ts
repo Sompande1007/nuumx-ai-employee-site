@@ -5,6 +5,7 @@ export const REPLACES = {
   title: 'It replaces the busywork.',
   titleSoft: 'Not your people.',
   lede: 'Your team spends its day dialling, chasing and typing. Here is the same work, compared.',
+  niaSays: "Five tools each kept part of Priya's story. I keep all of it, from her first chat to the booked visit.",
   today: 'Today',
   riya: 'With Nia',
   rows: [

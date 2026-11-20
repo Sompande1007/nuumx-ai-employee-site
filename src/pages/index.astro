@@ -14,6 +14,7 @@ import FinalCta from '../components/closing/FinalCta.astro';
 import Faq from '../components/closing/Faq.astro';
 import Footer from '../components/closing/Footer.astro';
 import MobileBar from '../components/MobileBar.astro';
+import NiaCompanion from '../components/nia/NiaCompanion.astro';
 import LeadDialog from '../components/LeadDialog.astro';
 ---
 <Base>
@@ -33,10 +34,13 @@ import LeadDialog from '../components/LeadDialog.astro';
   </main>
   <Footer />
   <MobileBar />
+  <NiaCompanion />
   <LeadDialog />
 </Base>
 
 <script>
   import { initClickTracking } from '../scripts/analytics';
+  import { startNiaMarks } from '../scripts/nia-orb';
   initClickTracking();
+  startNiaMarks();
 </script>

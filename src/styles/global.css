@@ -8,6 +8,8 @@
   --ui:'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --app:'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ease-out:cubic-bezier(.16,1,.3,1);
+  /* the nuumx X gradient, used as an accent only (buttons, small tags, lines, highlights), never as a section or panel background */
+  --nx-grad:linear-gradient(120deg,#006850 0%,#006060 45%,#104080 100%); --nx-teal:#0A6E66; --nx-teal-soft:rgba(10,110,102,.12);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -21,7 +23,7 @@ img{max-width:100%}
 .icon{width:1em;height:1em;flex:none}
 
 /* Buttons */
-.btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:500;box-shadow:0 14px 30px -16px rgba(14,16,19,.55);transition:transform .2s var(--ease-out)}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border:0;border-radius:999px;background:var(--nx-grad);color:var(--paper);font-size:15px;font-weight:500;box-shadow:0 14px 30px -16px rgba(6,90,90,.6);transition:transform .2s var(--ease-out)}
 .btn-primary:hover{transform:translateY(-1px)}
 .btn-primary:active{transform:translateY(1px)}
 .btn-primary:disabled{opacity:.6;cursor:progress}

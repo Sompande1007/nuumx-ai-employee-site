@@ -3,17 +3,17 @@
    Phones and tablets in portrait: shown once the script adds .is-mpinned (see the block at the end).
    Phone styles (hw-phone, hw-scr, hw-sc, hw-banner...) come from how.css. */
 
-.hx-wm,.hx-stage,.hm-chip{display:none}
+.hx-wm,.hx-stage,.hm-chip,.hx-chans{display:none}
 
 /* the five channels as icons, joined by a line: done ones outlined in ink, the current one filled in its colour (--c),
    the rest faint. The script moves .is-on / .is-done; the badge in each callout names the channel. */
 .hx-jr{display:flex;align-items:center;margin-bottom:4px}
 .hx-jr i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#9AA0A9;background:rgba(255,255,255,.8);border:1px solid rgba(14,16,19,.12);
   transition:color .4s,background-color .4s,border-color .4s,box-shadow .4s,transform .5s var(--ease-out)}
-.hx-jr i.is-done{color:var(--ink);background:#fff;border-color:var(--ink)}
+.hx-jr i.is-done{color:var(--nx-teal);background:#fff;border-color:var(--nx-teal)}
 .hx-jr i.is-on{color:#fff;background:var(--c);border-color:transparent;transform:scale(1.2);box-shadow:0 8px 18px -8px var(--c)}
 .hx-jr b{flex:none;width:24px;height:1.5px;background:rgba(14,16,19,.15);transition:background-color .4s}
-.hx-jr b:has(+ i:is(.is-on,.is-done)){background:var(--ink)}
+.hx-jr b:has(+ i:is(.is-on,.is-done)){background:var(--nx-teal)}
 .hx-badge{display:inline-flex;align-items:center;gap:10px;margin:14px 0 0;padding:4px 16px 4px 4px;border-radius:999px;background:#fff;border:1px solid rgba(14,16,19,.1);box-shadow:0 8px 20px -12px rgba(30,40,58,.4);font-size:17px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
 .hx-badge span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:17px}
 
@@ -25,6 +25,10 @@
 
   .hw.is-pinned .hx-stage{--ph:clamp(420px,calc(100dvh - 210px),660px);--hs:calc(var(--ph) / 684px);
     position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(64px + 4vh) 0 3vh}
+  /* laptops: the journey bar spans a little wider than the phone, with longer links and larger icons */
+  .hw.is-pinned .hx-jr{width:calc(332px * var(--hs) + 140px);margin-bottom:8px}
+  .hw.is-pinned .hx-jr b{flex:1;width:auto}
+  .hw.is-pinned .hx-jr i{width:34px;height:34px;font-size:17px}
   .hx-phone-box{position:relative;flex:none;width:calc(332px * var(--hs));height:calc(684px * var(--hs))}
   .hx-phone-box .hw-phone{--ps:var(--hs);position:absolute;left:0;top:0}
 
@@ -38,10 +42,28 @@
   .hx-note h3{margin-top:10px;font-weight:500;font-size:clamp(24px,2.1vw,32px);line-height:1.12;letter-spacing:-.03em}
   .hx-txt{margin-top:8px;font-size:15.5px;line-height:1.55;color:var(--muted)}
 
+  /* the channel, shown large on the other side of the phone from the callout, beside Nia's orb (the callout's own badge
+     is hidden here; phones keep it) */
+  .hw.is-pinned .hx-badge{display:none}
+  .hw.is-pinned .hx-chans{display:block}
+  .hx-chans{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
+  .hx-chan{position:absolute;top:calc(50% + 2vh);display:flex;flex-direction:column;gap:14px;width:min(320px,22vw);opacity:0;transform:translateY(-50%) translateY(10px);
+    transition:opacity .5s var(--ease-out),transform .7s var(--ease-out)}
+  .hx-chan.is-on{opacity:1;transform:translateY(-50%)}
+  .hx-chan-top{display:flex;align-items:center;gap:12px}
+  .hx-chan.hx-l{align-items:flex-end;text-align:right}
+  .hx-chan.hx-l .hx-chan-top{flex-direction:row-reverse}
+  .hx-chan canvas{width:84px;height:84px;flex:none}
+  .hx-tag{display:inline-flex;align-items:center;gap:8px;padding:3px 13px 3px 3px;border-radius:999px;background:#fff;border:1px solid rgba(14,16,19,.1);box-shadow:0 8px 20px -12px rgba(30,40,58,.4);font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}
+  .hx-tag>span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:15px}
+  .hx-chan blockquote{margin:0;padding:16px 20px;border-radius:20px;background:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.75));border:1px solid #fff;box-shadow:0 24px 50px -30px rgba(30,40,58,.5);
+    font-size:clamp(16px,1.25vw,18px);line-height:1.4;letter-spacing:-.015em;color:var(--ink);text-align:left;text-wrap:pretty}
+  .hx-chan blockquote small{display:block;margin-top:8px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--nx-teal)}
+
   /* the hairline, drawn by the script from the callout to the edge of the phone */
   .hx-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
-  .hx-line path{fill:none;stroke:rgba(14,16,19,.55);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
-  .hx-line circle{fill:#fff;stroke:var(--ink);stroke-width:1.5;opacity:0}
+  .hx-line path{fill:none;stroke:var(--nx-teal);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+  .hx-line circle{fill:#fff;stroke:var(--nx-teal);stroke-width:1.5;opacity:0}
   /* the part of the screen the callout describes: a soft mist ring */
   .hx-phone-box :is(.hw-mb,.hw-cc,.hw-slots,.hw-inv,.hw-note){transition:box-shadow .7s var(--ease-out)}
   .hx-phone-box .hx-hl{box-shadow:0 0 0 2px rgba(90,106,158,.55),0 0 0 7px rgba(90,106,158,.12)}

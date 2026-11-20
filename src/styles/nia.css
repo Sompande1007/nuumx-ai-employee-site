@@ -1,26 +1,30 @@
 /* Meet Nia (just before How it works): centred introduction, her voice orb as the play button, captions under it. */
 .nia{background:var(--bg);scroll-margin-top:72px;--mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace}
 .nia-in{max-width:980px;margin:0 auto;padding:clamp(80px,11svh,136px) clamp(16px,4vw,48px) clamp(64px,9svh,110px);display:grid;justify-items:center;gap:22px;text-align:center}
-.nia-eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nia-eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--nx-teal)}
 .nia h2{max-width:16ch;font-weight:500;font-size:clamp(36px,min(4.6vw,7.4svh),64px);line-height:1.02;letter-spacing:-.05em;text-wrap:balance}
 .nia h2 span{color:var(--faint)}
 .nia-lede{max-width:44ch;font-size:clamp(15.5px,1.2vw,18px);line-height:1.55;color:var(--muted);text-wrap:pretty}
 
-/* the orb: a canvas drawn by the script; the button around it plays and pauses the sample */
-.nia-orb{--s:min(320px,72vw);position:relative;width:var(--s);height:var(--s);margin:14px 0 4px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center}
+/* the orb: a canvas drawn by the script, nothing on top of it; tapping it pauses or plays (the button below does too) */
+.nia-orb{--s:min(320px,72vw);width:var(--s);height:var(--s);margin:14px 0 4px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .nia-orb canvas{width:100%;height:100%;display:block}
-.nia-play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.nia-play b{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);box-shadow:0 14px 30px -12px rgba(5,30,40,.6);transition:opacity .4s,transform .4s var(--ease-out)}
-.nia-play b::before{content:"";margin-left:4px;border-left:15px solid var(--ink);border-top:9px solid transparent;border-bottom:9px solid transparent}
-.nia-orb[aria-pressed="true"] .nia-play b{opacity:0;transform:scale(.8)}
-.nia-orb[aria-pressed="true"]:is(:hover,:focus-visible) .nia-play b{opacity:1;transform:none}
-.nia-orb[aria-pressed="true"] .nia-play b::before{margin:0;width:14px;height:16px;border:0;background:linear-gradient(90deg,var(--ink) 0 35%,transparent 35% 65%,var(--ink) 65%)}
-.nia-orb:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+
+/* the small play / pause / replay button, beside the progress line */
+.nia-ctl{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(14,16,19,.12);background:#fff;color:var(--ink);font-family:var(--ui);font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;cursor:pointer;box-shadow:0 6px 16px -12px rgba(30,40,58,.5)}
+.nia-ctl:hover{border-color:rgba(14,16,19,.24)}
+.nia-ctl:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.nia-ic{width:12px;height:12px;display:grid;place-items:center}
+.nia-ic::before{content:"";border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:2px}
+.nia-ctl[data-state="pause"] .nia-ic::before{width:9px;height:11px;margin:0;border:0;background:linear-gradient(90deg,currentColor 0 35%,transparent 35% 65%,currentColor 65%)}
+.nia-ctl[data-state="replay"] .nia-ic::before{width:9px;height:9px;margin:0;border:1.6px solid currentColor;border-right-color:transparent;border-radius:50%;background:none}
+.nia-ctl[data-state="sound"] .nia-ic::before{width:10px;height:10px;margin:0;border:0;background:currentColor;clip-path:polygon(0 30%,35% 30%,75% 0,75% 100%,35% 70%,0 70%)}
+@media (pointer:coarse){.nia-ctl{min-height:44px}}
 
 /* progress and captions */
-.nia-tl{display:flex;align-items:center;gap:12px;width:min(420px,100%);font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nia-tl{display:flex;align-items:center;gap:12px;width:min(480px,100%);font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .nia-tl i{flex:1;height:2px;border-radius:2px;background:rgba(14,16,19,.1);position:relative;overflow:hidden}
-.nia-tl i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--ink)}
+.nia-tl i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--nx-grad)}
 .nia-cap{display:grid;gap:10px;align-content:start;width:min(640px,100%);min-height:128px}
 .nia-cap p{font-size:clamp(18px,1.7vw,22px);line-height:1.45;letter-spacing:-.015em;color:var(--ink);text-wrap:pretty;transition:opacity .4s}
 .nia-cap p.old{opacity:.32}
@@ -33,6 +37,7 @@
 .nia-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 22px}
 .nia-call{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0;border:0;background:none;font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}
 .nia-call-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.nia-call-ic.nia-mark{background:none;border:0;box-shadow:none}
 
 .nia-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:22px 0 0;padding:0;list-style:none;text-align:left;border-top:1px solid rgba(14,16,19,.1)}
 .nia-facts li{display:grid;gap:2px;padding:16px 16px 0 0}
@@ -44,4 +49,4 @@
   .nia-facts li:nth-child(3){padding-left:0;border-left:0}
   .nia-facts li:nth-child(n+3){margin-top:14px;border-top:1px solid rgba(14,16,19,.1)}
 }
-@media (prefers-reduced-motion:reduce){.nia-play b,.nia-cap p,.nia-cap .w{transition:none}}
+@media (prefers-reduced-motion:reduce){.nia-cap p,.nia-cap .w{transition:none}}

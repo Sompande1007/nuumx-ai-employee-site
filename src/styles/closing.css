@@ -19,12 +19,15 @@
 .fc-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 22px;margin-top:clamp(28px,5svh,40px)}
 .fc-primary{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 30px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer;
   box-shadow:0 0 0 6px rgba(255,255,255,.08),0 18px 40px -14px rgba(140,154,200,.6);transition:transform .2s var(--ease-out),box-shadow .3s}
-.fc-primary .fc-arrow{font-size:19px;transition:transform .25s var(--ease-out)}
+.fc-primary .fc-arrow{color:var(--nx-teal);font-size:19px;transition:transform .25s var(--ease-out)}
 .fc-primary:hover{transform:translateY(-1px);box-shadow:0 0 0 8px rgba(255,255,255,.1),0 22px 46px -14px rgba(140,154,200,.7)}
 .fc-primary:hover .fc-arrow{transform:translateX(3px)}
 .fc-secondary{display:inline-flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:#fff;font:inherit;font-size:15px;cursor:pointer}
 .fc-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);transition:background .2s}
 .fc-secondary:hover .fc-ic{background:rgba(255,255,255,.14)}
+.fc-ic.nia-mark{background:none;border:0}
+.fc-panel .fc-orb{display:block;margin:-12px auto 14px}
+.faq-call .nia-mark{margin-left:-8px}
 .fc-wa{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;margin-top:12px;font-size:14px;color:#AEB3BD;text-decoration:none}
 .fc-wa:hover{color:#fff}
 .fc-wa svg{font-size:16px}
@@ -46,7 +49,7 @@
 .faq-ask-b{margin-top:4px;font-size:14px;line-height:1.5;color:var(--muted)}
 .faq-ask-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .faq-call,.faq-wa{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
-.faq-call{border:0;background:var(--ink);color:#fff}
+.faq-call{border:0;background:var(--nx-grad);color:#fff}
 .faq-wa{border:1px solid rgba(14,16,19,.14);background:#fff;color:var(--ink)}
 .faq-call svg,.faq-wa svg{font-size:17px}
 .faq-wa svg{color:var(--wa)}

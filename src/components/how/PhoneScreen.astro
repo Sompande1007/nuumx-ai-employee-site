@@ -9,6 +9,7 @@ interface Props { step: number }
 const { step } = Astro.props;
 const bar = (time: string, light = false) => ({ time, light });
 const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), bar('9:00')][step];
+import NiaMark from '../nia/NiaMark.astro';
 ---
 {step === 0 && (
   <div class="hw-sc hw-sc--chat">
@@ -16,7 +17,7 @@ const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), 
     <p class="hw-url">interiorstudio.in</p>
     <p class="hw-site">Interiors that<br />feel like you.</p>
     <div class="hw-sheet">
-      <div class="hw-sh"><span class="hw-av hw-av--ink">N</span><span><b>Nia</b><small>Interior Studio · online</small></span></div>
+      <div class="hw-sh"><NiaMark size={32} class="hw-av-nia" /><span><b>Nia</b><small>Interior Studio · online</small></span></div>
       <div class="hw-msgs">
         <p class="hw-mb hw-mb--me">What would a 3BHK cost?</p>
         <p class="hw-mb hw-mb--them">Usually ₹6-9 lakh in Pune. Shall I call you in 2 minutes to plan it?</p>

@@ -1,13 +1,14 @@
 ---
-// Meet Nia: introduces the AI Employee just before How it works, where she works Priya's lead on the phone. Her voice
-// orb (a sphere of points that stretch out on glowing lines as she speaks, inside a dark glass lens) is the play button
-// for a short sample call; captions fill in word by word under it. Screen readers get the whole call as a plain list. Copy lives in src/data/nia.ts.
+// Meet Nia: introduces the AI Employee just before How it works, where she works Priya's lead on the phone. A short
+// sample call plays by itself once the section is on screen: her voice orb (a sphere of points that stretch out on
+// glowing lines as she speaks, inside a dark glass lens) reacts and captions fill in word by word. A small button beside
+// the progress line pauses, plays or replays it (tapping the orb does the same). Screen readers get the whole call as a plain list. Copy lives in src/data/nia.ts.
 // The voice is a placeholder until Nia's real recording exists (see NIA.audio).
-import { Icon } from 'astro-icon/components';
 import '../../styles/nia.css';
 import { NIA as N } from '../../data/nia';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+import NiaMark from './NiaMark.astro';
 ---
 <section class="nia ribbed" id="nia" aria-labelledby="niaTitle">
   <div class="nia-in">
@@ -15,12 +16,12 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
     <h2 id="niaTitle">{N.title} <span>{N.titleSoft}</span></h2>
     <p class="nia-lede">{N.lede}</p>
 
-    <button class="nia-orb" type="button" aria-pressed="false" aria-label="Play a sample call with Nia" data-track="nia_play">
-      <canvas aria-hidden="true"></canvas>
-      <span class="nia-play" aria-hidden="true"><b></b></span>
-    </button>
+    <button class="nia-orb" type="button" tabindex="-1" aria-hidden="true" data-track="nia_orb"><canvas></canvas></button>
 
-    <div class="nia-tl" aria-hidden="true"><span class="nia-t0">0:00</span><i></i><span>{mmss(N.length)}</span></div>
+    <div class="nia-tl">
+      <button class="nia-ctl" type="button" data-track="nia_play"><span class="nia-ic" aria-hidden="true"></span><span class="nia-lbl">Play</span></button>
+      <span class="nia-t0" aria-hidden="true">0:00</span><i aria-hidden="true"></i><span aria-hidden="true">{mmss(N.length)}</span>
+    </div>
     <div class="nia-cap" aria-hidden="true"><p class="nia-idle">{N.idle}</p></div>
     {!N.audio && <span class="nia-ph">{N.placeholder}</span>}
     {N.audio && <audio src={N.audio} preload="none"></audio>}
@@ -32,7 +33,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).
     <div class="nia-row">
       <button class="btn-primary" type="button" data-open="demo" data-track="nia_demo">{N.demo}</button>
       <button class="nia-call" type="button" data-open="call" data-track="nia_call">
-        <span class="nia-call-ic glass"><Icon name="material-symbols:call-outline" class="icon" /></span>{N.callMe}
+        <NiaMark size={40} class="nia-call-ic" />{N.callMe}
       </button>
     </div>
 

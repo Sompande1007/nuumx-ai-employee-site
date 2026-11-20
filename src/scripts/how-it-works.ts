@@ -12,6 +12,7 @@
  * 9:00 am). Only transform and opacity are animated.
  */
 import { gsap, ScrollTrigger } from './motion/scroll';
+import { drawOrb, glowSprite, sphere } from './nia-orb';
 import { SplitText } from 'gsap/SplitText';
 
 gsap.registerPlugin(SplitText);
@@ -135,6 +136,28 @@ function phoneMoment(p: Phone, t: gsap.core.Timeline, from: number, to: number, 
 /** When the new screen lands, for the time and progress to change with it (after a notification; while asleep overnight). */
 function landsAt(p: Phone, to: number, fwd: boolean, overnight: boolean) {
   return !fwd ? 0.1 : overnight ? 0.5 : p.banners.some((b) => b.dataset.for === String(to)) ? 0.75 : 0.15;
+}
+
+/** Nia's orb beside the shown channel's name: only the visible one is drawn, at a gentle "talking" level. */
+function channelOrbs(items: HTMLElement[], reduce: boolean) {
+  const pts = sphere(320), spr = glowSprite(), dpr = Math.min(2, devicePixelRatio || 1);
+  const orbs = items.map((li) => { const cv = li.querySelector('canvas')!; return { li, cv, g: cv.getContext('2d')!, S: 0, ph: Math.random() * 5 }; });
+  let raf = 0, last = performance.now();
+  const frame = (now: number) => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    for (const o of orbs) {
+      if (!o.li.classList.contains('is-on')) continue;
+      const S = Math.round(o.cv.getBoundingClientRect().width * dpr);
+      if (S && S !== o.S) { o.S = o.cv.width = o.cv.height = S; }
+      if (!o.S) continue;
+      const a = reduce ? .25 : .3 + .25 * Math.abs(Math.sin(now / 1000 * 2.1) * Math.sin(now / 1000 * 3.7 + 1));
+      if (!reduce) o.ph += dt * (1 + a * .3);
+      drawOrb(o.g, o.S, o.ph, a, pts, spr);
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(raf);
 }
 
 /** The channel icons above the phone: earlier channels done, channel i current. */
@@ -263,7 +286,7 @@ export function startHowItWorks() {
     const stage = q('.hx-stage'), box = q('.hx-phone-box'), phone = q('.hx-phone-box .hw-phone'), odoEl = q('.hx-odo');
     if (!stage || !box || !phone || !odoEl) return;
     const ph = phoneParts(box);
-    const notes = qa('.hx-note', stage), journey = qa('.hx-jr i', stage);
+    const notes = qa('.hx-note', stage), journey = qa('.hx-jr i', stage), chans = qa('.hx-chan', stage);
     const line = stage.querySelector<SVGSVGElement>('.hx-line'), path = line?.querySelector('path'), dot = line?.querySelector('circle');
     if (!ph || notes.length !== 5 || !line || !path || !dot) return;
     const { screens, banners, black, glint } = ph;
@@ -277,7 +300,8 @@ export function startHowItWorks() {
       gsap.fromTo(odoEl, { opacity: 0.055 }, { opacity: 0.032, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 1, overwrite: 'auto' });
       if (overnight) odo.fastForward(minutes[i], 1.6); else odo.set(minutes[i], 1.4);
     };
-    const showPassive = (i: number) => lightJourney(journey, i);
+    const showPassive = (i: number) => { lightJourney(journey, i); chans.forEach((c, j) => c.classList.toggle('is-on', j === i)); };
+    const stopOrbs = channelOrbs(chans, reduce);
 
     /** Place callout i level with its target and lay the hairline out from beside its title to the phone's edge. */
     const layoutLine = (i: number) => {
@@ -365,6 +389,8 @@ export function startHowItWorks() {
     return () => {
       removeEventListener('resize', onResize);
       tl?.kill();
+      stopOrbs();
+      chans.forEach((c) => c.classList.remove('is-on'));
       root.classList.remove('is-pinned');
       gsap.set([...screens, ...banners, ...notes, black, glint, phone, path, dot, odoEl], { clearProps: 'all' });
       targets.forEach((t) => t.classList.remove('hx-hl'));

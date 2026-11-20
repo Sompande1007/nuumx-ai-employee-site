@@ -4,6 +4,7 @@
 // read it as one. Copy lives in src/data/what-it-replaces.ts.
 import '../../styles/replaces.css';
 import { REPLACES as R } from '../../data/what-it-replaces';
+import NiaSays from '../nia/NiaSays.astro';
 ---
 <section class="wr ribbed" id="replaces" aria-labelledby="wrTitle">
   <div class="wr-in">
@@ -26,6 +27,7 @@ import { REPLACES as R } from '../../data/what-it-replaces';
         ))}
       </tbody>
     </table>
+    <NiaSays text={R.niaSays} />
   </div>
 </section>
 

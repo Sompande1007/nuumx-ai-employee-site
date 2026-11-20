@@ -14,7 +14,9 @@ export const ROI = {
     net: 'Net gain, every month',
     cta: 'Book a free demo',
     fine: 'Estimates, not a guarantee. Excludes 18% GST.',
-    how: 'How we calculate this'
+    how: 'How we calculate this',
+    preparedBy: 'Prepared by Nia',
+    preparedNote: "from your numbers. I'd start working your leads tonight."
   },
   dock: { label: 'Net gain, every month', cta: 'See the breakdown' },
   calcTitle: 'How we calculate this',

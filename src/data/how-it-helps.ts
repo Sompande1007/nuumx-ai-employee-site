@@ -3,6 +3,7 @@
 export const HELPS = {
   title: 'What your business gains.',
   titleSoft: 'Every lead, worked to the end.',
+  niaSays: "I follow up every lead until it's a yes or a no. Your team only steps in to close.",
   lede: 'One AI Employee with one connected system behind it: more leads converted, less effort for your team, a better experience for your customers, and full visibility for you.',
   cta: 'Calculate your ROI',
   gains: [

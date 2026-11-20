@@ -8,6 +8,7 @@ import { Picture } from 'astro:assets';
 import '../../styles/helps.css';
 import ribs from '../../assets/how-ribs.webp';
 import { HELPS as H } from '../../data/how-it-helps';
+import NiaSays from '../nia/NiaSays.astro';
 
 const showRoiLink = true; // links to the ROI section (#roi)
 ---
@@ -71,6 +72,7 @@ const showRoiLink = true; // links to the ROI section (#roi)
         </>
       ))}
     </div>
+    <NiaSays text={H.niaSays} />
   </div>
 </section>
 

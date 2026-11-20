@@ -23,9 +23,10 @@ const facts = [
   { k: 'Owner', v: 'Rahul, sales' },
   { k: 'Handled by', v: 'Nia, end to end' }
 ];
+import NiaMark from '../nia/NiaMark.astro';
 ---
 <div class="win one" id="one">
-  <div class="ot"><Image src={wordmark} alt="" width={59} height={16} densities={[1, 2]} /><small>Nia is working this lead</small></div>
+  <div class="ot"><Image src={wordmark} alt="" width={59} height={16} densities={[1, 2]} /><small class="ot-nia"><NiaMark size={24} /><b>Nia</b> is working this lead</small></div>
   <div class="ob">
     <aside class="side">
       <span class="srch"><Icon name="material-symbols:search" class="icon" />Search leads</span>

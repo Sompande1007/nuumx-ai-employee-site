@@ -1,11 +1,13 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { LEADS } from '../config/site';
+import NiaMark from './nia/NiaMark.astro';
 const wa = String(LEADS.whatsapp || '').replace(/\D/g, '');
 const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would like to know more about the nuumx AI Employee.')}` : '';
 ---
 <!-- Starts tucked away (the page opens on the hero, which has its own button), so it never flashes on load -->
 <div class="mbar is-off" role="region" aria-label="Quick actions">
+  <button class="mb-nia" type="button" data-open="call" data-track="mbar_nia" aria-label="Get a call from Nia"><NiaMark size={44} /></button>
   <button class="btn-primary" type="button" data-open="demo" data-track="mbar_demo">Book a free demo</button>
   {href && <a class="wa" href={href} target="_blank" rel="noopener" data-track="mbar_whatsapp"><Icon name="material-symbols:chat-outline" class="icon" />WhatsApp</a>}
 </div>
@@ -17,7 +19,9 @@ const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would li
     /* Tucked away while the hero, ROI receipt or closing CTA button is on screen, so there is never a second "Book a free demo" in view */
     /* ...and while How it works has its phone pinned (html.how-pinned) or the ROI dock is showing (html.roi-docked) */
     .mbar.is-off,:global(html.how-pinned) .mbar,:global(html.roi-docked) .mbar{transform:translateY(110%);visibility:hidden;transition:transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
-    .mbar .btn-primary{flex:1;min-height:48px}
+    .mbar .btn-primary{flex:1;min-width:0;min-height:48px;padding:0 14px;white-space:nowrap}
+    .mb-nia{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+    .mb-nia:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     .wa{display:inline-flex;align-items:center;gap:6px;padding:0 16px;min-height:48px;border-radius:999px;border:1px solid rgba(14,16,19,.16);background:#fff;font-size:14px;font-weight:500}
     .wa :global(.icon){font-size:18px;color:var(--wa)}
   }
