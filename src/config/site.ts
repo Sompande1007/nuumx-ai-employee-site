@@ -13,13 +13,13 @@ export const SITE = {
   ogTitle: 'Five lead tools. Replaced by one AI Employee.',
   ogDescription:
     'One AI Employee that chats, calls, follows up on WhatsApp and email, and updates your CRM. Book a free demo.',
-  // Only sections that exist, in page order. Add Pricing (and Testimonials, once real clients replace the samples)
-  // when they are built.
+  // Only sections that exist, in page order. Add Pricing when it is built.
   nav: [
     { label: 'What it replaces', href: '#replaces', track: 'nav_replaces' },
     { label: 'How it works', href: '#how', track: 'nav_how' },
     { label: 'Benefits', href: '#helps', track: 'nav_helps' },
     { label: 'ROI', href: '#roi', track: 'nav_roi' },
+    { label: 'Testimonials', href: '#testimonials', track: 'nav_testimonials' },
     { label: 'Industries', href: '#industries', track: 'nav_industries' },
     { label: 'FAQ', href: '#faq', track: 'nav_faq' }
   ]

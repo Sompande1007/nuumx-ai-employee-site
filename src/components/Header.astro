@@ -22,14 +22,17 @@ import { SITE } from '../config/site';
   .brand{display:inline-flex;align-items:center;justify-self:start}
   .brand img{display:block;height:28px;width:auto}
   .links{display:flex;gap:2px;padding:4px;border-radius:999px}
-  .links a{padding:7px 16px;border-radius:999px;color:var(--muted);font-size:13.5px;transition:color .2s,background .2s}
+  .links a{padding:7px 16px;border-radius:999px;color:var(--muted);font-size:13.5px;white-space:nowrap;transition:color .2s,background .2s}
+  .brand{flex-shrink:0}
+  @media (max-width:1180px){ .links a{padding:7px 11px} }
+  @media (max-width:1000px){ .links a{padding:7px 8px;font-size:13px} }
   .links a:hover{color:var(--ink);background:rgba(255,255,255,.7)}
   .links a[aria-current="true"]{color:var(--ink);background:#fff;box-shadow:0 2px 8px -4px rgba(30,40,58,.3)}
   .nav-end{justify-self:end;display:flex;align-items:center;gap:10px}
   .nav-cta{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--nx-grad);box-shadow:0 10px 24px -14px rgba(6,90,90,.65);color:var(--paper);font-weight:500;font-size:13.5px;white-space:nowrap;transition:transform .2s var(--ease-out)}
   .nav-cta:hover{transform:translateY(-1px)}
   .nav-cta:active{transform:translateY(1px)}
-  @media (max-width:860px){ .links{display:none} .nav{grid-template-columns:1fr auto} }
+  @media (max-width:900px){ .links{display:none} .nav{grid-template-columns:1fr auto} }
   @media (max-width:767px){ .nav-cta{display:none} }
 </style>
 
