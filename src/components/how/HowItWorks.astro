@@ -4,7 +4,7 @@
 // plays its moments (notification then app, the call from the top, sleeping overnight and waking on Rahul's lock screen).
 // Behind it the time rolls as a huge faint odometer; above it, the five channels as a row of icons light up one by one;
 // after the phone settles, one callout per step draws a hairline to the edge of the phone, level with the part of the
-// screen it describes; on the other side of the phone, Nia's orb and the channel, with a line in her own words.
+// screen it describes; on the other side of the phone, Nia's orb and the channel, with what she is doing right now.
 // Phones and tablets in portrait: the same stage, stacked. The phone pins under the channel icons and a time chip, plays
 // the same moments, and a short note below it changes with each step.
 // Landscape phones, short screens, reduced motion and no-JS: the same steps as a plain list, each with its own phone moment.
@@ -108,7 +108,8 @@ const steps = HOW.steps.map((s) => ({ ...s, ...clockParts(s.minutes) }));
             {steps.map((s, i) => (
               <li class:list={['hx-chan', i % 2 ? 'hx-l' : 'hx-r']}>
                 <div class="hx-chan-top"><canvas></canvas><span class="hx-tag"><span style={`--c:${s.tint}`}><Icon name={`material-symbols:${s.icon}`} /></span>{s.channel}</span></div>
-                <blockquote>“{s.said}”<small>Nia</small></blockquote>
+                <p class="hx-doing"><span class="hx-dots" aria-hidden="true"><i></i><i></i><i></i></span>{s.doing}…</p>
+                <p class="hx-noted">Noted · {s.noted}</p>
               </li>
             ))}
           </ol>
