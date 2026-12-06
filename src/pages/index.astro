@@ -9,6 +9,7 @@ import HowItWorks from '../components/how/HowItWorks.astro';
 import HowItHelps from '../components/helps/HowItHelps.astro';
 import Roi from '../components/roi/Roi.astro';
 import Testimonials from '../components/testimonials/Testimonials.astro';
+import { SAMPLE } from '../data/testimonials';
 import Industries from '../components/industries/Industries.astro';
 import FinalCta from '../components/closing/FinalCta.astro';
 import Faq from '../components/closing/Faq.astro';
@@ -27,7 +28,7 @@ import LeadDialog from '../components/LeadDialog.astro';
     <HowItWorks />
     <HowItHelps />
     <Roi />
-    <Testimonials />
+    {!SAMPLE && <Testimonials />}{/* hidden until real clients replace the samples (src/data/testimonials.ts) */}
     <Industries />
     <FinalCta />
     <Faq />

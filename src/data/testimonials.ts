@@ -1,9 +1,9 @@
 // Testimonials (source: ../../content/testimonials.md).
 //
 // PLACEHOLDER DATA. Every client below is invented sample content, made so the section could be designed before real
-// clients were collected. While SAMPLE is true the section still shows on the live site, but openly as examples: the
-// header switches to TESTIMONIALS_SAMPLE_HEAD (which says so), every card carries a "Sample" tag, and the screen-reader
-// list marks each one as a sample. They must never read as real testimonials.
+// clients were collected. While SAMPLE is true the section and its menu link are left off the page entirely
+// (src/pages/index.astro, src/config/site.ts). If it is ever shown with samples, the header switches to
+// TESTIMONIALS_SAMPLE_HEAD (which says so) and every card carries a "Sample" tag. They must never read as real testimonials.
 // To launch: replace every item with a real client (exact words, written permission), then set SAMPLE to false.
 
 export const SAMPLE = true;

@@ -6,6 +6,8 @@
  * While an endpoint is empty, that form hands the lead off to WhatsApp instead,
  * so no visitor is ever told something happened when it did not.
  */
+import { SAMPLE } from '../data/testimonials';
+
 export const SITE = {
   name: 'nuumx AI Employee',
   description:
@@ -13,20 +15,21 @@ export const SITE = {
   ogTitle: 'Five lead tools. Replaced by one AI Employee.',
   ogDescription:
     'One AI Employee that chats, calls, follows up on WhatsApp and email, and updates your CRM. Book a free demo.',
-  // Only sections that exist, in page order. Add Pricing when it is built.
+  // Only sections that are shown, in page order. Testimonials appears only once SAMPLE is false in
+  // src/data/testimonials.ts (real clients). Add Pricing when it is built.
   nav: [
     { label: 'What it replaces', href: '#replaces', track: 'nav_replaces' },
     { label: 'How it works', href: '#how', track: 'nav_how' },
     { label: 'Benefits', href: '#helps', track: 'nav_helps' },
     { label: 'ROI', href: '#roi', track: 'nav_roi' },
-    { label: 'Testimonials', href: '#testimonials', track: 'nav_testimonials' },
+    ...(SAMPLE ? [] : [{ label: 'Testimonials', href: '#testimonials', track: 'nav_testimonials' } as const]),
     { label: 'Industries', href: '#industries', track: 'nav_industries' },
     { label: 'FAQ', href: '#faq', track: 'nav_faq' }
   ]
 } as const;
 
 export const LEADS = {
-  formEndpoint: '',
+  formEndpoint: 'https://script.google.com/macros/s/AKfycbwAG9ou5TKv-3d2UDnhgPmmQnQsi2HzE9gQNJGQ9EtbdBwFlTxB5SbN0TOvt0-lCQClWw/exec',
   callMeEndpoint: '',
   whatsapp: '918808102108',
   bookingUrl: 'https://www.nuumx.ai/calendar'

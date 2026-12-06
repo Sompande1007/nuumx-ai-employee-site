@@ -75,6 +75,10 @@ export function initLeadDialog() {
     if (sent && mode === 'call' && LEADS.callMeEndpoint) {
       $('doneTitle').textContent = 'Nia is calling you';
       $('doneText').textContent = `Thanks, ${first}. Keep your phone close; the call comes in within a minute.`;
+    } else if (sent && mode === 'call') {
+      // saved, but no calling system connected yet: a person calls back
+      $('doneTitle').textContent = 'Request received';
+      $('doneText').textContent = `Thanks, ${first}. Our team will call you back shortly to set up your call with Nia.`;
     } else if (sent) {
       $('doneTitle').textContent = 'Request received';
       $('doneText').textContent = `Thanks, ${first}. Our team will call you within one business day to confirm your demo. You can also pick an exact time now.`;
