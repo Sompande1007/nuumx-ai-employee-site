@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { TOP, REST } from '../data/countries';
 ---
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" data-lenis-prevent hidden>
   <div class="panel">
@@ -10,17 +11,35 @@ import { Icon } from 'astro-icon/components';
       <div class="fields">
         <div class="field">
           <label for="f-name">Your name</label>
-          <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Priya Sharma" />
+          <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Priya Sharma" aria-describedby="e-name" />
           <span class="err" id="e-name" hidden>Enter your name so we know who to ask for.</span>
         </div>
         <div class="field">
           <label for="f-phone">Phone or WhatsApp</label>
-          <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" />
-          <span class="err" id="e-phone" hidden>Enter a 10-digit mobile number, with country code if outside India.</span>
+          <div class="tel">
+            <span class="cc">
+              <span class="cc-show" id="ccShow" aria-hidden="true">+91</span>
+              <select id="f-cc" name="country" aria-label="Country code" autocomplete="tel-country-code">
+                <optgroup label="Common">{TOP.map((c) => <option value={c.iso} selected={c.iso === 'IN'}>{c.name} (+{c.dial})</option>)}</optgroup>
+                <optgroup label="All countries">{REST.map((c) => <option value={c.iso} selected={c.iso === 'IN'}>{c.name} (+{c.dial})</option>)}</optgroup>
+              </select>
+            </span>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" aria-describedby="e-phone" />
+          </div>
+          <span class="err" id="e-phone" hidden></span>
         </div>
-        <div class="field" id="companyField">
+        <div class="field" data-demo>
+          <label for="f-email">Work email <small>(optional)</small></label>
+          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="priya@yourcompany.com" aria-describedby="e-email" />
+          <span class="err" id="e-email" hidden>Check the email address, or leave it empty.</span>
+        </div>
+        <div class="field" data-demo>
           <label for="f-company">Company <small>(optional)</small></label>
           <input id="f-company" name="company" type="text" autocomplete="organization" placeholder="Your business name" />
+        </div>
+        <div class="field" data-demo>
+          <label for="f-msg">Anything we should know? <small>(optional)</small></label>
+          <textarea id="f-msg" name="message" rows="3" maxlength="500" autocomplete="off" placeholder="e.g. We get about 300 enquiries a month, mostly on WhatsApp…"></textarea>
         </div>
         <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
         <button class="btn-primary submit" id="submitBtn" type="submit">Book my demo</button>
@@ -28,7 +47,7 @@ import { Icon } from 'astro-icon/components';
       <p class="fine" id="dlgFine">We only use your number to arrange your demo.</p>
     </form>
     <div class="done-state" id="doneState" hidden aria-live="polite">
-      <h2 id="doneTitle">Request received</h2>
+      <h2 id="doneTitle" tabindex="-1">Request received</h2>
       <p class="lede" id="doneText"></p>
       <div class="acts" id="doneActs"></div>
     </div>
@@ -37,7 +56,7 @@ import { Icon } from 'astro-icon/components';
 
 <style is:global>
   .dlg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(14,16,19,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .dlg .panel{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:28px;border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.88));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid #fff;box-shadow:0 40px 90px -30px rgba(14,16,19,.45);animation:dlg-rise .35s var(--ease-out)}
+  .dlg .panel{position:relative;width:min(460px,100%);overscroll-behavior:contain;max-height:calc(100dvh - 32px);overflow:auto;padding:28px;border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.88));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid #fff;box-shadow:0 40px 90px -30px rgba(14,16,19,.45);animation:dlg-rise .35s var(--ease-out)}
   @keyframes dlg-rise{from{opacity:0;transform:translateY(12px) scale(.98)}}
   .dlg .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(14,16,19,.05);display:grid;place-items:center;font-size:18px}
   .dlg .x:hover{background:rgba(14,16,19,.09)}
@@ -47,10 +66,20 @@ import { Icon } from 'astro-icon/components';
   .dlg .field{display:flex;flex-direction:column;gap:6px}
   .dlg .field label{font-size:13px;font-weight:500}
   .dlg .field label small{font-weight:400;color:var(--muted)}
-  .dlg .field input{height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(14,16,19,.16);background:#fff;font:inherit;font-size:15px;color:var(--ink)}
-  .dlg .field input::placeholder{color:#8A9099}
-  .dlg .field input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(14,16,19,.08)}
-  .dlg .field input[aria-invalid="true"]{border-color:var(--err)}
+  .dlg .field :is(input,textarea){height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(14,16,19,.16);background:#fff;font:inherit;font-size:15px;color:var(--ink)}
+  .dlg .field textarea{height:auto;min-height:84px;padding:11px 14px;line-height:1.45;resize:vertical}
+  .dlg .field :is(input,textarea)::placeholder{color:#8A9099}
+  .dlg .field :is(input,textarea):focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(14,16,19,.08)}
+  .dlg .field :is(input,textarea)[aria-invalid="true"]{border-color:var(--err)}
+  /* country code: a real <select> laid invisibly over a short "+91" label, so the closed field stays compact */
+  .dlg .tel{display:flex;gap:8px}
+  .dlg .tel input{flex:1;min-width:0}
+  .dlg .cc{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:46px;padding:0 12px 0 14px;border-radius:12px;border:1px solid rgba(14,16,19,.16);background:#fff;font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .dlg .cc::after{content:"";width:6px;height:6px;margin-top:-3px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg)}
+  .dlg .cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
+  .dlg .cc:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(14,16,19,.08)}
+  .dlg .cc:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+  .dlg .done-state h2:focus{outline:none}
   .dlg .err{font-size:12.5px;color:var(--err)}
   .dlg .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .dlg .submit{margin-top:6px;width:100%}

@@ -5,12 +5,13 @@
  * continues on WhatsApp with their details pre-filled, so they are never told something happened when it did not.
  */
 import { LEADS } from '../config/site';
+import { COUNTRIES } from '../data/countries';
 import { track, campaignSource } from './analytics';
 
 type Mode = 'demo' | 'call';
 const COPY: Record<Mode, { title: string; lede: string; btn: string; fine: string; company: boolean }> = {
-  demo: { title: 'Book your free demo', lede: '30 minutes on your own use case. No obligation.', btn: 'Book my demo', fine: 'We only use your number to arrange your demo.', company: true },
-  call: { title: 'Get a call from Nia', lede: 'Enter your number and Nia will call you, the way she would call your customers.', btn: 'Call me', fine: 'One demo call. We will not add you to any list.', company: false }
+  demo: { title: 'Book your free demo', lede: '30 minutes on your own use case. No obligation.', btn: 'Book my demo', fine: 'We only use your details to arrange your demo.', company: true },
+  call: { title: 'Get a call from Nia', lede: "Leave your number and we'll set up a call with Nia, so you hear her the way your customers would.", btn: 'Call me', fine: 'One demo call. We will not add you to any list.', company: false }
 };
 
 export const waNumber = String(LEADS.whatsapp || '').replace(/\D/g, '');
@@ -25,14 +26,41 @@ export function initLeadDialog() {
   let mode: Mode = 'demo';
   let lastFocus: HTMLElement | null = null;
 
-  const clearErrors = () => (['name', 'phone'] as const).forEach((k) => { $('e-' + k).hidden = true; $('f-' + k).removeAttribute('aria-invalid'); });
-  const showError = (k: 'name' | 'phone') => { $('e-' + k).hidden = false; $('f-' + k).setAttribute('aria-invalid', 'true'); $('f-' + k).focus(); };
+  type Field = 'name' | 'phone' | 'email';
+  const clearErrors = () => (['name', 'phone', 'email'] as const).forEach((k) => { $('e-' + k).hidden = true; $('f-' + k).removeAttribute('aria-invalid'); });
+  const showError = (k: Field, text?: string) => {
+    if (text) $('e-' + k).textContent = text;
+    $('e-' + k).hidden = false; $('f-' + k).setAttribute('aria-invalid', 'true'); $('f-' + k).focus();
+  };
+
+  // country code: the select sits invisibly over a short "+91" label
+  const cc = $<HTMLSelectElement>('f-cc'), ccShow = $('ccShow');
+  const country = () => COUNTRIES.find((c) => c.iso === cc.value) || COUNTRIES[0];
+  const syncCc = () => { ccShow.textContent = '+' + country().dial; };
+  cc.addEventListener('change', () => { syncCc(); $('f-phone').focus(); });
+  syncCc();
+
+  /** The full number, or an error message. A number typed with +code (or 00code) picks its own country. */
+  const readPhone = (raw: string): { ok: true; full: string; region: string } | { ok: false; msg: string } => {
+    let c = country(), d = raw.replace(/\D/g, '');
+    if (/^\s*(\+|00)/.test(raw)) {
+      d = d.replace(/^00/, '');
+      const hit = [...COUNTRIES].sort((a, b) => b.dial.length - a.dial.length).find((x) => d.startsWith(x.dial));
+      if (!hit) return { ok: false, msg: 'Pick your country code and enter the number without it.' };
+      if (hit.dial !== c.dial) { c = hit; cc.value = hit.iso; syncCc(); }
+      d = d.slice(hit.dial.length);
+    }
+    d = d.replace(/^0+/, '');   // a trunk 0 (098765…) is not part of the international number
+    if (c.len ? d.length !== c.len : d.length < 6 || d.length > 14)
+      return { ok: false, msg: c.len ? `Enter a ${c.len}-digit ${c.name === 'India' ? 'mobile ' : ''}number for ${c.name}.` : `Enter the full number for ${c.name}, without the country code.` };
+    return { ok: true, full: `+${c.dial} ${d}`, region: c.name };
+  };
 
   const open = (m: Mode) => {
     mode = m; lastFocus = document.activeElement as HTMLElement;
     const c = COPY[m];
     $('dlgTitle').textContent = c.title; $('dlgLede').textContent = c.lede; btn.textContent = c.btn; $('dlgFine').textContent = c.fine;
-    $('companyField').hidden = !c.company;
+    dlg.querySelectorAll<HTMLElement>('[data-demo]').forEach((f) => (f.hidden = !c.company));
     form.hidden = false; done.hidden = true; clearErrors();
     dlg.hidden = false; document.body.style.overflow = 'hidden'; dispatchEvent(new Event('nx:scroll-lock'));
     setTimeout(() => $('f-name').focus(), 30);
@@ -57,7 +85,7 @@ export function initLeadDialog() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  (['f-name', 'f-phone'] as const).forEach((id) => $(id).addEventListener('input', () => { const k = id.slice(2); $('e-' + k).hidden = true; $(id).removeAttribute('aria-invalid'); }));
+  (['f-name', 'f-phone', 'f-email'] as const).forEach((id) => $(id).addEventListener('input', () => { const k = id.slice(2); $('e-' + k).hidden = true; $(id).removeAttribute('aria-invalid'); }));
 
   const addButton = (cls: string, text: string, href?: string, onClick?: () => void) => {
     const el = document.createElement(href ? 'a' : 'button');
@@ -71,6 +99,8 @@ export function initLeadDialog() {
   const finish = (sent: boolean, lead: Record<string, string>) => {
     btn.disabled = false; btn.textContent = COPY[mode].btn;
     form.hidden = true; done.hidden = false; $('doneActs').innerHTML = '';
+    if (sent) { form.reset(); syncCc(); }   // saved: the next visitor (or a second request) starts with a clean form
+    setTimeout(() => $('doneTitle').focus(), 30);   // the form just disappeared; keep keyboard and screen-reader users in the dialog
     const first = lead.name.split(' ')[0];
     if (sent && mode === 'call' && LEADS.callMeEndpoint) {
       $('doneTitle').textContent = 'Nia is calling you';
@@ -88,7 +118,8 @@ export function initLeadDialog() {
       $('doneText').textContent = `Send these details to our team on WhatsApp and we will confirm ${mode === 'demo' ? 'your demo slot' : 'a call from Nia'} there.`;
       if (waNumber) {
         const intro = mode === 'demo' ? 'Hi, I would like to book a free nuumx AI Employee demo.' : 'Hi, I would like a call from Nia, the nuumx AI Employee.';
-        addButton('btn-wa', 'Continue on WhatsApp', waLink(`${intro}\n\nName: ${lead.name}\nPhone: ${lead.phone}${lead.company ? `\nCompany: ${lead.company}` : ''}`));
+        const extra = [lead.email && `Email: ${lead.email}`, lead.company && `Company: ${lead.company}`, lead.message && `Note: ${lead.message}`].filter(Boolean).join('\n');
+        addButton('btn-wa', 'Continue on WhatsApp', waLink(`${intro}\n\nName: ${lead.name}\nPhone: ${lead.phone}${extra ? '\n' + extra : ''}`));
         const p = document.createElement('p'); p.className = 'fine';
         p.innerHTML = `Or message us directly: <span class="num">${prettyNumber()}</span>`;
         $('doneActs').appendChild(p);
@@ -101,14 +132,17 @@ export function initLeadDialog() {
   form.addEventListener('submit', (e) => {
     e.preventDefault(); clearErrors();
     if (($('f-website') as HTMLInputElement).value) return;
-    const name = ($('f-name') as HTMLInputElement).value.trim();
-    const phone = ($('f-phone') as HTMLInputElement).value.trim();
-    const digits = phone.replace(/\D/g, '');
+    const val = (id: string) => ($(id) as HTMLInputElement).value.trim();
+    const name = val('f-name');
     if (!name) return showError('name');
-    if (digits.length < 10 || digits.length > 13) return showError('phone');
+    const ph = readPhone(val('f-phone'));
+    if (!ph.ok) return showError('phone', ph.msg);
+    const demo = mode === 'demo';
+    const email = demo ? val('f-email') : '';
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showError('email');
     const lead = {
-      type: mode === 'demo' ? 'Demo request' : 'Call me request', name, phone,
-      company: mode === 'demo' ? ($('f-company') as HTMLInputElement).value.trim() : '',
+      type: demo ? 'Demo request' : 'Call me request', name, phone: ph.full, region: ph.region, email,
+      company: demo ? val('f-company') : '', message: demo ? val('f-msg') : '',
       source, page: location.href.split('#')[0], submitted: new Date().toISOString()
     };
     const endpoint = mode === 'call' ? LEADS.callMeEndpoint || LEADS.formEndpoint : LEADS.formEndpoint;
