@@ -15,7 +15,7 @@ export default defineConfig({
       include: {
         'material-symbols': [
           'call-outline', 'call-end', 'chat-outline', 'close', 'database-outline',
-          'dialpad', 'done-all', 'mail-outline', 'mic-off-outline', 'search', 'sms-outline',
+          'dialpad', 'done-all', 'mail-outline', 'mic-outline', 'mic-off-outline', 'search', 'sms-outline',
           'volume-up-outline', 'chevron-left', 'chevron-right', 'arrow-forward', 'play-arrow-rounded'
         ]
       }

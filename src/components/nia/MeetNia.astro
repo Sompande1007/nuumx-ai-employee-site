@@ -1,40 +1,65 @@
 ---
-// Meet Nia: introduces the AI Employee just before How it works, where she works Priya's lead on the phone. A short
-// sample call plays by itself once the section is on screen: her voice orb (a sphere of points that stretch out on
-// glowing lines as she speaks, inside a dark glass lens) reacts and captions fill in word by word. A small button beside
-// the progress line pauses, plays or replays it (tapping the orb does the same). Screen readers get the whole call as a plain list. Copy lives in src/data/nia.ts.
-// The voice is a placeholder until Nia's real recording exists (see NIA.audio).
+// Meet Nia: introduces the AI Employee just before How it works, and lets a visitor talk to her live (the nuumx
+// ElevenLabs agent). Her voice orb (a sphere of points that stretch out on glowing lines as she speaks, inside a dark
+// glass lens) follows her real voice; captions fill in under it. States, switched by scripts/nia.ts through
+// data-state on .nia-live: ready → connecting → live → ended, or error (microphone blocked or missing, line failed).
+// While a talk is live and the section is scrolled away, the corner pill (laptops, tablets) and the bottom bar (phones)
+// carry Mute and End. Copy lives in src/data/nia.ts.
 import { Icon } from 'astro-icon/components';
 import '../../styles/nia.css';
 import { NIA as N } from '../../data/nia';
-
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 ---
 <section class="nia ribbed" id="nia" aria-labelledby="niaTitle">
   <div class="nia-in">
     <p class="nia-eyebrow">{N.eyebrow}</p>
-    <h2 id="niaTitle">{N.title} <span>{N.titleSoft}</span></h2>
+    <h2 id="niaTitle"><span class="nia-t1">{N.title}</span> <span class="nia-t2">{N.titleSoft}</span></h2>
     <p class="nia-lede">{N.lede}</p>
 
-    <button class="nia-orb" type="button" tabindex="-1" aria-hidden="true" data-track="nia_orb"><canvas></canvas></button>
+    <button class="nia-orb" type="button" tabindex="-1" aria-hidden="true"><canvas></canvas></button>
 
-    <div class="nia-tl">
-      <button class="nia-ctl" type="button" data-track="nia_play"><span class="nia-ic" aria-hidden="true"></span><span class="nia-lbl">Play</span></button>
-      <span class="nia-t0" aria-hidden="true">0:00</span><i aria-hidden="true"></i><span aria-hidden="true">{mmss(N.length)}</span>
-    </div>
-    <div class="nia-cap" aria-hidden="true"><p class="nia-idle">{N.idle}</p></div>
-    {!N.audio && <span class="nia-ph">{N.placeholder}</span>}
-    {N.audio && <audio src={N.audio} preload="none"></audio>}
-
-    <ul class="sr-only" aria-label="The sample call, as text">
-      {N.call.map((l) => <li>{l.who}: {l.text}</li>)}
-    </ul>
-
-    <div class="nia-row">
-      <button class="btn-primary" type="button" data-open="demo" data-track="nia_demo">{N.demo}</button>
-      <button class="nia-call" type="button" data-open="call" data-track="nia_call">
-        <span class="nia-call-ic glass"><Icon name="material-symbols:call-outline" class="icon" /></span>{N.callMe}
+    <div class="nia-live" data-state="ready">
+      <!-- ready -->
+      <button class="btn-primary nia-talk" type="button" data-in="ready" data-track="nia_talk">
+        <Icon name="material-symbols:mic-outline" class="icon" />{N.talk}
       </button>
+      {N.typeOnly && <button class="nia-link" type="button" data-in="ready" data-type-only data-track="nia_type">{N.typeInstead}</button>}
+      <p class="nia-fine" data-in="ready">{N.fine}</p>
+
+      <!-- connecting -->
+      <p class="nia-chip" data-in="connecting" hidden><span class="nia-spin" aria-hidden="true"></span>{N.connecting}</p>
+      <button class="btn-ghost nia-ghost" type="button" data-in="connecting" data-act="cancel" hidden>Cancel</button>
+
+      <!-- live -->
+      <p class="nia-chip" data-in="live" hidden><i class="nia-dot" aria-hidden="true"></i><span class="nia-status">Live · 0:00</span></p>
+      <div class="nia-cap" data-in="live" aria-hidden="true" hidden></div>
+      <form class="nia-bar" data-in="live" hidden>
+        <button class="nia-ib nia-mute" type="button" data-act="mute" aria-pressed="false" aria-label="Mute your microphone">
+          <Icon name="material-symbols:mic-outline" class="icon on" /><Icon name="material-symbols:mic-off-outline" class="icon off" />
+        </button>
+        <input class="nia-in-text" type="text" name="msg" autocomplete="off" enterkeyhint="send" maxlength="400" placeholder="Type to Nia…" aria-label="Type a message to Nia">
+        <button class="nia-ib" type="submit" aria-label="Send"><Icon name="material-symbols:arrow-forward" class="icon" /></button>
+        <button class="nia-end" type="button" data-act="end"><Icon name="material-symbols:call-end" class="icon" />End</button>
+      </form>
+
+      <!-- ended -->
+      <div class="nia-row" data-in="ended" hidden>
+        <button class="btn-primary" type="button" data-open="demo" data-ended-demo data-track="nia_demo">Book a free demo</button>
+        <button class="btn-ghost nia-ghost" type="button" data-act="again" data-track="nia_again"><Icon name="material-symbols:mic-outline" class="icon" />Talk again</button>
+      </div>
+      <details class="nia-log" data-in="ended" hidden>
+        <summary>Read the conversation</summary>
+        <ol></ol>
+      </details>
+
+      <!-- error -->
+      <div class="nia-err" data-in="error" role="alert" hidden><b></b><span></span></div>
+      <div class="nia-row" data-in="error" hidden>
+        <button class="btn-primary" type="button" data-act="again"><Icon name="material-symbols:mic-outline" class="icon" />Try again</button>
+        <button class="nia-link" type="button" data-open="call" data-track="nia_call">Or get a call from Nia</button>
+      </div>
+
+      <!-- for screen readers: each finished line, as it comes -->
+      <ol class="sr-only nia-sr" aria-live="polite" aria-label="Your conversation with Nia"></ol>
     </div>
 
     <ul class="nia-facts">
