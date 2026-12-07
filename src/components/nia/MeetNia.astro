@@ -2,7 +2,8 @@
 // Meet Nia (the "AI Employee" section): Nia introduces herself in a 30-second recording in her own voice. Her voice orb
 // (a sphere of points that stretch out on glowing lines as she speaks, inside a dark glass lens) follows the loudness of
 // the recording, and her words light up under it as she says them. States, switched by scripts/nia.ts through data-state
-// on .nia-live: ready → playing (or paused) → done. The next step after listening is a real call from her.
+// on .nia-live: ready → playing (or paused) → done. Her words and the controls sit in one frosted glass card; once she has
+// finished, "Play again" (and the card's button) plays her from the start. The next step after listening is a real call.
 // Copy and caption timing live in src/data/nia.ts.
 import { Icon } from 'astro-icon/components';
 import '../../styles/nia.css';
@@ -26,22 +27,26 @@ import introUrl from '../../assets/nia-intro.mp3?url';
       </button>
       <p class="nia-fine" data-in="ready">{N.fine}</p>
 
-      <!-- playing / paused: captions (decorative; the transcript below is what screen readers get) and the player -->
-      <div class="nia-cap" data-in="playing done" aria-hidden="true" hidden></div>
-      <div class="nia-pl" data-in="playing" hidden>
-        <button class="nia-pp" type="button" aria-label="Pause">
-          <Icon name="material-symbols:pause-rounded" class="icon pause" /><Icon name="material-symbols:play-arrow-rounded" class="icon play" />
-        </button>
+      <!-- playing, paused and done: her words and the controls in one glass card (the words are decorative; screen readers
+           get the transcript below). When she has finished, the card's button plays her again. -->
+      <div class="nia-card" data-in="playing done" hidden>
+        <div class="nia-card-top">
+          <button class="nia-pp" type="button" data-icon="pause" aria-label="Pause">
+            <Icon name="material-symbols:pause-rounded" class="icon pause" /><Icon name="material-symbols:play-arrow-rounded" class="icon play" /><Icon name="material-symbols:replay" class="icon replay" />
+          </button>
+          <span class="nia-dot" aria-hidden="true"></span><b>Nia</b><span class="nia-st">speaking</span>
+          <span class="nia-time">0:00 / {N.length}</span>
+        </div>
+        <p class="nia-cap" aria-hidden="true"></p>
         <span class="nia-tr" aria-hidden="true"><i></i></span>
-        <span class="nia-time">0:00 / {N.length}</span>
       </div>
 
       <!-- done -->
       <div class="nia-row" data-in="done" hidden>
         <button class="btn-primary nia-call" type="button" data-open="call" data-track="nia_call"><Icon name="material-symbols:call-outline" class="icon" />{N.call}</button>
         <button class="btn-ghost nia-ghost" type="button" data-open="demo" data-track="nia_demo">{N.demo}</button>
+        <button class="nia-link nia-again" type="button" data-track="nia_again"><Icon name="material-symbols:replay" class="icon" />{N.again}</button>
       </div>
-      <button class="nia-link nia-again" type="button" data-in="done" data-track="nia_again" hidden><Icon name="material-symbols:replay" class="icon" />{N.again}</button>
 
       <p class="sr-only">What Nia says: {niaTranscript()}</p>
     </div>

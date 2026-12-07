@@ -6,8 +6,9 @@
  * steady clock: the voice nudges the pace by at most ~30% and shows mainly as longer, brighter spikes. At rest it breathes.
  * If the browser gives no loudness (rare), the timed phrases in data/nia.ts drive a speech-like rhythm instead.
  *
- * Captions: the line she is saying fills in word by word, timed to the recording (phrase timings in data/nia.ts, words
- * spread across each phrase by length); the line before it stays, dimmed. The full transcript is in the page for
+ * Captions: one line at a time in a frosted glass card, filling in word by word, timed to the recording (phrase timings
+ * in data/nia.ts, words spread across each phrase by length). The card's button pauses, resumes, and once she has
+ * finished plays her again from the start (as does "Play again" and a tap on the orb). The full transcript is in the page for
  * screen readers. Nothing loads until the visitor presses play; sound only ever starts on that press.
  *
  * Reduced motion: the orb doesn't turn and captions appear a line at a time; the spikes still follow her voice.
@@ -33,7 +34,7 @@ export function startMeetNia() {
   const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s) as T;
   const orbBtn = $<HTMLButtonElement>('.nia-orb'), cv = orbBtn.querySelector('canvas')!, g = cv.getContext('2d')!;
   const box = $('.nia-live'), cap = $('.nia-cap'), audio = $<HTMLAudioElement>('.nia-audio');
-  const pp = $<HTMLButtonElement>('.nia-pp'), fill = $('.nia-tr i'), time = $('.nia-time');
+  const pp = $<HTMLButtonElement>('.nia-pp'), fill = $('.nia-tr i'), time = $('.nia-time'), status = $('.nia-st');
   const pts = sphere(560), spr = glowSprite(), reduce = prefersReducedMotion();
   const lines = timedLines(NIA.lines), phrases = NIA.lines.flat();
   const lastLine = lines.length - 1;
@@ -47,6 +48,7 @@ export function startMeetNia() {
   let state: State = 'ready', shownLine = -1;
   const setState = (s: State) => {
     state = s; box.dataset.state = s;
+    root.classList.toggle('is-on', s !== 'ready');
     box.querySelectorAll<HTMLElement>('[data-in]').forEach((el) => { el.hidden = !el.dataset.in!.split(' ').includes(s); });
   };
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -54,22 +56,25 @@ export function startMeetNia() {
 
   const showLine = (i: number) => {
     shownLine = i;
-    const prev = i > 0 ? `<p class="old">${lines[i - 1].map((x) => x.w).join(' ')}</p>` : '';
-    cap.innerHTML = prev + '<p>' + lines[i].map((x) => `<span class="w">${x.w}</span>`).join(' ') + '</p>';
+    cap.innerHTML = lines[i].map((x) => `<span class="w">${x.w}</span>`).join(' ');
   };
   const paintCaptions = (t: number) => {
     let i = 0;
     while (i < lastLine && t >= lines[i + 1][0].at - .15) i++;
     if (i !== shownLine) showLine(i);
-    cap.querySelectorAll('p:last-child .w').forEach((el, k) => el.classList.toggle('on', reduce || t >= lines[i][k].at));
+    cap.querySelectorAll('.w').forEach((el, k) => el.classList.toggle('on', reduce || t >= lines[i][k].at));
   };
   const paintPlayer = (t: number) => {
     fill.style.transform = `scaleX(${Math.min(1, t / total())})`;
     time.textContent = `${mmss(t)} / ${mmss(Math.round(total()))}`;
-    const paused = audio.paused;
-    pp.classList.toggle('is-paused', paused);
-    pp.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+    const mode = state === 'done' ? 'replay' : audio.paused ? 'play' : 'pause';
+    pp.dataset.icon = mode;
+    pp.setAttribute('aria-label', mode === 'replay' ? 'Play again' : mode === 'play' ? 'Play' : 'Pause');
+    status.textContent = mode === 'replay' ? 'finished' : mode === 'play' ? 'paused' : 'speaking';
   };
+  // from the very start. Once a recording has ended, WebKit can misreport its length after a seek to 0 and end it again at
+  // once, so an ended recording is reloaded (from the browser's cache) rather than rewound.
+  const fromStart = () => { if (audio.ended) audio.load(); else audio.currentTime = 0; shownLine = -1; play(); };
 
   // ---------------------------------------------------------------- audio and its loudness
   let analyser: AnalyserNode | null = null, buf: Uint8Array<ArrayBuffer> | null = null, heard = false;
@@ -99,11 +104,15 @@ export function startMeetNia() {
     audio.play().catch(() => { setState('ready'); });
   };
   $('.nia-play').addEventListener('click', play);   // the click itself is tracked by data-track
-  $('.nia-again').addEventListener('click', () => { audio.currentTime = 0; shownLine = -1; play(); });
-  pp.addEventListener('click', () => { if (audio.paused) play(); else audio.pause(); });
-  orbBtn.addEventListener('click', () => { if (state === 'playing' && !audio.paused) audio.pause(); else if (state !== 'playing' || audio.paused) { if (state === 'done') audio.currentTime = 0; play(); } });
+  $('.nia-again').addEventListener('click', fromStart);
+  pp.addEventListener('click', () => { if (state === 'done') { fromStart(); track('nia_again'); } else if (audio.paused) play(); else audio.pause(); });
+  orbBtn.addEventListener('click', () => { if (state === 'done') fromStart(); else if (state === 'playing' && !audio.paused) audio.pause(); else play(); });
   audio.addEventListener('pause', () => paintPlayer(audio.currentTime));
-  audio.addEventListener('ended', () => { setState('done'); showLine(lastLine); paintCaptions(total()); track('nia_heard'); });
+  audio.addEventListener('play', () => paintPlayer(audio.currentTime));
+  audio.addEventListener('ended', () => {
+    if (audio.currentTime < 1) return;   // a false end straight after a restart (WebKit)
+    setState('done'); showLine(lastLine); paintCaptions(total()); paintPlayer(Math.round(total())); track('nia_heard');
+  });
   addEventListener('pagehide', () => audio.pause());
 
   // ---------------------------------------------------------------- one loop: the orb, the captions, the player
