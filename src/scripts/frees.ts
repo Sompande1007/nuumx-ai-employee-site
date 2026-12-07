@@ -8,6 +8,7 @@
  * in, "It frees them to close deals." whitens and the summary appears. Reduced motion: the final state straight away.
  */
 import { gsap, ScrollTrigger, prefersReducedMotion } from './motion/scroll';
+import { named } from './employee';
 
 export function startFrees() {
   const fr = document.getElementById('frees');
@@ -21,7 +22,7 @@ export function startFrees() {
   const finish = () => {
     rows.forEach((r) => { r.classList.add('hit'); r.querySelector('.fr-n')!.textContent = r.dataset.n!; });
     total.textContent = total.dataset.n!;
-    wt.textContent = wt.dataset.after!;
+    wt.textContent = named(wt.dataset.after!);
     ws.textContent = ws.dataset.after!;
     fr.classList.add('is-free');
   };
@@ -38,7 +39,7 @@ export function startFrees() {
     gsap.set(sweep, { clearProps: 'opacity,left,width' });
     rows.forEach((r) => { r.classList.remove('hit'); r.querySelector('.fr-n')!.textContent = '0'; });
     total.textContent = '0';
-    wt.textContent = wt.dataset.before!;
+    wt.textContent = named(wt.dataset.before!);
     ws.textContent = ws.dataset.before!;
     fr.classList.remove('is-free');
   };
@@ -78,7 +79,7 @@ export function startFrees() {
       .add(() => {
         // days hidden on phones still count
         grid.querySelectorAll<HTMLElement>('.fr-col').forEach((c) => { if (!c.offsetParent) c.querySelectorAll<HTMLElement>('.fr-busy').forEach((b) => bump(b.dataset.t!)); });
-        wt.textContent = wt.dataset.after!;
+        wt.textContent = named(wt.dataset.after!);
         ws.textContent = ws.dataset.after!;
         fr.classList.add('is-free');
         gsap.from(fr.querySelectorAll('.fr-col:not([style*="none"]) .fr-human'), { scaleY: 0, autoAlpha: 0, duration: 0.7, ease: 'expo.out', stagger: 0.09 });

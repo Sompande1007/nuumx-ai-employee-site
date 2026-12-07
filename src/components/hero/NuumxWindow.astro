@@ -18,7 +18,7 @@ const steps = [
   { icon: 'database-outline', ch: 'CRM', at: '11:49 pm', text: 'Logged, scored hot and assigned to Rahul.' }
 ];
 const facts = [
-  { k: 'Budget', v: '₹1.2-1.5 Cr' },
+  { k: 'Budget', v: '₹2.9-3.4 Cr' },
   { k: 'Next step', v: 'Site visit, Sat 11:00 am' },
   { k: 'Owner', v: 'Rahul, sales' },
   { k: 'Handled by', v: 'Nia, end to end' }
@@ -26,7 +26,7 @@ const facts = [
 import NiaMark from '../nia/NiaMark.astro';
 ---
 <div class="win one" id="one">
-  <div class="ot"><Image src={wordmark} alt="" width={59} height={16} densities={[1, 2]} /><small class="ot-nia"><NiaMark size={24} /><b>Nia</b> is working this lead</small></div>
+  <div class="ot"><Image src={wordmark} alt="" width={59} height={16} densities={[1, 2]} /><small class="ot-nia"><NiaMark size={24} fixed /><b>Nia</b> is working this lead</small></div>
   <div class="ob">
     <aside class="side">
       <span class="srch"><Icon name="material-symbols:search" class="icon" />Search leads</span>
@@ -35,7 +35,7 @@ import NiaMark from '../nia/NiaMark.astro';
       ))}
     </aside>
     <div class="thread">
-      <div class="th"><b>Priya Sharma</b><span>3BHK, Skyline Residences, Pune</span></div>
+      <div class="th"><b>Priya Sharma</b><span>3BHK, Skyline Residences, Gurgaon</span></div>
       <ol>
         {steps.map((s) => (
           <li>

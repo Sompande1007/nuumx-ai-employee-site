@@ -1,0 +1,6 @@
+// Loudness of Nia's recorded introduction (src/assets/nia-intro.mp3), measured once with ffmpeg:
+// one character per 50 ms, '0' is silence and 'z' her loudest. It drives the orb, so the recording
+// plays as ordinary audio and is never routed through Web Audio (which an iPhone on silent mutes).
+// Re-measure if the recording changes.
+export const NIA_LOUDNESS_STEP = 0.05;
+export const NIA_LOUDNESS = "04:zmNLL=61103oVGLNIMJP>63000008<cRN5CcXNBZY\\P?EE=3?PF=876420000001lp96PQGB?44SphSOI<XK4@D63C88QU5GM44@C?10010?N113HOKJDM__=22@JJHGE8:e]T>23BHHDJKRX^PTLC?0000tkYL<aUE;1JQ95=?;1003L539:5420000000]Suo?7IYI;kP72JILGB138CTZZTGD:00011LQPUZjLHDC34I[@7;@11>GA100>B:12101000000:nXKCEGJFFLP400HN<6;KB4<<524C<75100000HK23z]Y[jS2MLEEUK00FdL16LIF@8INIJNL=12FA91:=AOQIJ6I<24H<50100000000[K3MT21b9L^5QL3110@Qdb@>LpPICHC04@HHAFKC?GDC70E=01698fk?D8=@6=TF;6300000000>DWokQGE4;dp^IFIMI?201122000;C]fT82MgMMN]312P9_@18;9400001FQUut5?E=5@D4JKKLG<31111000000F]PKMLLIAB<84100000=?FJ:?EGNZT733<20>PE6<KG22=;22;:;:73000";

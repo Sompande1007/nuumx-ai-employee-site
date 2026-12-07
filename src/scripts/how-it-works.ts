@@ -12,7 +12,8 @@
  * 9:00 am). Only transform and opacity are animated.
  */
 import { gsap, ScrollTrigger } from './motion/scroll';
-import { drawOrb, glowSprite, sphere } from './nia-orb';
+import { drawOrb, glowSprite, sphere, PALETTES } from './nia-orb';
+import { currentEmployee, type Employee } from './employee';
 import { SplitText } from 'gsap/SplitText';
 
 gsap.registerPlugin(SplitText);
@@ -140,9 +141,9 @@ function landsAt(p: Phone, to: number, fwd: boolean, overnight: boolean) {
   return !fwd ? 0.1 : overnight ? 0.5 : p.banners.some((b) => b.dataset.for === String(to)) ? 0.75 : 0.15;
 }
 
-/** Nia's orb beside the shown channel's name: only the visible one is drawn, at a gentle "talking" level. */
-function channelOrbs(items: HTMLElement[], reduce: boolean) {
-  const pts = sphere(320), spr = glowSprite(), dpr = Math.min(2, devicePixelRatio || 1);
+/** The AI Employee's orb beside the shown channel's name: only the visible one is drawn, at a gentle "talking" level. */
+function channelOrbs(items: HTMLElement[], reduce: boolean, who: Employee) {
+  const C = PALETTES[who], pts = sphere(320), spr = glowSprite(C), dpr = Math.min(2, devicePixelRatio || 1);
   const orbs = items.map((li) => { const cv = li.querySelector('canvas')!; return { li, cv, g: cv.getContext('2d')!, S: 0, ph: Math.random() * 5 }; });
   let raf = 0, last = performance.now();
   const frame = (now: number) => {
@@ -154,7 +155,7 @@ function channelOrbs(items: HTMLElement[], reduce: boolean) {
       if (!o.S) continue;
       const a = reduce ? .25 : .3 + .25 * Math.abs(Math.sin(now / 1000 * 2.1) * Math.sin(now / 1000 * 3.7 + 1));
       if (!reduce) o.ph += dt * (1 + a * .3);
-      drawOrb(o.g, o.S, o.ph, a, pts, spr);
+      drawOrb(o.g, o.S, o.ph, a, pts, spr, C);
     }
     raf = requestAnimationFrame(frame);
   };
@@ -167,16 +168,31 @@ function lightJourney(icons: HTMLElement[], i: number) {
   icons.forEach((el, k) => { el.classList.toggle('is-on', k === i); el.classList.toggle('is-done', k < i); });
 }
 
+/**
+ * The page holds one How it works per AI Employee (same design, different story); only the hired one is shown. It alone
+ * is animated: when the visitor hires the other employee, this one's motion is undone, the other's starts, and every
+ * scroll position on the page is measured again.
+ */
 export function startHowItWorks() {
-  const found = document.getElementById('how');
-  if (!found) return;
-  const root: HTMLElement = found;
+  const roots = Array.from(document.querySelectorAll<HTMLElement>('.hw[data-how]'));
+  if (!roots.length) return;
+  let stop: (() => void) | undefined;
+  const run = (k: Employee) => {
+    stop?.();
+    const root = roots.find((r) => r.dataset.how === k) || roots[0];
+    stop = startOne(root, (root.dataset.how as Employee) || 'nia');
+  };
+  run(currentEmployee());
+  addEventListener('nx:employee', (e) => { run((e as CustomEvent<Employee>).detail); ScrollTrigger.refresh(); });
+}
+
+function startOne(root: HTMLElement, who: Employee): () => void {
   const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
   const qa = <T extends Element = HTMLElement>(sel: string, from: ParentNode = root) => Array.from(from.querySelectorAll<T>(sel));
 
   const pin = q('.hw-pin'), close = q('.hw-close');
   const steps = qa('.hw-step');
-  if (!pin || !close || steps.length !== STEPS) return;
+  if (!pin || !close || steps.length !== STEPS) return () => {};
   const minutes = steps.map((s) => Number(s.dataset.min));
 
   // gsap.matchMedia only runs the setup while at least one condition matches, so "stacked" is listed explicitly.
@@ -194,6 +210,8 @@ export function startHowItWorks() {
       return pinned ? setupPinned(reduce) : portrait ? setupPortrait() : setupStacked(reduce);
     }
   );
+
+  return () => mm.revert();
 
   /* ---------------- phones, portrait tablets, short screens ---------------- */
   // Option A: no pinning; each step plays its own short version of the desktop moment, once, as it arrives.
@@ -303,7 +321,7 @@ export function startHowItWorks() {
       if (overnight) odo.fastForward(minutes[i], 1.6); else odo.set(minutes[i], 1.4);
     };
     const showPassive = (i: number) => { lightJourney(journey, i); chans.forEach((c, j) => c.classList.toggle('is-on', j === i)); };
-    const stopOrbs = channelOrbs(chans, reduce);
+    const stopOrbs = channelOrbs(chans, reduce, who);
 
     /** Place callout i level with its target and lay the hairline out from beside its title to the phone's edge. */
     const layoutLine = (i: number) => {

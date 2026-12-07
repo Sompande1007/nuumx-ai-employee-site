@@ -12,7 +12,7 @@ import NiaSays from '../nia/NiaSays.astro';
 
 const showRoiLink = true; // links to the ROI section (#roi)
 ---
-<section class="hb ribbed" id="helps" aria-labelledby="hbTitle">
+<section class="hb ribbed" id="helps" data-emp-text aria-labelledby="hbTitle">
   <div class="hb-in">
     <header class="hb-head">
       <h2 id="hbTitle">{H.title}<br /><span>{H.titleSoft}</span></h2>
@@ -72,7 +72,7 @@ const showRoiLink = true; // links to the ROI section (#roi)
         </>
       ))}
     </div>
-    <NiaSays text={H.niaSays} />
+    <NiaSays text={H.niaSays} neo={H.neoSays} />
   </div>
 </section>
 

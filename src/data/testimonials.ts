@@ -47,7 +47,7 @@ export const TESTIMONIALS: Testimonial[] = [
   { industry: 'Home & interiors', result: '2 min', resultLabel: 'call-back time, was next morning',
     receipt: { kind: 'wa', time: '11:47 pm', msgs: [{ text: 'Here are 3 slots for your free design consultation.' }, { text: 'Saturday 11 am, please', mine: true, stamp: '11:47 pm ✓✓' }] },
     chips: [['mist', 'Called in 2 min'], ['sage', 'Visit booked']],
-    quote: '“Our Instagram enquiries come after 9 pm. Now the visits are on my calendar by morning.”', role: 'Founder', business: 'Interior design studio · Pune', initials: 'ID' },
+    quote: '“Our Instagram enquiries come after 9 pm. Now the visits are on my calendar by morning.”', role: 'Founder', business: 'Interior design studio · Gurgaon', initials: 'ID' },
   { industry: 'Real estate', result: '600', resultLabel: 'launch leads called in one weekend',
     receipt: { kind: 'crm', time: 'Sun 8:10 pm', from: 'New lead', to: 'Called', bar: { pct: 100, note: '600 of 600 called · 84 site visits' } },
     chips: [['mist', 'Every lead called'], ['sand', 'Hot leads to sales']],

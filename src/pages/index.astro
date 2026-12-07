@@ -25,7 +25,10 @@ import LeadDialog from '../components/LeadDialog.astro';
         does it fit my business → your numbers → proof → last questions → the ask. */}
     <Hero />
     <MeetNia />
-    <HowItWorks />
+    <div id="how" class="how-wrap">{/* one per AI Employee, only the hired one shows (scripts/employee.ts) */}
+      <HowItWorks employee="nia" />
+      <HowItWorks employee="neo" />
+    </div>
     <WhatItReplaces />
     <Frees />
     <HowItHelps />

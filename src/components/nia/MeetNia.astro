@@ -1,58 +1,67 @@
 ---
-// Meet Nia (the "AI Employee" section): Nia introduces herself in a 30-second recording in her own voice. Her voice orb
-// (a sphere of points that stretch out on glowing lines as she speaks, inside a dark glass lens) follows the loudness of
-// the recording, and her words light up under it as she says them. States, switched by scripts/nia.ts through data-state
-// on .nia-live: ready → playing (or paused) → done. Her words and the controls sit in one frosted glass card; once she has
-// finished, "Play again" (and the card's button) plays her from the start. The next step after listening is a real call.
-// Copy and caption timing live in src/data/nia.ts.
+// Meet your AI Employee (just after the hero): two obsidian cards, Nia (property sales) and Neo (healthcare concierge),
+// each showing only an orb, a name and a designation. On laptops, hovering or focusing a card brings it forward: it
+// zooms in a little and opens sideways into a full card (a clip reveal; nothing inside is resized or stretched) with the
+// captions of their recorded introduction and two buttons, Hear and Hire. The other card steps back, smaller and dimmer,
+// still in view. While a card is speaking it stays in front. Phones: the cards stacked, always open.
+// Hiring one switches the page's content to that employee (scripts/employee.ts); every visit starts with Nia.
+// After an introduction ends, the next step is a real call (always with Nia for now) or a demo.
+// Copy and caption timings: src/data/nia.ts. Behaviour: src/scripts/nia.ts.
 import { Icon } from 'astro-icon/components';
 import '../../styles/nia.css';
-import { NIA as N, niaTranscript } from '../../data/nia';
-import introUrl from '../../assets/nia-intro.mp3?url';
+import { MEET as M, INTROS, transcript } from '../../data/nia';
+import niaUrl from '../../assets/nia-intro.mp3?url';
+import neoUrl from '../../assets/neo-intro.mp3?url';
+import type { Employee } from '../../scripts/employee';
+
+const cards: { k: Employee; src: string }[] = [{ k: 'nia', src: niaUrl }, { k: 'neo', src: neoUrl }];
 ---
 <section class="nia ribbed" id="nia" aria-labelledby="niaTitle">
   <div class="nia-in">
-    <p class="nia-eyebrow">{N.eyebrow}</p>
-    <h2 id="niaTitle"><span class="nia-t1">{N.title}</span> <span class="nia-t2">{N.titleSoft}</span></h2>
-    <p class="nia-lede">{N.lede}</p>
+    <p class="nia-eyebrow">{M.eyebrow}</p>
+    <h2 id="niaTitle"><span class="nia-t1">{M.title}</span> <span class="nia-t2">{M.titleSoft}</span></h2>
 
-    <button class="nia-orb" type="button" tabindex="-1" aria-hidden="true"><canvas></canvas></button>
+    <div class="emp-row">
+      {cards.map(({ k, src }) => {
+        const e = INTROS[k];
+        return (
+          <article class={`emp emp--${k}`} data-k={k} data-s="ready" aria-labelledby={`emp-${k}`}>
+            <div class="emp-ob">
+              <div class="emp-id">
+                <svg class="emp-rings" viewBox="0 0 900 900" aria-hidden="true">
+                  {Array.from({ length: 30 }, (_, i) => <circle cx="450" cy="450" r={60 + i * 14} />)}
+                </svg>
+                <canvas aria-hidden="true"></canvas>
+                <p class="emp-meta" aria-hidden="true"><span>nuumx · AI Employee</span><span class="emp-no">{e.no}</span><span class="emp-ht"><i></i>{M.hiredTag}</span></p>
+                <div class="emp-who"><h3 class="emp-nm" id={`emp-${k}`}>{e.name}</h3><p class="emp-spec">{e.spec}</p></div>
+              </div>
+              <div class="emp-pan">
+                <p class="emp-cap" aria-hidden="true"></p>
+                <span class="emp-prog" aria-hidden="true"><i></i></span>
+                <div class="emp-act">
+                  <button class="emp-pill emp-pill--solid emp-hear" type="button" data-track={`hear_${k}`} data-name={e.name}>
+                    <Icon name="material-symbols:play-arrow-rounded" class="icon i-play" /><Icon name="material-symbols:pause-rounded" class="icon i-pause" /><Icon name="material-symbols:replay" class="icon i-replay" /><span>Hear {e.name}</span>
+                  </button>
+                  <button class="emp-pill emp-hire" type="button" data-track={`hire_${k}`} data-name={e.name}>{M.hire} {e.name}</button>
+                </div>
+              </div>
+              <span class="emp-frame" aria-hidden="true"></span>
+            </div>
+            <audio src={src} preload="none"></audio>
+            <p class="sr-only">What {e.name} says: {transcript(k)}</p>
+          </article>
+        );
+      })}
+    </div>
 
-    <div class="nia-live" data-state="ready">
-      <audio class="nia-audio" src={introUrl} preload="none"></audio>
-
-      <!-- ready -->
-      <button class="btn-primary nia-play" type="button" data-in="ready" data-track="nia_play">
-        <span class="nia-pi"><Icon name="material-symbols:play-arrow-rounded" class="icon" /></span>{N.play}<small>{N.length}</small>
-      </button>
-      <p class="nia-fine" data-in="ready">{N.fine}</p>
-
-      <!-- playing, paused and done: her words and the controls in one glass card (the words are decorative; screen readers
-           get the transcript below). When she has finished, the card's button plays her again. -->
-      <div class="nia-card" data-in="playing done" hidden>
-        <div class="nia-card-top">
-          <button class="nia-pp" type="button" data-icon="pause" aria-label="Pause">
-            <Icon name="material-symbols:pause-rounded" class="icon pause" /><Icon name="material-symbols:play-arrow-rounded" class="icon play" /><Icon name="material-symbols:replay" class="icon replay" />
-          </button>
-          <span class="nia-dot" aria-hidden="true"></span><b>Nia</b><span class="nia-st">speaking</span>
-          <span class="nia-time">0:00 / {N.length}</span>
-        </div>
-        <p class="nia-cap" aria-hidden="true"></p>
-        <span class="nia-tr" aria-hidden="true"><i></i></span>
-      </div>
-
-      <!-- done -->
-      <div class="nia-row" data-in="done" hidden>
-        <button class="btn-primary nia-call" type="button" data-open="call" data-track="nia_call"><Icon name="material-symbols:call-outline" class="icon" />{N.call}</button>
-        <button class="btn-ghost nia-ghost" type="button" data-open="demo" data-track="nia_demo">{N.demo}</button>
-        <button class="nia-link nia-again" type="button" data-track="nia_again"><Icon name="material-symbols:replay" class="icon" />{N.again}</button>
-      </div>
-
-      <p class="sr-only">What Nia says: {niaTranscript()}</p>
+    <!-- after an introduction: the next step -->
+    <div class="nia-row" hidden>
+      <button class="btn-primary nia-call" type="button" data-open="call" data-track="nia_call"><Icon name="material-symbols:call-outline" class="icon" />{M.call}</button>
+      <button class="btn-ghost nia-ghost" type="button" data-open="demo" data-track="nia_demo">{M.demo}</button>
     </div>
 
     <ul class="nia-facts">
-      {N.facts.map((f) => <li><b>{f.big}</b><span>{f.label}</span></li>)}
+      {M.facts.map((f) => <li><b>{f.big}</b><span>{f.label}</span></li>)}
     </ul>
   </div>
 </section>

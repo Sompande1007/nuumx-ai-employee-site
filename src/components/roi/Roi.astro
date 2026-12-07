@@ -13,7 +13,7 @@ const main = ROI_SLIDERS.filter((s) => !('more' in s));
 const more = ROI_SLIDERS.filter((s) => 'more' in s);
 const pct = (s: (typeof ROI_SLIDERS)[number]) => `${((s.value - s.min) / (s.max - s.min)) * 100}%`;
 ---
-<section class="roi ribbed" id="roi" aria-labelledby="roiTitle">
+<section class="roi ribbed" id="roi" data-emp-text aria-labelledby="roiTitle">
   <div class="roi-in">
     <p class="roi-eyebrow">{R.eyebrow}</p>
     <header class="roi-head">

@@ -9,7 +9,7 @@ const wa = String(LEADS.whatsapp || '').replace(/\D/g, '');
 const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would like a demo of the nuumx AI Employee.')}` : '';
 import NiaMark from '../nia/NiaMark.astro';
 ---
-<section class="fc" id="demo" aria-labelledby="fcTitle">
+<section class="fc" id="demo" data-emp-text aria-labelledby="fcTitle">
   <div class="fc-in">
     <div class="fc-panel">
       <NiaMark size={132} dark class="fc-orb" />

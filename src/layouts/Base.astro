@@ -24,12 +24,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.png`} />
     <slot name="head" />
+    <!-- the AI Employee hired in this visit (scripts/employee.ts), before first paint; every new visit starts with Nia -->
+    <script is:inline>try{if(sessionStorage.getItem('nx-employee')==='neo')document.documentElement.dataset.employee='neo'}catch(e){}</script>
   </head>
   <body>
     <slot />
     <script>
       // Start the shared scroll engine (Lenis + GSAP) on every page.
       import '../scripts/motion/scroll';
+      import { startEmployee } from '../scripts/employee';
+      startEmployee();
     </script>
   </body>
 </html>

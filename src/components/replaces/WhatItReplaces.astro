@@ -6,7 +6,7 @@ import '../../styles/replaces.css';
 import { REPLACES as R } from '../../data/what-it-replaces';
 import NiaSays from '../nia/NiaSays.astro';
 ---
-<section class="wr ribbed" id="replaces" aria-labelledby="wrTitle">
+<section class="wr ribbed" id="replaces" data-emp-text aria-labelledby="wrTitle">
   <div class="wr-in">
     <header class="wr-head">
       <h2 id="wrTitle">{R.title}<br /><span>{R.titleSoft}</span></h2>
@@ -27,7 +27,7 @@ import NiaSays from '../nia/NiaSays.astro';
         ))}
       </tbody>
     </table>
-    <NiaSays text={R.niaSays} />
+    <NiaSays text={R.niaSays} neo={R.neoSays} />
   </div>
 </section>
 

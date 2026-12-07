@@ -9,19 +9,26 @@
 // the same moments, and a short note below it changes with each step.
 // Landscape phones, short screens, reduced motion and no-JS: the same steps as a plain list, each with its own phone moment.
 // Proof and buttons follow in normal flow. Copy lives in src/data/how-it-works.ts; motion in src/scripts/how-it-works.ts.
+// The page renders it twice, once per AI Employee (`employee`): Nia's property story and Neo's clinic story, the same
+// design with different content. Only the hired one is shown (data-emp, see scripts/employee.ts) and animated.
 import { Icon } from 'astro-icon/components';
 import { Picture } from 'astro:assets';
 import '../../styles/how.css';
 import '../../styles/how-stage.css';
 import ribs from '../../assets/how-ribs.webp';
 import PhoneScreen from './PhoneScreen.astro';
-import { HOW, clockParts } from '../../data/how-it-works';
+import { HOW as HOW_NIA, HOW_NEO, clockParts } from '../../data/how-it-works';
+import { EMPLOYEES, type Employee } from '../../scripts/employee';
 
+interface Props { employee?: Employee }
+const { employee = 'nia' } = Astro.props;
+const HOW = employee === 'neo' ? HOW_NEO : HOW_NIA;
+const name = EMPLOYEES[employee].name, tid = `howTitle-${employee}`;
 const steps = HOW.steps.map((s) => ({ ...s, ...clockParts(s.minutes) }));
 ---
-<section class="hw" id="how" aria-labelledby="howTitle">
+<section class="hw" id={`how-${employee}`} data-emp={employee} data-how={employee} aria-labelledby={tid}>
   <header class="hw-head">
-    <h2 id="howTitle">{HOW.title} <span>{HOW.titleSoft}</span></h2>
+    <h2 id={tid}>{HOW.title} <span>{HOW.titleSoft}</span></h2>
     <p>{HOW.lede}</p>
   </header>
 
@@ -46,17 +53,14 @@ const steps = HOW.steps.map((s) => ({ ...s, ...clockParts(s.minutes) }));
                 <p class="hw-label"><Icon name={`material-symbols:${s.icon}`} class="icon" /><b>{s.n} {s.key}</b>{s.channel}</p>
                 <h3 class="hw-title">{s.title}</h3>
                 <p class="hw-body">{s.body}</p>
-                <p class="hw-mem"><span>Nia remembers</span>{s.remembers}</p>
+                <p class="hw-mem"><span>{name} remembers</span>{s.remembers}</p>
                 <div class="hw-shot" aria-hidden="true">
                   <div class="hw-phone">
                     <div class="hw-scr">
-                      <span class="hw-isl"></span><PhoneScreen step={i} />
-                      {i === 2 && (
-                        <div class="hw-banner"><span class="hw-app-ic hw-app-ic--wa"><Icon name="material-symbols:sms-outline" /></span><span><b>Skyline Homes</b>Skyline Residences.pdf and 3 visit slots</span><small>now</small></div>
-                      )}
-                      {i === 3 && (
-                        <div class="hw-banner"><span class="hw-app-ic hw-app-ic--mail"><Icon name="material-symbols:mail-outline" /></span><span><b>Skyline Homes</b>Your site visit, Saturday 11:00 am</span><small>now</small></div>
-                      )}
+                      <span class="hw-isl"></span><PhoneScreen step={i} employee={employee} />
+                      {HOW.banners.filter((b) => b.step === i).map((b) => (
+                        <div class="hw-banner"><span class={`hw-app-ic hw-app-ic--${b.app}`}><Icon name={`material-symbols:${b.icon}`} /></span><span><b>{b.from}</b>{b.text}</span><small>now</small></div>
+                      ))}
                       {i === steps.length - 1 && <div class="hw-black"></div>}
                     </div>
                   </div>
@@ -80,15 +84,13 @@ const steps = HOW.steps.map((s) => ({ ...s, ...clockParts(s.minutes) }));
             <div class="hw-phone">
               <div class="hw-scr">
                 <span class="hw-isl"></span>
-                {steps.map((_, i) => <PhoneScreen step={i} />)}
-                <div class="hw-banner" data-for="2">
-                  <span class="hw-app-ic hw-app-ic--wa"><Icon name="material-symbols:sms-outline" /></span>
-                  <span><b>Skyline Homes</b>Skyline Residences.pdf and 3 visit slots</span><small>now</small>
-                </div>
-                <div class="hw-banner" data-for="3">
-                  <span class="hw-app-ic hw-app-ic--mail"><Icon name="material-symbols:mail-outline" /></span>
-                  <span><b>Skyline Homes</b>Your site visit, Saturday 11:00 am</span><small>now</small>
-                </div>
+                {steps.map((_, i) => <PhoneScreen step={i} employee={employee} />)}
+                {HOW.banners.map((b) => (
+                  <div class="hw-banner" data-for={String(b.step)}>
+                    <span class={`hw-app-ic hw-app-ic--${b.app}`}><Icon name={`material-symbols:${b.icon}`} /></span>
+                    <span><b>{b.from}</b>{b.text}</span><small>now</small>
+                  </div>
+                ))}
                 <div class="hw-black"></div>
                 <div class="hw-glint"></div>
               </div>

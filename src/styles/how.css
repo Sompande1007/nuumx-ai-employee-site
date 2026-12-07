@@ -2,6 +2,7 @@
    Default styles are the stacked list (phones, short screens, no JS). The pinned desktop layout only applies once
    the script adds .is-pinned, inside the media query at the bottom. */
 
+.how-wrap{scroll-margin-top:72px}
 .hw{position:relative;background:var(--bg);scroll-margin-top:72px}
 .hw-pin{position:relative}
 .hw-sticky{position:relative}
@@ -173,6 +174,21 @@
 .hw-app{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:#0E1013;color:#fff;font-weight:700;font-size:11px}
 .hw-note b{display:block;margin-top:8px;font-size:14.5px}
 .hw-note p{margin-top:2px;font-size:13.5px;line-height:1.42;color:#374151}
+/* Neo's story (healthcare): the few screen parts Nia's story does not use, in the same style */
+.hw-wa-sys{align-self:center;padding:4px 10px;border-radius:7px;background:#FFF5C4;color:#54656F;font-size:11px}
+.hw-wm .hw-tm{text-align:right;margin-top:3px;font-size:10.5px;color:#667781}
+.hw-photo{align-self:flex-end;width:62%;padding:4px;border-radius:9px;background:#D9FDD3;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.hw-photo i{display:grid;place-items:center;height:72px;border-radius:6px;background:linear-gradient(135deg,#2E6FB7,#1D4E89);color:#fff;font-style:normal;font-weight:600;font-size:11px;letter-spacing:.04em}
+.hw-photo small{text-align:right;margin-top:3px;font-size:10.5px;color:#667781}
+.hw-sms-hd{display:grid;justify-items:center;gap:4px;padding:2px 0 12px;border-bottom:1px solid #F1F2F4}
+.hw-sms-hd .hw-av{width:46px;height:46px;font-size:14px;background:#C7CEDA;color:#fff}
+.hw-sms-hd b{font-size:12.5px;font-weight:500}
+.hw-sms-bd{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px}
+.hw-sms-bd>small{align-self:center;font-size:11px;color:#8E8E93}
+.hw-sms{align-self:flex-start;max-width:86%;padding:9px 12px;border-radius:18px;border-bottom-left-radius:6px;background:#E9E9EB;color:#111;font-size:14px;line-height:1.5}
+.hw-lnk{color:#2563EB}
+.hw-crm-who em.hw-new{background:#E8EDFF;color:#3046A8;white-space:nowrap}
+.hw-app-ic--sms{background:#34C759}
 /* overlays used by the pinned phone */
 .hw-banner{position:absolute;left:8px;right:8px;top:46px;z-index:25;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:20px;visibility:hidden;background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 30px -12px rgba(30,40,58,.4);font-family:var(--app);font-size:12.5px;line-height:1.35;color:#374151}
 .hw-banner b{display:block;font-size:13px;color:#1F2328}

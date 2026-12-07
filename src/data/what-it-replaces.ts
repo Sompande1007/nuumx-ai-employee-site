@@ -6,6 +6,7 @@ export const REPLACES = {
   titleSoft: 'Very different results.',
   lede: 'Your team spends its day dialling, chasing and typing. Here is the same work, compared.',
   niaSays: "Five tools each kept part of Priya's story. I keep all of it, from her first chat to the booked visit.",
+  neoSays: "Five tools each kept part of Rohan's story. I keep all of it, from his first message to the booked appointment.",
   today: 'Today',
   riya: 'With Nia',
   rows: [

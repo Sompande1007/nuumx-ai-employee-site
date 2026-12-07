@@ -1,151 +1,180 @@
 /**
- * Meet Nia: draws her voice orb and plays her recorded introduction (src/assets/nia-intro.mp3).
+ * Meet your AI Employee: Nia's and Neo's cards (see components/nia/MeetNia.astro).
  *
- * The orb is a turning sphere of points in the nuumx colours, inside a dark glass lens. While she speaks, each point
- * stretches out on a glowing line, driven by the loudness of the recording (Web Audio analyser). The orb keeps its own
- * steady clock: the voice nudges the pace by at most ~30% and shows mainly as longer, brighter spikes. At rest it breathes.
- * If the browser gives no loudness (rare), the timed phrases in data/nia.ts drive a speech-like rhythm instead.
+ * Front and back (laptops, fine pointer): hovering or focusing a card brings it forward (.emp-row.f-nia / .f-neo); the
+ * other steps back. Leaving lets both settle again after a moment, unless the front one is speaking, which keeps it in
+ * front until it finishes, is paused, or Esc is pressed. Clicking the back card brings it forward.
  *
- * Captions: one line at a time in a frosted glass card, filling in word by word, timed to the recording (phrase timings
- * in data/nia.ts, words spread across each phrase by length). The card's button pauses, resumes, and once she has
- * finished plays her again from the start (as does "Play again" and a tap on the orb). The full transcript is in the page for
- * screen readers. Nothing loads until the visitor presses play; sound only ever starts on that press.
+ * Introductions: each card plays its own recording as plain audio (never Web Audio, which an iPhone on silent mutes).
+ * Captions show one phrase at a time, each word lighting up as it is said (phrase timings in data/nia.ts, words spread
+ * across each phrase by length); before playing, the first phrase waits unlit. Hear → Pause → Resume, and once finished,
+ * Hear again. Only one plays at a time. The orb follows the loudness of the recording (a curve measured once from each
+ * file); at rest it breathes, a little more in front. Nothing loads until Hear is pressed.
  *
- * Reduced motion: the orb doesn't turn and captions appear a line at a time; the spikes still follow her voice.
+ * Hire: sets the page's AI Employee (scripts/employee.ts), which switches its content. The hired card shows "Hired".
+ * After an introduction ends, the call and demo buttons appear under the cards.
+ *
+ * Reduced motion: the cards don't move or zoom, the orbs don't turn; captions still follow the voice.
  */
 import { gsap, prefersReducedMotion } from './motion/scroll';
-import { NIA, type Phrase } from '../data/nia';
-import { drawOrb, glowSprite, sphere } from './nia-orb';
+import { INTROS, MEET, type Phrase } from '../data/nia';
+import { NIA_LOUDNESS, NIA_LOUDNESS_STEP } from '../data/nia-loudness';
+import { NEO_LOUDNESS, NEO_LOUDNESS_STEP } from '../data/neo-loudness';
+import { drawGlow, glowSprite, sphere, PALETTES } from './nia-orb';
+import { currentEmployee, setEmployee, type Employee } from './employee';
 import { track } from './analytics';
 
-type State = 'ready' | 'playing' | 'done';
+type State = 'ready' | 'playing' | 'paused' | 'done';
 type Word = { w: string; at: number };
 
-/** Each caption line as words with the time she starts saying them. */
-const timedLines = (lines: readonly (readonly Phrase[])[]) => lines.map((line) => line.flatMap(([a, b, text]) => {
+const LOUD: Record<Employee, { curve: string; step: number }> = {
+  nia: { curve: NIA_LOUDNESS, step: NIA_LOUDNESS_STEP },
+  neo: { curve: NEO_LOUDNESS, step: NEO_LOUDNESS_STEP }
+};
+
+/** Each phrase as words with the time they start saying them. */
+const timed = (phrases: readonly Phrase[]): Word[][] => phrases.map(([a, b, text]) => {
   const ws = text.split(' '), total = ws.reduce((n, w) => n + w.length + 1, 0);
   let acc = 0;
   return ws.map((w) => { const at = a + (b - a) * (acc / total); acc += w.length + 1; return { w, at }; });
-}));
+});
 
 export function startMeetNia() {
   const root = document.getElementById('nia');
-  if (!root) return;
-  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s) as T;
-  const orbBtn = $<HTMLButtonElement>('.nia-orb'), cv = orbBtn.querySelector('canvas')!, g = cv.getContext('2d')!;
-  const box = $('.nia-live'), cap = $('.nia-cap'), audio = $<HTMLAudioElement>('.nia-audio');
-  const pp = $<HTMLButtonElement>('.nia-pp'), fill = $('.nia-tr i'), time = $('.nia-time'), status = $('.nia-st');
-  const pts = sphere(560), spr = glowSprite(), reduce = prefersReducedMotion();
-  const lines = timedLines(NIA.lines), phrases = NIA.lines.flat();
-  const lastLine = lines.length - 1;
+  const row = root?.querySelector<HTMLElement>('.emp-row');
+  if (!root || !row) return;
+  const after = root.querySelector<HTMLElement>('.nia-row');
+  const reduce = prefersReducedMotion();
+  const pts = sphere(560);
 
-  // canvas backing size follows the orb's size and the screen's pixel density
-  let S = 0;
-  const fit = () => { const dpr = Math.min(2, devicePixelRatio || 1); S = Math.round(orbBtn.getBoundingClientRect().width * dpr); cv.width = cv.height = S; };
-  fit(); new ResizeObserver(fit).observe(orbBtn);
-
-  // ---------------------------------------------------------------- state
-  let state: State = 'ready', shownLine = -1;
-  const setState = (s: State) => {
-    state = s; box.dataset.state = s;
-    root.classList.toggle('is-on', s !== 'ready');
-    box.querySelectorAll<HTMLElement>('[data-in]').forEach((el) => { el.hidden = !el.dataset.in!.split(' ').includes(s); });
-  };
-  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const total = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : phrases[phrases.length - 1][1]);
-
-  const showLine = (i: number) => {
-    shownLine = i;
-    cap.innerHTML = lines[i].map((x) => `<span class="w">${x.w}</span>`).join(' ');
-  };
-  const paintCaptions = (t: number) => {
-    let i = 0;
-    while (i < lastLine && t >= lines[i + 1][0].at - .15) i++;
-    if (i !== shownLine) showLine(i);
-    cap.querySelectorAll('.w').forEach((el, k) => el.classList.toggle('on', reduce || t >= lines[i][k].at));
-  };
-  const paintPlayer = (t: number) => {
-    fill.style.transform = `scaleX(${Math.min(1, t / total())})`;
-    time.textContent = `${mmss(t)} / ${mmss(Math.round(total()))}`;
-    const mode = state === 'done' ? 'replay' : audio.paused ? 'play' : 'pause';
-    pp.dataset.icon = mode;
-    pp.setAttribute('aria-label', mode === 'replay' ? 'Play again' : mode === 'play' ? 'Play' : 'Pause');
-    status.textContent = mode === 'replay' ? 'finished' : mode === 'play' ? 'paused' : 'speaking';
-  };
-  // from the very start. Once a recording has ended, WebKit can misreport its length after a seek to 0 and end it again at
-  // once, so an ended recording is reloaded (from the browser's cache) rather than rewound.
-  const fromStart = () => { if (audio.ended) audio.load(); else audio.currentTime = 0; shownLine = -1; play(); };
-
-  // ---------------------------------------------------------------- audio and its loudness
-  let analyser: AnalyserNode | null = null, buf: Uint8Array<ArrayBuffer> | null = null, heard = false;
-  const connect = () => {
-    if (analyser) return;
-    try {
-      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new Ctx(), src = ctx.createMediaElementSource(audio);
-      analyser = ctx.createAnalyser(); analyser.fftSize = 512;
-      src.connect(analyser); analyser.connect(ctx.destination);
-      buf = new Uint8Array(analyser.fftSize);
-      if (ctx.state === 'suspended') ctx.resume();
-    } catch { analyser = null; }
-  };
-  const loudness = () => {
-    if (!analyser || !buf) return 0;
-    analyser.getByteTimeDomainData(buf);
-    let sum = 0;
-    for (const v of buf) { const d = (v - 128) / 128; sum += d * d; }
-    return Math.sqrt(sum / buf.length);
-  };
-  const inPhrase = (t: number) => phrases.some(([a, b]) => t >= a && t <= b);
-
-  const play = () => {
-    connect();
-    if (state !== 'playing') { setState('playing'); if (audio.currentTime < .05) showLine(0); }
-    audio.play().catch(() => { setState('ready'); });
-  };
-  $('.nia-play').addEventListener('click', play);   // the click itself is tracked by data-track
-  $('.nia-again').addEventListener('click', fromStart);
-  pp.addEventListener('click', () => { if (state === 'done') { fromStart(); track('nia_again'); } else if (audio.paused) play(); else audio.pause(); });
-  orbBtn.addEventListener('click', () => { if (state === 'done') fromStart(); else if (state === 'playing' && !audio.paused) audio.pause(); else play(); });
-  audio.addEventListener('pause', () => paintPlayer(audio.currentTime));
-  audio.addEventListener('play', () => paintPlayer(audio.currentTime));
-  audio.addEventListener('ended', () => {
-    if (audio.currentTime < 1) return;   // a false end straight after a restart (WebKit)
-    setState('done'); showLine(lastLine); paintCaptions(total()); paintPlayer(Math.round(total())); track('nia_heard');
+  const cards = (['nia', 'neo'] as Employee[]).map((k) => {
+    const el = row.querySelector<HTMLElement>(`.emp[data-k="${k}"]`)!;
+    const C = PALETTES[k];
+    return {
+      k, el, C, spr: glowSprite(C),
+      audio: el.querySelector('audio')!, cap: el.querySelector<HTMLElement>('.emp-cap')!,
+      fill: el.querySelector<HTMLElement>('.emp-prog i')!, hear: el.querySelector<HTMLButtonElement>('.emp-hear')!,
+      hire: el.querySelector<HTMLButtonElement>('.emp-hire')!, cv: el.querySelector('canvas')!,
+      words: timed(INTROS[k].phrases), end: INTROS[k].phrases[INTROS[k].phrases.length - 1][1],
+      state: 'ready' as State, shown: -1, S: 0, ph: k === 'neo' ? 2 : 0, amp: .08
+    };
   });
-  addEventListener('pagehide', () => audio.pause());
+  type Card = (typeof cards)[number];
+  const byK = (k: Employee) => cards.find((c) => c.k === k)!;
+  const total = (c: Card) => (Number.isFinite(c.audio.duration) && c.audio.duration > 0 ? c.audio.duration : c.end);
 
-  // ---------------------------------------------------------------- one loop: the orb, the captions, the player
-  let onScreen = false, phase = Math.random() * 5, amp = 0, last = performance.now();
-  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(root);
-  const level = (ts: number) => {
-    if (state !== 'playing' || audio.paused) return .04 + Math.sin(ts / 900) * .03;   // breathing at rest
-    const v = loudness();
-    if (v > .01) heard = true;
-    if (heard) return Math.min(1, .1 + v * 4.2);
-    // no loudness from the browser: a speech-like rhythm while she is mid-phrase
-    const t = audio.currentTime;
-    if (!inPhrase(t)) return .08;
-    return Math.min(1, .3 + (Math.abs(Math.sin(t * 13.1)) * .55 + Math.abs(Math.sin(t * 5.3 + 1.7)) * .35) * .7);
-  };
-  const frame = (ts: number) => {
-    const dt = Math.min(.05, (ts - last) / 1000); last = ts;
-    const target = level(ts);
-    amp += (target - amp) * (target > amp ? .3 : .1);
-    if (onScreen || !S) {
-      if (!reduce) phase += dt * (1 + amp * .3);
-      if (S) drawOrb(g, S, phase, amp, pts, spr);
+  // ---------------------------------------------------------------- captions
+  const paint = (c: Card, t: number) => {
+    const last = c.words.length - 1;
+    let i = 0;
+    while (i < last && t >= c.words[i + 1][0].at - .1) i++;
+    if (i !== c.shown) {
+      c.shown = i;
+      c.cap.innerHTML = '<span>' + c.words[i].map((x) => `<span class="w">${x.w}</span>`).join(' ') + '</span>';
     }
-    if (state === 'playing') { paintCaptions(audio.currentTime); paintPlayer(audio.currentTime); }
+    c.cap.querySelectorAll('.w').forEach((el, j) => el.classList.toggle('on', t >= c.words[i][j].at));
+    c.fill.style.transform = `scaleX(${Math.max(0, Math.min(1, t / total(c)))})`;
+  };
+
+  // ---------------------------------------------------------------- front and back
+  const fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 981px)');
+  let front: Employee | null = null, pinned = false, tLeave = 0;
+  const focus = (k: Employee) => { front = k; row.classList.toggle('f-nia', k === 'nia'); row.classList.toggle('f-neo', k === 'neo'); };
+  const release = () => { if (pinned) return; front = null; row.classList.remove('f-nia', 'f-neo'); };
+
+  // ---------------------------------------------------------------- playing
+  const setState = (c: Card, s: State) => {
+    c.state = s; c.el.dataset.s = s;
+    const name = INTROS[c.k].name;
+    const mode = s === 'playing' ? 'pause' : s === 'done' ? 'replay' : 'play';
+    c.hear.dataset.icon = mode;
+    c.hear.querySelector('span')!.textContent = s === 'playing' ? MEET.pause : s === 'paused' ? MEET.resume : s === 'done' ? MEET.again : `Hear ${name}`;
+  };
+  const stop = (c: Card) => { c.audio.pause(); c.shown = -1; paint(c, -1); setState(c, 'ready'); };
+  const play = (c: Card) => {
+    for (const o of cards) if (o !== c && o.state !== 'ready') stop(o);
+    if (c.state !== 'paused') {
+      // an ended recording is reloaded (from the browser's cache) rather than rewound: WebKit can misreport its length after
+      // a seek to 0 and end it again at once
+      if (c.audio.ended) c.audio.load(); else c.audio.currentTime = 0;
+      c.shown = -1;
+    }
+    setState(c, 'playing'); pinned = true; focus(c.k);
+    c.audio.play().catch(() => { stop(c); pinned = false; });
+  };
+  const pause = (c: Card) => { c.audio.pause(); setState(c, 'paused'); pinned = false; };
+  const finish = (c: Card) => {
+    setState(c, 'done'); paint(c, total(c) + 1); pinned = false;
+    if (after) after.hidden = false;
+    track(`${c.k}_heard`);
+  };
+
+  // ---------------------------------------------------------------- hiring
+  const showHired = (k: Employee) => cards.forEach((c) => {
+    const on = c.k === k, name = INTROS[c.k].name;
+    c.el.classList.toggle('is-hired', on);
+    c.hire.textContent = on ? `${name} ${MEET.hired}` : `${MEET.hire} ${name}`;
+    c.hire.setAttribute('aria-pressed', String(on));
+  });
+  showHired(currentEmployee());
+  addEventListener('nx:employee', (e) => showHired((e as CustomEvent<Employee>).detail));
+
+  for (const c of cards) {
+    paint(c, -1); setState(c, 'ready');
+    c.el.addEventListener('pointerenter', () => { if (!fine.matches) return; clearTimeout(tLeave); if (pinned && front !== c.k) return; focus(c.k); });
+    c.el.addEventListener('pointerleave', () => { if (!fine.matches) return; tLeave = window.setTimeout(release, 180); });
+    c.el.addEventListener('focusin', () => { if (!fine.matches || (pinned && front !== c.k)) return; clearTimeout(tLeave); focus(c.k); });
+    c.el.addEventListener('click', (ev) => {
+      if ((ev.target as Element).closest('button') || !fine.matches || front === c.k) return;
+      if (pinned && front) { stop(byK(front)); pinned = false; }
+      focus(c.k);
+    });
+    c.hear.addEventListener('click', () => (c.state === 'playing' ? pause(c) : play(c)));
+    c.hire.addEventListener('click', () => { if (currentEmployee() !== c.k) setEmployee(c.k); });
+    c.audio.addEventListener('ended', () => { if (c.audio.currentTime > 1) finish(c); });   // ignore a false end right after a restart (WebKit)
+  }
+  root.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || !front) return;
+    const c = byK(front);
+    if (c.state === 'playing') pause(c);
+    pinned = false; release();
+  });
+  row.addEventListener('focusout', (ev) => { if (fine.matches && !row.contains(ev.relatedTarget as Node)) tLeave = window.setTimeout(release, 180); });
+  addEventListener('pagehide', () => cards.forEach((c) => c.audio.pause()));
+
+  // ---------------------------------------------------------------- the orbs
+  const loud = (c: Card, t: number) => {
+    const { curve, step } = LOUD[c.k], x = t / step, i = Math.floor(x), f = x - i;
+    const at = (j: number) => (j >= 0 && j < curve.length ? (curve.charCodeAt(j) - 48) / 74 : 0);
+    return at(i) * (1 - f) + at(i + 1) * f;
+  };
+  let onScreen = false, last = performance.now();
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(root);
+  const frame = (now: number) => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const s = now / 1000, dpr = Math.min(2, devicePixelRatio || 1);
+    for (const c of cards) {
+      const talking = c.state === 'playing' && !c.audio.paused;
+      if (talking) paint(c, c.audio.currentTime);
+      if (!onScreen) continue;
+      const target = talking ? Math.min(1, .08 + loud(c, c.audio.currentTime) * 1.1)
+        : front === c.k ? .18 + .06 * Math.sin(s * 1.3) : .06 + .03 * Math.sin(s * 1.1 + c.ph);
+      c.amp += (target - c.amp) * (target > c.amp ? .3 : .1);
+      const S = Math.round(c.cv.getBoundingClientRect().width * dpr);
+      if (!S) continue;
+      if (S !== c.S) c.S = c.cv.width = c.cv.height = S;
+      if (!reduce) c.ph += dt * (1 + c.amp * .3);
+      drawGlow(c.cv.getContext('2d')!, c.S, c.ph, c.amp, pts, c.spr, c.C);
+    }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  setState('ready');
 
   // entrance, once
   if (!reduce) {
-    gsap.from(root.querySelectorAll('.nia-eyebrow, .nia h2, .nia-lede, .nia-orb, .nia-live, .nia-facts'), {
-      autoAlpha: 0, y: 24, duration: .9, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: root, start: 'top 72%', once: true }
+    gsap.from(root.querySelectorAll('.nia-eyebrow, .nia h2, .emp, .nia-facts'), {
+      autoAlpha: 0, y: 24, duration: .9, ease: 'expo.out', stagger: .07, clearProps: 'transform',   // the cards' own transforms take over after
+      scrollTrigger: { trigger: root, start: 'top 72%', once: true }
     });
   }
 }

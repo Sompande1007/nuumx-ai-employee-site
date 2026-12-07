@@ -1,12 +1,13 @@
 ---
 // Nia signs off a section: one line in her own voice, with her orb. Used two or three times on the page, not everywhere.
+// `neo` is the same line in Neo's words, shown instead when Neo is hired (the name in the caption swaps with the section).
 import NiaMark from './NiaMark.astro';
-interface Props { text: string }
-const { text } = Astro.props;
+interface Props { text: string; neo?: string }
+const { text, neo } = Astro.props;
 ---
 <figure class="nia-says">
   <NiaMark size={52} />
-  <blockquote>{text}</blockquote>
+  {neo ? <><blockquote data-emp="nia">{text}</blockquote><blockquote data-emp="neo">{neo}</blockquote></> : <blockquote>{text}</blockquote>}
   <figcaption>Nia</figcaption>
 </figure>
 <style>

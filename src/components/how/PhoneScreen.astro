@@ -1,33 +1,39 @@
 ---
-// One phone screen per step of "How it works": what Priya sees (chat, call, WhatsApp, email), the lead in your CRM, then
-// Rahul's lock screen with the booked site visit.
+// One phone screen per step of "How it works", for the hired AI Employee's story.
+// Nia: what Priya sees (chat, call, WhatsApp, email), the lead in your CRM, then Rahul's lock screen with the booked site visit.
+// Neo: what Rohan sees (WhatsApp, call, WhatsApp), Sunita's SMS in Hindi, the record in the clinic software, then Meera's
+// lock screen with the new patient. Same parts and styles; only the content differs.
 // Decorative: the same facts are in the step text, so callers mark the phone aria-hidden.
 import { Icon } from 'astro-icon/components';
 import { Picture } from 'astro:assets';
 import ribs from '../../assets/how-ribs.webp';
 
-interface Props { step: number }
-const { step } = Astro.props;
+import type { Employee } from '../../scripts/employee';
+interface Props { step: number; employee?: Employee }
+const { step, employee = 'nia' } = Astro.props;
+const nia = employee === 'nia', neo = employee === 'neo';
 const bar = (time: string, light = false) => ({ time, light });
-const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), bar('11:49'), bar('9:00')][step];
+const sb = (nia
+  ? [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), bar('11:49'), bar('9:00')]
+  : [bar('11:20', true), bar('11:22', true), bar('11:27', true), bar('11:28'), bar('11:29'), bar('8:30')])[step];
 ---
-{step === 0 && (
+{nia && step === 0 && (
   <div class="hw-sc hw-sc--chat">
     <div class="hw-sb"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
     <p class="hw-url">skylinehomes.in</p>
-    <p class="hw-site">Skyline Residences.<br />3BHK homes in Baner.</p>
+    <p class="hw-site">Skyline Residences.<br />3BHK homes in Sector 62.</p>
     <div class="hw-sheet">
       <div class="hw-sh"><span class="hw-av hw-av--ink">N</span><span><b>Nia</b><small>Skyline Homes · online</small></span></div>
       <div class="hw-msgs">
         <p class="hw-mb hw-mb--me">What does a 3BHK cost here?</p>
-        <p class="hw-mb hw-mb--them">3BHKs start at ₹1.2 Cr, ready by March. Shall I call you in 2 minutes with the details?</p>
+        <p class="hw-mb hw-mb--them">3BHKs start at ₹2.9 Cr, ready by March. Shall I call you in 2 minutes with the details?</p>
         <p class="hw-mb hw-mb--me">Yes please. 98765 43210</p>
       </div>
       <p class="hw-inp">Message</p>
     </div>
   </div>
 )}
-{step === 1 && (
+{nia && step === 1 && (
   <div class="hw-sc hw-sc--call">
     <div class="hw-sb hw-sb--light"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
     <div class="hw-who"><span class="hw-av">SH</span><b>Skyline Homes</b><small>Nia · 00:42</small></div>
@@ -39,7 +45,7 @@ const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), 
     </div>
   </div>
 )}
-{step === 2 && (
+{nia && step === 2 && (
   <div class="hw-sc hw-sc--wa">
     <div class="hw-wa-top">
       <div class="hw-sb hw-sb--light"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
@@ -54,7 +60,7 @@ const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), 
     <p class="hw-inp hw-inp--wa">Message</p>
   </div>
 )}
-{step === 3 && (
+{nia && step === 3 && (
   <div class="hw-sc hw-sc--mail">
     <div class="hw-sb"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
     <p class="hw-back">Inbox</p>
@@ -62,11 +68,11 @@ const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), 
     <div class="hw-from"><span class="hw-av hw-av--ink">SH</span><span><b>Skyline Homes</b><small>to me · 11:48 pm</small></span></div>
     <p class="hw-mail-p">Hi Priya, the 3BHK price sheet is attached. Rahul from our sales team will show you the sample flat.</p>
     <span class="hw-att"><i>PDF</i>Price sheet.pdf</span>
-    <div class="hw-inv"><span class="hw-day"><b>OCT</b>26</span><span><b>Site visit with Rahul</b><small>Sat, 11:00 am · Skyline Residences, Baner</small></span></div>
+    <div class="hw-inv"><span class="hw-day"><b>OCT</b>26</span><span><b>Site visit with Rahul</b><small>Sat, 11:00 am · Skyline Residences, Sector 62</small></span></div>
     <div class="hw-rsvp"><span class="is-yes">Yes</span><span>Maybe</span><span>No</span></div>
   </div>
 )}
-{step === 4 && (
+{nia && step === 4 && (
   <div class="hw-sc hw-sc--crm">
     <div class="hw-sb"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
     <p class="hw-crm-bar"><span class="hw-app">n</span><b>Leads</b><small>Synced just now</small></p>
@@ -74,7 +80,7 @@ const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), 
       <div class="hw-crm-who"><span class="hw-av hw-av--ink">PS</span><span><b>Priya Sharma</b><small>+91 98765 43210</small></span><em>Hot</em></div>
       <dl class="hw-crm-f">
         <div><dt>Looking for</dt><dd>3BHK, Skyline Residences</dd></div>
-        <div><dt>Budget</dt><dd>₹1.2-1.5 Cr · home loan</dd></div>
+        <div><dt>Budget</dt><dd>₹2.9-3.4 Cr · home loan</dd></div>
         <div><dt>Site visit</dt><dd>Sat, 11:00 am</dd></div>
         <div><dt>Owner</dt><dd>Rahul</dd></div>
       </dl>
@@ -88,7 +94,7 @@ const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), 
     </ol>
   </div>
 )}
-{step === 5 && (
+{nia && step === 5 && (
   <div class="hw-sc hw-sc--lock">
     <Picture src={ribs} alt="" formats={['avif']} fallbackFormat="webp" widths={[360, 720]} sizes="332px" loading="lazy" class="hw-wall" />
     <div class="hw-sb"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
@@ -97,7 +103,98 @@ const sb = [bar('11:40'), bar('11:42', true), bar('11:47', true), bar('11:48'), 
     <div class="hw-note">
       <p class="hw-note-h"><span class="hw-app">n</span>nuumx<small>now</small></p>
       <b>Site visit booked: Priya Sharma</b>
-      <p>Sat 11:00 am · 3BHK, Skyline Residences · ₹1.2-1.5 Cr. Full history inside.</p>
+      <p>Sat 11:00 am · 3BHK, Skyline Residences · ₹2.9-3.4 Cr. Full history inside.</p>
+    </div>
+  </div>
+)}
+
+{neo && step === 0 && (
+  <div class="hw-sc hw-sc--wa">
+    <div class="hw-wa-top">
+      <div class="hw-sb hw-sb--light"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
+      <div class="hw-wa-hd"><span class="hw-av">CO</span><span><b>CareWell Orthopaedics</b><small>Business account</small></span></div>
+    </div>
+    <div class="hw-wa-bd">
+      <p class="hw-wa-sys">Today</p>
+      <p class="hw-wm hw-wm--out">Hi, my mother has had knee pain for 6 weeks. Does Dr. Mehra see patients on Saturday?<small>11:20 pm</small></p>
+      <p class="hw-wm hw-wm--in">Yes, Dr. Mehra, our knee specialist, sees patients on Saturday mornings. Shall I call you in 2 minutes to book?<small class="hw-tm">11:20 pm</small></p>
+      <p class="hw-wm hw-wm--out">Yes please.<small>11:21 pm</small></p>
+    </div>
+    <p class="hw-inp hw-inp--wa">Message</p>
+  </div>
+)}
+{neo && step === 1 && (
+  <div class="hw-sc hw-sc--call">
+    <div class="hw-sb hw-sb--light"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
+    <div class="hw-who"><span class="hw-av">CO</span><b>CareWell Ortho</b><small>Neo · 00:18</small></div>
+    <div class="hw-cc"><small>Live captions</small>"Hi Rohan, it's Neo from CareWell Orthopaedics. Before I book Dr. Mehra: is your mother in severe pain right now, or unable to walk?"</div>
+    <div class="hw-keys">
+      <span><Icon name="material-symbols:mic-off-outline" /></span>
+      <span><Icon name="material-symbols:volume-up-outline" /></span>
+      <span class="hw-end"><Icon name="material-symbols:call-end" /></span>
+    </div>
+  </div>
+)}
+{neo && step === 2 && (
+  <div class="hw-sc hw-sc--wa">
+    <div class="hw-wa-top">
+      <div class="hw-sb hw-sb--light"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
+      <div class="hw-wa-hd"><span class="hw-av">CO</span><span><b>CareWell Orthopaedics</b><small>Business account</small></span></div>
+    </div>
+    <div class="hw-wa-bd">
+      <p class="hw-wm hw-wm--in">Here are Dr. Mehra's next slots for your mother. Which suits her?</p>
+      <div class="hw-slots"><span>Sat 10:30 am</span><span>Sat 12:00 pm</span><span>Mon 6:00 pm</span></div>
+      <p class="hw-wm hw-wm--out">Sat 10:30. Here's her insurance card.<small>11:27 pm</small></p>
+      <div class="hw-photo"><i>INSURANCE CARD</i><small>11:27 pm</small></div>
+      <p class="hw-wm hw-wm--in">Got it, she's booked. Fee ₹1,200, cashless if approved.</p>
+    </div>
+    <p class="hw-inp hw-inp--wa">Message</p>
+  </div>
+)}
+{neo && step === 3 && (
+  <div class="hw-sc hw-sc--sms">
+    <div class="hw-sb"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
+    <div class="hw-sms-hd"><span class="hw-av">CO</span><b>CareWell Ortho</b></div>
+    <div class="hw-sms-bd">
+      <small>Today 11:28 pm</small>
+      <p class="hw-sms" lang="hi">नमस्ते सुनीता जी, आपका अपॉइंटमेंट डॉ. मेहरा के साथ शनिवार सुबह 10:30 बजे है। पुरानी एक्स-रे रिपोर्ट और दवाइयों की सूची साथ लाएँ।</p>
+      <p class="hw-sms" lang="hi">क्लिनिक का पता: <span class="hw-lnk">maps.app/carewell</span><br />शुक्रवार शाम आपको याद दिलाएँगे। — CareWell</p>
+    </div>
+    <p class="hw-inp">Text Message</p>
+  </div>
+)}
+{neo && step === 4 && (
+  <div class="hw-sc hw-sc--crm">
+    <div class="hw-sb"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
+    <p class="hw-crm-bar"><span class="hw-app">n</span><b>Appointments</b><small>Synced just now</small></p>
+    <div class="hw-crm-card">
+      <div class="hw-crm-who"><span class="hw-av hw-av--ink">SV</span><span><b>Sunita Verma, 61</b><small>Booked by son, Rohan</small></span><em class="hw-new">New patient</em></div>
+      <dl class="hw-crm-f">
+        <div><dt>Concern</dt><dd>Knee pain, 6 weeks</dd></div>
+        <div><dt>Doctor</dt><dd>Dr. Mehra · Sat 10:30 am</dd></div>
+        <div><dt>Insurance</dt><dd>Cashless · card received</dd></div>
+        <div><dt>Language</dt><dd>Hindi · consent recorded</dd></div>
+      </dl>
+    </div>
+    <ol class="hw-crm-tl">
+      <li><small>11:20 pm</small>WhatsApp · asks about Dr. Mehra</li>
+      <li><small>11:22 pm</small>Call · 4 min, recording saved</li>
+      <li><small>11:27 pm</small>WhatsApp · booked, insurance card</li>
+      <li><small>11:28 pm</small>SMS to Sunita · email to Rohan</li>
+      <li class="is-now"><small>11:29 pm · now</small>Patient record created</li>
+    </ol>
+  </div>
+)}
+{neo && step === 5 && (
+  <div class="hw-sc hw-sc--lock">
+    <Picture src={ribs} alt="" formats={['avif']} fallbackFormat="webp" widths={[360, 720]} sizes="332px" loading="lazy" class="hw-wall" />
+    <div class="hw-sb"><span>{sb.time}</span><span class="hw-bat"><i></i></span></div>
+    <p class="hw-date">Thursday, 24 October</p>
+    <p class="hw-big">8:30</p>
+    <div class="hw-note">
+      <p class="hw-note-h"><span class="hw-app">n</span>nuumx<small>now</small></p>
+      <b>New patient Saturday: Sunita Verma</b>
+      <p>10:30 am with Dr. Mehra · knee pain · cashless, card on file · speaks Hindi.</p>
     </div>
   </div>
 )}
