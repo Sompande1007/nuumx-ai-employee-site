@@ -30,7 +30,7 @@ export const ROI = {
 
 /** fmt: how the slider's value is shown ('num' 1,234 · 'pct' 25% · 'inr' ₹2 lakh · 'min' 20 min). more: sits under Fine-tune.
  * The minimums are chosen so the net gain can never go below zero: with every slider at its minimum the month still comes
- * out about ₹4,500 ahead on the Growth plan. Lower any minimum and check that worst case again. */
+ * out about ₹19,500 ahead on the Growth plan, and every plan boundary stays positive. Lower any minimum and check that worst case again. */
 export const ROI_SLIDERS = [
   { key: 'leads', label: 'Enquiries per month', min: 200, max: 3000, step: 50, value: 400, fmt: 'num' },
   { key: 'missed', label: 'Enquiries not followed up properly', hint: 'Missed calls, after-hours leads, slow follow-ups', min: 15, max: 60, step: 5, value: 25, fmt: 'pct' },
@@ -46,7 +46,7 @@ export const ROI_MATHS = {
   fteHours: 160,
   callMinPerEnquiry: 8,
   plans: [
-    { name: 'Growth', upTo: 437, fee: 30000 },
+    { name: 'Growth', upTo: 437, fee: 15000 }, // the site's "Plans from ₹15,000/month"
     { name: 'Pro', upTo: 1000, fee: 50000 },
     { name: 'Enterprise', upTo: Infinity, fee: 75000, includedMin: 15000, perExtraMin: 5 }
   ],

@@ -1,5 +1,5 @@
 // FAQ (source: the reference site's "Questions, answered", lightly tightened). Change the words here, not in the component.
-// The setup costs and overage rates are the reference site's numbers; confirm them before launch.
+// The overage rates are the reference site's numbers; confirm them before launch. (Setup costs are deliberately not listed.)
 
 export const FAQ_HEAD = {
   title: 'Questions,',
@@ -24,6 +24,4 @@ export const FAQ = [
     a: 'Yes. We integrate with your CRM, ERP, website, Google Sheets and Google Calendar through APIs and webhooks. If you don’t have a CRM, you can use CR-X, our AI-native CRM.' },
   { q: 'What happens if I use more than my plan includes?',
     a: 'You simply pay for the extra usage, for example ₹5 per call minute or ₹2 per chat conversation. Your service keeps running.' },
-  { q: 'What are the one-time setup costs?',
-    a: 'Setup, training and go-live is ₹40,000. Developing each AI Employee role is ₹30,000. WhatsApp Business API onboarding is ₹15,000 if you use WhatsApp, and connecting your CRM is ₹10,000 to ₹80,000 depending on the system. A typical full flow starts at ₹95,000 one-time. GST is extra at 18% on all prices.' }
 ];
