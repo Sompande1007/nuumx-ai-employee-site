@@ -15,17 +15,19 @@ export const SITE = {
   ogTitle: 'Five lead tools. Replaced by one AI Employee.',
   ogDescription:
     'One AI Employee that chats, calls, follows up on WhatsApp and email, and updates your CRM. Book a free demo.',
-  // Only sections that are shown, in page order. Testimonials appears only once SAMPLE is false in
-  // src/data/testimonials.ts (real clients). Add Pricing when it is built.
+  // Only sections that are shown, in page order. `also`: other sections that light up the same link (It frees them
+  // continues What it replaces). Testimonials appears only once SAMPLE is false in src/data/testimonials.ts (real
+  // clients). The final CTA has no link: the header's "Book a free demo" is its shortcut.
   nav: [
-    { label: 'What it replaces', href: '#replaces', track: 'nav_replaces' },
+    { label: 'AI Employee', href: '#nia', track: 'nav_nia' },
     { label: 'How it works', href: '#how', track: 'nav_how' },
+    { label: 'What it replaces', href: '#replaces', track: 'nav_replaces', also: ['frees'] },
     { label: 'Benefits', href: '#helps', track: 'nav_helps' },
-    { label: 'ROI', href: '#roi', track: 'nav_roi' },
-    ...(SAMPLE ? [] : [{ label: 'Testimonials', href: '#testimonials', track: 'nav_testimonials' } as const]),
     { label: 'Industries', href: '#industries', track: 'nav_industries' },
+    { label: 'ROI', href: '#roi', track: 'nav_roi' },
+    ...(SAMPLE ? [] : [{ label: 'Testimonials', href: '#testimonials', track: 'nav_testimonials' }]),
     { label: 'FAQ', href: '#faq', track: 'nav_faq' }
-  ]
+  ] as { label: string; href: string; track: string; also?: string[] }[]
 } as const;
 
 export const LEADS = {

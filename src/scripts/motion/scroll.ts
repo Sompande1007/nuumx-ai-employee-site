@@ -20,7 +20,9 @@ export const HEADER_OFFSET = 88;
 
 export const lenis = new Lenis({
   lerp: 0.1,
-  anchors: { offset: -HEADER_OFFSET },
+  // Menu links land each section just under the header. Lenis honours each section's own scroll-margin-top (72px in
+  // its CSS), so no extra offset here, or the two would add up and the section would land 160px down.
+  anchors: true,
   stopInertiaOnNavigate: true,
   respectReducedMotion: true
 });

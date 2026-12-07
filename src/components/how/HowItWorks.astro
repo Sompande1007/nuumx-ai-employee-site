@@ -1,8 +1,8 @@
 ---
-// How it works: one lead (Priya, from the hero) followed through five channels, one moment at a time.
+// How it works: one property enquiry (Priya) followed through five channels and a handover to the team, one moment at a time.
 // Desktop and landscape tablets (wide and tall enough): the stage pins while you scroll. The phone is the hero, centred, and
 // plays its moments (notification then app, the call from the top, sleeping overnight and waking on Rahul's lock screen).
-// Behind it the time rolls as a huge faint odometer; above it, the five channels as a row of icons light up one by one;
+// Behind it the time rolls as a huge faint odometer; above it, the steps as a row of icons light up one by one;
 // after the phone settles, one callout per step draws a hairline to the edge of the phone, level with the part of the
 // screen it describes; on the other side of the phone, Nia's orb and the channel, with what she is doing right now.
 // Phones and tablets in portrait: the same stage, stacked. The phone pins under the channel icons and a time chip, plays
@@ -52,12 +52,12 @@ const steps = HOW.steps.map((s) => ({ ...s, ...clockParts(s.minutes) }));
                     <div class="hw-scr">
                       <span class="hw-isl"></span><PhoneScreen step={i} />
                       {i === 2 && (
-                        <div class="hw-banner"><span class="hw-app-ic hw-app-ic--wa"><Icon name="material-symbols:sms-outline" /></span><span><b>Interior Studio</b>Studio brochure.pdf and 3 visit slots</span><small>now</small></div>
+                        <div class="hw-banner"><span class="hw-app-ic hw-app-ic--wa"><Icon name="material-symbols:sms-outline" /></span><span><b>Skyline Homes</b>Skyline Residences.pdf and 3 visit slots</span><small>now</small></div>
                       )}
                       {i === 3 && (
-                        <div class="hw-banner"><span class="hw-app-ic hw-app-ic--mail"><Icon name="material-symbols:mail-outline" /></span><span><b>Interior Studio</b>Your site visit, Saturday 11:00 am</span><small>now</small></div>
+                        <div class="hw-banner"><span class="hw-app-ic hw-app-ic--mail"><Icon name="material-symbols:mail-outline" /></span><span><b>Skyline Homes</b>Your site visit, Saturday 11:00 am</span><small>now</small></div>
                       )}
-                      {i === 4 && <div class="hw-black"></div>}
+                      {i === steps.length - 1 && <div class="hw-black"></div>}
                     </div>
                   </div>
                   <p class="hw-cap">{s.viewer}</p>
@@ -83,11 +83,11 @@ const steps = HOW.steps.map((s) => ({ ...s, ...clockParts(s.minutes) }));
                 {steps.map((_, i) => <PhoneScreen step={i} />)}
                 <div class="hw-banner" data-for="2">
                   <span class="hw-app-ic hw-app-ic--wa"><Icon name="material-symbols:sms-outline" /></span>
-                  <span><b>Interior Studio</b>Studio brochure.pdf and 3 visit slots</span><small>now</small>
+                  <span><b>Skyline Homes</b>Skyline Residences.pdf and 3 visit slots</span><small>now</small>
                 </div>
                 <div class="hw-banner" data-for="3">
                   <span class="hw-app-ic hw-app-ic--mail"><Icon name="material-symbols:mail-outline" /></span>
-                  <span><b>Interior Studio</b>Your site visit, Saturday 11:00 am</span><small>now</small>
+                  <span><b>Skyline Homes</b>Your site visit, Saturday 11:00 am</span><small>now</small>
                 </div>
                 <div class="hw-black"></div>
                 <div class="hw-glint"></div>

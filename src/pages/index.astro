@@ -21,17 +21,19 @@ import LeadDialog from '../components/LeadDialog.astro';
 <Base>
   <Header />
   <main id="top">
+    {/* The story: the promise → meet her → watch her work → what changes → your team is freed → what you gain →
+        does it fit my business → your numbers → proof → last questions → the ask. */}
     <Hero />
-    <WhatItReplaces />
-    <Frees />
     <MeetNia />
     <HowItWorks />
+    <WhatItReplaces />
+    <Frees />
     <HowItHelps />
+    <Industries />
     <Roi />
     {!SAMPLE && <Testimonials />}{/* hidden until real clients replace the samples (src/data/testimonials.ts) */}
-    <Industries />
-    <FinalCta />
     <Faq />
+    <FinalCta />
   </main>
   <Footer />
   <MobileBar />

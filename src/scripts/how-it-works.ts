@@ -1,12 +1,12 @@
 /**
  * How it works: one moment at a time.
  *
- * Desktop and landscape tablets (min 1024 x 640): the section pins for five screens of scroll and the phone is the hero
+ * Desktop and landscape tablets (min 1024 x 640): the section pins for one screen of scroll per step and the phone is the hero
  * (see setupPinned below). Each change is triggered at a scroll point and plays at a fixed speed, so it never looks mushy
  * when someone scrolls slowly. Scrolling back uses simple cross-fades. Reduced motion swaps frames instantly.
  * Phones and tablets in portrait (min 600 tall): the same stage, stacked (see setupPortrait). The phone pins under a
  * progress bar and a time chip and plays the same moments; a short note below it changes with each step.
- * Landscape phones, short screens and reduced motion on a phone: a normal list (no pinning) with a sticky five-segment
+ * Landscape phones, short screens and reduced motion on a phone: a normal list (no pinning) with a sticky segmented
  * progress bar. Each step plays its own short version of the moment once as it arrives: clock rolls from the previous
  * time, words rise line by line, the phone rises and plays its moment (call slides down, notification then app, wake at
  * 9:00 am). Only transform and opacity are animated.
@@ -18,7 +18,9 @@ import { SplitText } from 'gsap/SplitText';
 gsap.registerPlugin(SplitText);
 
 const CH = [' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-const OVERNIGHT = 3; // the change from step 4 (index 3) to step 5 crosses midnight
+const STEPS = 6; // must match HOW.steps in src/data/how-it-works.ts
+const LAST = STEPS - 1; // Rahul's lock screen at 9:00 am
+const OVERNIGHT = LAST - 1; // the change from the CRM step to the last one crosses midnight
 
 function clock(minutes: number) {
   const h24 = Math.floor(minutes / 60) % 24, mm = minutes % 60, h12 = h24 % 12 || 12;
@@ -79,13 +81,13 @@ export function makeOdometer(host: HTMLElement, align: 'left' | 'center' = 'left
   return odo;
 }
 
-/** The one phone on the pinned stage: its five screens and the overlays used between them. */
+/** The one phone on the pinned stage: its screens and the overlays used between them. */
 type Phone = { screens: HTMLElement[]; banners: HTMLElement[]; black: HTMLElement; glint: HTMLElement };
 
 function phoneParts(box: HTMLElement): Phone | null {
   const screens = Array.from(box.querySelectorAll<HTMLElement>('.hw-sc')), banners = Array.from(box.querySelectorAll<HTMLElement>('.hw-banner'));
   const black = box.querySelector<HTMLElement>('.hw-black'), glint = box.querySelector<HTMLElement>('.hw-glint');
-  return screens.length === 5 && black && glint ? { screens, banners, black, glint } : null;
+  return screens.length === STEPS && black && glint ? { screens, banners, black, glint } : null;
 }
 
 /** Show screen i with no motion. */
@@ -114,7 +116,7 @@ function phoneMoment(p: Phone, t: gsap.core.Timeline, from: number, to: number, 
     t.fromTo(inc, { autoAlpha: 1, yPercent: -100 }, { yPercent: 0, duration: 0.8, ease: 'expo.out' }, 0)
       .to(out, { scale: 0.94, autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0.1);
     settled = 0.8;
-  } else if (to === 4) { // overnight: the phone sleeps, then wakes on Rahul's lock screen
+  } else if (to === LAST) { // overnight: the phone sleeps, then wakes on Rahul's lock screen
     t.to(black, { autoAlpha: 1, duration: 0.45, ease: 'power2.in' }, 0)
       .add(() => { gsap.set(out, { autoAlpha: 0 }); gsap.set(inc, { autoAlpha: 1, xPercent: 0, yPercent: 0, scale: 1 }); }, 0.45)
       .to(black, { autoAlpha: 0, duration: 0.9, ease: 'power2.out' }, 1.6)
@@ -174,7 +176,7 @@ export function startHowItWorks() {
 
   const pin = q('.hw-pin'), close = q('.hw-close');
   const steps = qa('.hw-step');
-  if (!pin || !close || steps.length !== 5) return;
+  if (!pin || !close || steps.length !== STEPS) return;
   const minutes = steps.map((s) => Number(s.dataset.min));
 
   // gsap.matchMedia only runs the setup while at least one condition matches, so "stacked" is listed explicitly.
@@ -227,7 +229,7 @@ export function startHowItWorks() {
       const words = ScrollTrigger.create({
         trigger: step, start: 'top 72%', once: true,
         onEnter: () => {
-          if (i === 4) odo.fastForward(minutes[i], 1.5); else odo.set(minutes[i], 0.9);
+          if (i === LAST) odo.fastForward(minutes[i], 1.5); else odo.set(minutes[i], 0.9);
           const t = SplitText.create(title, { type: 'lines', mask: 'lines' }), b = SplitText.create(body, { type: 'lines', mask: 'lines' });
           splits.push(t, b);
           gsap.set([title, body], { opacity: 1 });
@@ -288,7 +290,7 @@ export function startHowItWorks() {
     const ph = phoneParts(box);
     const notes = qa('.hx-note', stage), journey = qa('.hx-jr i', stage), chans = qa('.hx-chan', stage);
     const line = stage.querySelector<SVGSVGElement>('.hx-line'), path = line?.querySelector('path'), dot = line?.querySelector('circle');
-    if (!ph || notes.length !== 5 || !line || !path || !dot) return;
+    if (!ph || notes.length !== STEPS || !line || !path || !dot) return;
     const { screens, banners, black, glint } = ph;
     const targets = notes.map((n, i) => screens[i].querySelector<HTMLElement>(n.dataset.target!) || screens[i]);
 
@@ -376,7 +378,7 @@ export function startHowItWorks() {
     requestAnimationFrame(() => instant(0));
     ScrollTrigger.create({
       trigger: pin, start: 'top top', end: 'bottom bottom',
-      onUpdate: (self) => go(Math.min(4, Math.floor(self.progress * 5)))
+      onUpdate: (self) => go(Math.min(LAST, Math.floor(self.progress * STEPS)))
     });
 
     // Arrival: the phone rises a little and the first callout follows; after that the layout never moves.
@@ -410,7 +412,7 @@ export function startHowItWorks() {
     if (!stage || !box || !phone || !odoEl) return;
     const ph = phoneParts(box);
     const notes = qa('.hx-note', stage), journey = qa('.hx-jr i', stage);
-    if (!ph || notes.length !== 5 || journey.length !== 5) return;
+    if (!ph || notes.length !== STEPS || journey.length !== STEPS) return;
     const targets = notes.map((n, i) => ph.screens[i].querySelector<HTMLElement>(n.dataset.target!) || ph.screens[i]);
 
     root.classList.add('is-mpinned');
@@ -472,7 +474,7 @@ export function startHowItWorks() {
     instant(0);
     const st = ScrollTrigger.create({
       trigger: pin, start: 'top top', end: 'bottom bottom',
-      onUpdate: (self) => go(Math.min(4, Math.floor(self.progress * 5))),
+      onUpdate: (self) => go(Math.min(LAST, Math.floor(self.progress * STEPS))),
       onToggle: (self) => document.documentElement.classList.toggle('how-pinned', self.isActive)
     });
     // Arrival: the phone rises into place as the stage comes up the screen.

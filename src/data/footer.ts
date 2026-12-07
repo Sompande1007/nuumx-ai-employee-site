@@ -4,10 +4,12 @@ export const FOOTER = {
   tagline: 'A new-age AI partner for next-gen enterprises. AI Employees that work 24×7.',
   columns: [
     { title: 'AI Employee', links: [
-      { label: 'What it replaces', href: '#replaces' },
+      { label: 'AI Employee', href: '#nia' },
       { label: 'How it works', href: '#how' },
+      { label: 'What it replaces', href: '#replaces' },
       { label: 'Benefits', href: '#helps' },
       { label: 'Industries', href: '#industries' },
+      { label: 'ROI', href: '#roi' },
       { label: 'FAQ', href: '#faq' }
     ] },
     { title: 'Products', links: [

@@ -80,7 +80,7 @@
    Progress bar and time chip on top, the phone, then one short note below it. Every note sits in the same grid cell, so
    the box is as tall as the longest note and the phone never moves when the text changes. */
 @media (orientation:portrait) and (min-height:600px){
-  .hw.is-mpinned .hw-pin{height:calc(100svh + 5 * 66svh)}
+  .hw.is-mpinned .hw-pin{height:calc(100svh + 6 * 66svh)}
   .hw.is-mpinned .hw-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
   .hw.is-mpinned .hw-bg{height:auto;inset:0;-webkit-mask:none;mask:none}
   .hw.is-mpinned .hw-bg::after{background:radial-gradient(90% 60% at 50% 48%,rgba(238,240,243,.96) 35%,rgba(238,240,243,.8) 75%,rgba(238,240,243,.65))}

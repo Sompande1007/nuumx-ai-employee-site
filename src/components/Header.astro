@@ -8,7 +8,7 @@ import { SITE } from '../config/site';
     <Image src={wordmark} alt="nuumx" width={103} height={28} densities={[1, 2, 3]} loading="eager" />
   </a>
   <nav class="links glass" aria-label="Page sections">
-    {SITE.nav.map((item) => <a href={item.href} data-track={item.track}>{item.label}</a>)}
+    {SITE.nav.map((item) => <a href={item.href} data-track={item.track} data-also={item.also?.join(' ')}>{item.label}</a>)}
   </nav>
   <div class="nav-end">
     <button class="nav-cta" type="button" data-open="demo" data-track="nav_demo">Book a free demo</button>
@@ -44,14 +44,16 @@ import { SITE } from '../config/site';
   document.body.prepend(sentinel);
   new IntersectionObserver(([e]) => nav?.classList.toggle('scrolled', !e.isIntersecting)).observe(sentinel);
 
-  // Highlight the menu link for the section in the middle of the screen.
+  // Highlight the menu link for the section in the middle of the screen (a link's data-also sections count as its own).
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.links a[href^="#"]'));
-  const targets = links.map((a) => document.getElementById(a.getAttribute('href')!.slice(1))).filter((t): t is HTMLElement => !!t);
+  const owner = new Map<string, HTMLAnchorElement>();
+  links.forEach((a) => [a.getAttribute('href')!.slice(1), ...(a.dataset.also?.split(' ') ?? [])].forEach((id) => owner.set(id, a)));
+  const targets = [...owner.keys()].map((id) => document.getElementById(id)).filter((t): t is HTMLElement => !!t);
   const visible = new Set<string>();
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
-    const current = targets.find((t) => visible.has(t.id))?.id;
-    links.forEach((a) => (a.getAttribute('href') === `#${current}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const current = owner.get(targets.find((t) => visible.has(t.id))?.id ?? '');
+    links.forEach((a) => (a === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   }, { rootMargin: '-45% 0px -45% 0px' });
   targets.forEach((t) => io.observe(t));
 </script>

@@ -2,7 +2,7 @@
    Default styles are the stacked list (phones, short screens, no JS). The pinned desktop layout only applies once
    the script adds .is-pinned, inside the media query at the bottom. */
 
-.hw{position:relative;background:var(--bg);scroll-margin-top:0}
+.hw{position:relative;background:var(--bg);scroll-margin-top:72px}
 .hw-pin{position:relative}
 .hw-sticky{position:relative}
 .hw-bg{position:absolute;left:0;right:0;top:0;height:min(100vh,900px);overflow:hidden;z-index:0;pointer-events:none;-webkit-mask:linear-gradient(transparent,#000 24%);mask:linear-gradient(transparent,#000 24%)}
@@ -140,6 +140,26 @@
 .hw-rsvp{display:flex;gap:6px;margin:10px 18px 0}
 .hw-rsvp span{flex:1;padding:8px;border-radius:10px;background:#F3F4F6;text-align:center;font-weight:600;font-size:12.5px}
 .hw-rsvp .is-yes{background:#111827;color:#fff}
+/* CRM: the lead as your CRM shows it at 11:49 pm */
+.hw-sc--crm{background:#F4F5F7}
+.hw-crm-bar{display:flex;align-items:center;gap:8px;padding:4px 18px 10px;font-size:17px}
+.hw-crm-bar small{margin-left:auto;font-size:11px;color:#16A34A}
+.hw-crm-card{margin:0 12px;padding:14px;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.hw-crm-who{display:flex;align-items:center;gap:10px}
+.hw-crm-who small{font-size:11.5px;color:#6B7280}
+.hw-crm-who em{margin-left:auto;padding:3px 9px;border-radius:999px;background:#FDECEC;color:#C2410C;font-style:normal;font-weight:600;font-size:11px}
+.hw-crm-f{margin:12px 0 0;display:grid;gap:0}
+.hw-crm-f div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #F1F2F4;font-size:12.5px}
+.hw-crm-f dt{color:#6B7280}
+.hw-crm-f dd{margin:0;font-weight:600;text-align:right}
+.hw-crm-tl{margin:12px 12px 0;padding:6px 14px;list-style:none;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.hw-crm-tl li{position:relative;padding:7px 0 7px 16px;font-size:12.5px;color:#374151}
+.hw-crm-tl li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;border-radius:50%;background:#0E1013}
+.hw-crm-tl li+li{border-top:1px solid #F1F2F4}
+.hw-crm-tl small{display:block;font-size:10.5px;color:#9CA3AF}
+.hw-crm-tl .is-now{font-weight:600;color:#0E1013}
+.hw-crm-tl .is-now::before{background:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.hw-crm-tl .is-now small{color:#16A34A}
 /* lock screen */
 .hw-wall,.hw-wall img{position:absolute;inset:0;width:100%;height:100%}
 .hw-wall img{object-fit:cover;object-position:40% 50%;filter:grayscale(1) brightness(1.02)}
@@ -166,7 +186,7 @@
 /* ---------- pinned desktop layout (added by the script) ----------
    The stage itself (watermark, chip, phone, callouts, hairline, dots) is styled in how-stage.css. */
 @media (min-width:1024px) and (min-height:640px) and (orientation:landscape){
-  .hw.is-pinned .hw-pin{height:560vh}
+  .hw.is-pinned .hw-pin{height:670vh} /* about 110vh per step (6 steps) */
   .hw.is-pinned .hw-sticky{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
   .hw.is-pinned .hw-bg{height:auto;inset:0}
   .hw.is-pinned .hw-bg::after{background:radial-gradient(70% 80% at 50% 50%,rgba(238,240,243,.97) 30%,rgba(238,240,243,.78) 70%,rgba(238,240,243,.55) 100%)}

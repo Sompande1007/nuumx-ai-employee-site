@@ -6,19 +6,19 @@ import wordmark from '../../assets/nuumx-wordmark.png';
 
 const leads = [
   { av: 'PS', name: 'Priya Sharma', status: 'Visit booked, Sat', on: true },
-  { av: 'RM', name: 'Rahul Mehta', status: 'On a call with Nia' },
+  { av: 'RM', name: 'Rohan Mehta', status: 'On a call with Nia' },
   { av: 'AK', name: 'Ananya Kulkarni', status: 'Brochure sent' },
   { av: 'VS', name: 'Vikram Shetty', status: 'Documents pending' }
 ];
 const steps = [
-  { icon: 'chat-outline', ch: 'Chat', at: '11:40 pm', text: 'Asks what a 3BHK costs. Nia shares the range and takes her number.' },
-  { icon: 'call-outline', ch: 'Call', at: '11:42 pm', text: 'Calls back knowing her question. Budget and timeline confirmed.', wave: true },
-  { icon: 'sms-outline', ch: 'WhatsApp', at: '11:47 pm', text: 'Brochure and three slots sent. Priya picks Saturday.' },
-  { icon: 'mail-outline', ch: 'Email', at: 'Next day', text: 'Estimate and calendar invite confirmed.' },
-  { icon: 'database-outline', ch: 'CRM', at: 'Instantly', text: 'Moved to Visit booked and handed to Rahul.' }
+  { icon: 'chat-outline', ch: 'Chat', at: '11:40 pm', text: 'Asks what a 3BHK at Skyline Residences costs. Nia shares the price and takes her number.' },
+  { icon: 'call-outline', ch: 'Call', at: '11:42 pm', text: 'Calls back knowing her question. Budget, timeline and home loan confirmed.', wave: true },
+  { icon: 'sms-outline', ch: 'WhatsApp', at: '11:47 pm', text: 'Brochure, floor plans and three visit slots sent. Priya picks Saturday.' },
+  { icon: 'mail-outline', ch: 'Email', at: '11:48 pm', text: 'Price sheet and calendar invite confirmed.' },
+  { icon: 'database-outline', ch: 'CRM', at: '11:49 pm', text: 'Logged, scored hot and assigned to Rahul.' }
 ];
 const facts = [
-  { k: 'Budget', v: '₹6-8 lakh' },
+  { k: 'Budget', v: '₹1.2-1.5 Cr' },
   { k: 'Next step', v: 'Site visit, Sat 11:00 am' },
   { k: 'Owner', v: 'Rahul, sales' },
   { k: 'Handled by', v: 'Nia, end to end' }
@@ -35,7 +35,7 @@ import NiaMark from '../nia/NiaMark.astro';
       ))}
     </aside>
     <div class="thread">
-      <div class="th"><b>Priya Sharma</b><span>3BHK interiors, Pune</span></div>
+      <div class="th"><b>Priya Sharma</b><span>3BHK, Skyline Residences, Pune</span></div>
       <ol>
         {steps.map((s) => (
           <li>
