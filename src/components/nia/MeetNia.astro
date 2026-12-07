@@ -1,13 +1,13 @@
 ---
-// Meet Nia: introduces the AI Employee just before How it works, and lets a visitor talk to her live (the nuumx
-// ElevenLabs agent). Her voice orb (a sphere of points that stretch out on glowing lines as she speaks, inside a dark
-// glass lens) follows her real voice; captions fill in under it. States, switched by scripts/nia.ts through
-// data-state on .nia-live: ready → connecting → live → ended, or error (microphone blocked or missing, line failed).
-// While a talk is live and the section is scrolled away, the corner pill (laptops, tablets) and the bottom bar (phones)
-// carry Mute and End. Copy lives in src/data/nia.ts.
+// Meet Nia (the "AI Employee" section): Nia introduces herself in a 30-second recording in her own voice. Her voice orb
+// (a sphere of points that stretch out on glowing lines as she speaks, inside a dark glass lens) follows the loudness of
+// the recording, and her words light up under it as she says them. States, switched by scripts/nia.ts through data-state
+// on .nia-live: ready → playing (or paused) → done. The next step after listening is a real call from her.
+// Copy and caption timing live in src/data/nia.ts.
 import { Icon } from 'astro-icon/components';
 import '../../styles/nia.css';
-import { NIA as N } from '../../data/nia';
+import { NIA as N, niaTranscript } from '../../data/nia';
+import introUrl from '../../assets/nia-intro.mp3?url';
 ---
 <section class="nia ribbed" id="nia" aria-labelledby="niaTitle">
   <div class="nia-in">
@@ -18,48 +18,32 @@ import { NIA as N } from '../../data/nia';
     <button class="nia-orb" type="button" tabindex="-1" aria-hidden="true"><canvas></canvas></button>
 
     <div class="nia-live" data-state="ready">
+      <audio class="nia-audio" src={introUrl} preload="none"></audio>
+
       <!-- ready -->
-      <button class="btn-primary nia-talk" type="button" data-in="ready" data-track="nia_talk">
-        <Icon name="material-symbols:mic-outline" class="icon" />{N.talk}
+      <button class="btn-primary nia-play" type="button" data-in="ready" data-track="nia_play">
+        <span class="nia-pi"><Icon name="material-symbols:play-arrow-rounded" class="icon" /></span>{N.play}<small>{N.length}</small>
       </button>
-      {N.typeOnly && <button class="nia-link" type="button" data-in="ready" data-type-only data-track="nia_type">{N.typeInstead}</button>}
       <p class="nia-fine" data-in="ready">{N.fine}</p>
 
-      <!-- connecting -->
-      <p class="nia-chip" data-in="connecting" hidden><span class="nia-spin" aria-hidden="true"></span>{N.connecting}</p>
-      <button class="btn-ghost nia-ghost" type="button" data-in="connecting" data-act="cancel" hidden>Cancel</button>
-
-      <!-- live -->
-      <p class="nia-chip" data-in="live" hidden><i class="nia-dot" aria-hidden="true"></i><span class="nia-status">Live · 0:00</span></p>
-      <div class="nia-cap" data-in="live" aria-hidden="true" hidden></div>
-      <form class="nia-bar" data-in="live" hidden>
-        <button class="nia-ib nia-mute" type="button" data-act="mute" aria-pressed="false" aria-label="Mute your microphone">
-          <Icon name="material-symbols:mic-outline" class="icon on" /><Icon name="material-symbols:mic-off-outline" class="icon off" />
+      <!-- playing / paused: captions (decorative; the transcript below is what screen readers get) and the player -->
+      <div class="nia-cap" data-in="playing done" aria-hidden="true" hidden></div>
+      <div class="nia-pl" data-in="playing" hidden>
+        <button class="nia-pp" type="button" aria-label="Pause">
+          <Icon name="material-symbols:pause-rounded" class="icon pause" /><Icon name="material-symbols:play-arrow-rounded" class="icon play" />
         </button>
-        <input class="nia-in-text" type="text" name="msg" autocomplete="off" enterkeyhint="send" maxlength="400" placeholder="Type to Nia…" aria-label="Type a message to Nia">
-        <button class="nia-ib" type="submit" aria-label="Send"><Icon name="material-symbols:arrow-forward" class="icon" /></button>
-        <button class="nia-end" type="button" data-act="end"><Icon name="material-symbols:call-end" class="icon" />End</button>
-      </form>
-
-      <!-- ended -->
-      <div class="nia-row" data-in="ended" hidden>
-        <button class="btn-primary" type="button" data-open="demo" data-ended-demo data-track="nia_demo">Book a free demo</button>
-        <button class="btn-ghost nia-ghost" type="button" data-act="again" data-track="nia_again"><Icon name="material-symbols:mic-outline" class="icon" />Talk again</button>
-      </div>
-      <details class="nia-log" data-in="ended" hidden>
-        <summary>Read the conversation</summary>
-        <ol></ol>
-      </details>
-
-      <!-- error -->
-      <div class="nia-err" data-in="error" role="alert" hidden><b></b><span></span></div>
-      <div class="nia-row" data-in="error" hidden>
-        <button class="btn-primary" type="button" data-act="again"><Icon name="material-symbols:mic-outline" class="icon" />Try again</button>
-        <button class="nia-link" type="button" data-open="call" data-track="nia_call">Or get a call from Nia</button>
+        <span class="nia-tr" aria-hidden="true"><i></i></span>
+        <span class="nia-time">0:00 / {N.length}</span>
       </div>
 
-      <!-- for screen readers: each finished line, as it comes -->
-      <ol class="sr-only nia-sr" aria-live="polite" aria-label="Your conversation with Nia"></ol>
+      <!-- done -->
+      <div class="nia-row" data-in="done" hidden>
+        <button class="btn-primary nia-call" type="button" data-open="call" data-track="nia_call"><Icon name="material-symbols:call-outline" class="icon" />{N.call}</button>
+        <button class="btn-ghost nia-ghost" type="button" data-open="demo" data-track="nia_demo">{N.demo}</button>
+      </div>
+      <button class="nia-link nia-again" type="button" data-in="done" data-track="nia_again" hidden><Icon name="material-symbols:replay" class="icon" />{N.again}</button>
+
+      <p class="sr-only">What Nia says: {niaTranscript()}</p>
     </div>
 
     <ul class="nia-facts">

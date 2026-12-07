@@ -1,41 +1,36 @@
-// Meet Nia (just before How it works): copy for the live "Talk to Nia" conversation. Change the words here, not in the
-// component or script.
+// Meet Nia (the "AI Employee" section, just after the hero): Nia introduces herself in a short recording.
+// Change the words here, not in the component or script.
 //
-// Nia is the nuumx ElevenLabs agent (setup: integrations/nia-agent/SETUP.md). The agent ID is public by design; the
-// agent only answers on the domains in its ElevenLabs allowlist. Nothing connects until a visitor presses "Talk to Nia".
+// The recording is src/assets/nia-intro.mp3: script "A", generated once in ElevenLabs Text to Speech with Nia's own voice
+// (the voice of the nuumx agent). The site never calls ElevenLabs to play it. If the recording is replaced, re-time
+// `lines` below: each phrase is [start, end, words] in seconds, where she starts and stops speaking it (found from the
+// pauses in the audio, e.g. ffmpeg -af silencedetect=noise=-38dB:d=0.18). Each line is shown as one caption.
+//
+// The earlier live "Talk to Nia" conversation (ElevenLabs agent in the browser) is in git history, commit 74004ad.
+
+export type Phrase = readonly [start: number, end: number, words: string];
 
 export const NIA = {
-  agentId: 'agent_2301m96c5k5pe9rt6nmf03tjhb6q',
-  // Typing with no microphone at all needs "text-only conversations" switched on in the agent's ElevenLabs settings.
-  // Until then this stays false and the "Or type to her" link is left out (visitors can still type during a voice call).
-  typeOnly: false,
-
   eyebrow: 'Meet your AI Employee',
   title: 'This is Nia.',
-  titleSoft: 'Talk to her now.',
-  lede: "Ask her anything about the AI Employee, in English or Hindi. Tell her about your business and she'll show you how she'd handle your leads.",
-  talk: 'Talk to Nia',
-  typeInstead: 'Or type to her',
-  fine: 'Uses your microphone · up to 5 minutes · Nia is an AI and the conversation is recorded.',
-  connecting: 'Connecting… allow your microphone when your browser asks',
+  titleSoft: 'Hear her introduce herself.',
+  lede: "Thirty seconds on what she does for your business. When you want her on a real call, she'll ring you in two minutes.",
+  play: 'Hear Nia',
+  length: '0:30',
+  fine: "Nia's own voice, recorded · no microphone needed",
+  again: 'Play again',
+  call: 'Get a call from Nia',
+  demo: 'Book a free demo',
 
-  saved: {
-    title: 'Thanks.',
-    titleSoft: 'Our team has your details.',
-    lede: "Nia passed your notes to the nuumx team. They'll call or WhatsApp you within one business day to confirm your demo."
-  },
-  done: {
-    title: 'Good talking.',
-    titleSoft: 'Want Nia working for you?',
-    lede: 'Book a free demo and the team will set her up for your business, in your languages and on your channels.'
-  },
-  dropped: 'The line dropped. You can pick up where you left off.',
-
-  errors: {
-    blocked: { title: "Nia can't hear you yet", text: 'Your browser blocked the microphone. Allow it from the icon in the address bar, then try again.' },
-    nomic: { title: 'No microphone found', text: "We couldn't find a microphone on this device. Plug one in and try again, or ask for a call instead." },
-    failed: { title: "Nia couldn't connect", text: 'Something went wrong on the line. Try again in a moment, or ask for a call instead.' }
-  },
+  lines: [
+    [[0, 1.28, "Hi, I'm Nia."], [1.58, 2.97, 'Your AI Employee.']],
+    [[3.34, 7.7, 'Every enquiry that reaches your business, at three in the afternoon or three in the morning,'], [7.9, 9.48, 'I answer in seconds.']],
+    [[9.71, 13.13, 'And I call back within two minutes, in the language your customer speaks.']],
+    [[13.49, 15.05, 'I remember every detail.'], [15.36, 18.44, 'I follow up on WhatsApp and email for as long as it takes.']],
+    [[18.7, 22.16, "I book the visit, and I hand your team a lead that's ready to close."]],
+    [[22.45, 23.67, 'No enquiry missed.'], [23.87, 25.08, 'No follow-up forgotten.'], [25.35, 26.52, 'Never a day off.']],
+    [[26.88, 27.49, "I'm Nia."], [27.8, 29.73, "And I'd love to start working for you."]]
+  ] as readonly (readonly Phrase[])[],
 
   facts: [
     { big: '16+', label: 'languages, natural voice' },
@@ -44,3 +39,6 @@ export const NIA = {
     { big: '0', label: 'details forgotten between them' }
   ]
 } as const;
+
+/** The whole introduction as plain text (for screen readers and the transcript). */
+export const niaTranscript = () => NIA.lines.map((l) => l.map((p) => p[2]).join(' ')).join(' ');

@@ -1,4 +1,4 @@
-/* Meet Nia (just before How it works): centred introduction, her voice orb, and the live "Talk to Nia" conversation under it. */
+/* Meet Nia (the AI Employee section): centred introduction, her voice orb, and her recorded introduction under it. */
 .nia{background:var(--bg);scroll-margin-top:72px;--mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace}
 .nia-in{max-width:980px;margin:0 auto;padding:clamp(80px,11svh,136px) clamp(16px,4vw,48px) clamp(64px,9svh,110px);display:grid;justify-items:center;gap:22px;text-align:center}
 .nia-eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--nx-teal)}
@@ -6,56 +6,39 @@
 .nia h2 .nia-t2{color:var(--faint)}
 .nia-lede{max-width:44ch;font-size:clamp(15.5px,1.2vw,18px);line-height:1.55;color:var(--muted);text-wrap:pretty}
 
-/* the orb: a canvas drawn by the script, nothing on top of it; at rest, tapping it starts a talk (as the button does) */
+/* the orb: a canvas drawn by the script, nothing on top of it; tapping it plays or pauses her introduction */
 .nia-orb{--s:min(320px,72vw);width:var(--s);height:var(--s);margin:14px 0 4px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .nia-orb canvas{width:100%;height:100%;display:block}
 
-/* the live talk: everything under the orb, switched by data-state on .nia-live (see scripts/nia.ts) */
+/* under the orb, switched by data-state on .nia-live (see scripts/nia.ts): ready, playing (or paused), done */
 .nia-live{display:grid;justify-items:center;gap:14px;width:100%}
-.nia-live .btn-primary{gap:10px;padding:0 28px 0 22px}
-.nia-talk .icon,.nia-live .btn-primary .icon{font-size:19px}
-.nia-link{padding:6px 4px;border:0;background:none;font-size:14.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(14,16,19,.25)}
+.nia-play{gap:12px;padding:0 26px 0 7px}
+.nia-pi{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16)}
+.nia-pi .icon{font-size:24px}
+.nia-play small{font-size:13.5px;font-weight:400;opacity:.75;font-variant-numeric:tabular-nums}
+.nia-call{gap:10px;padding:0 26px 0 22px}
+.nia-call .icon{font-size:19px}
+.nia-link{display:inline-flex;align-items:center;gap:6px;padding:6px 4px;border:0;background:none;font:inherit;font-size:14.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(14,16,19,.25);cursor:pointer}
 .nia-link:hover{text-decoration-color:currentColor}
+.nia-link .icon{font-size:18px}
 .nia-fine{max-width:46ch;font-size:13px;color:var(--muted);text-wrap:pretty}
 .nia-ghost{gap:8px;padding:0 20px;font-weight:500}
-.nia-ghost .icon{font-size:18px}
-.nia-chip{display:inline-flex;align-items:center;gap:9px;min-height:32px;padding:4px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;text-wrap:balance}
-.nia-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#1E9E6A;box-shadow:0 0 0 4px rgba(30,158,106,.16)}
-.nia-spin{width:14px;height:14px;flex:none;border-radius:50%;border:2px solid rgba(10,110,102,.2);border-top-color:var(--nx-teal);animation:nia-spin 1s linear infinite}
-@keyframes nia-spin{to{transform:rotate(360deg)}}
 
-/* captions: the last two lines; Nia's fills in word by word while she speaks */
-.nia-cap{display:grid;gap:10px;align-content:start;width:min(640px,100%);min-height:112px}
+/* captions: the line she is saying fills in word by word; the line before it stays, dimmed */
+.nia-cap{display:grid;gap:10px;align-content:start;width:min(660px,100%);min-height:112px}
 .nia-cap p{font-size:clamp(17px,1.6vw,21px);line-height:1.45;letter-spacing:-.015em;color:var(--ink);text-wrap:pretty;transition:opacity .4s}
 .nia-cap p.old{opacity:.38;font-size:clamp(15px,1.3vw,17px)}
-.nia-cap p small{display:block;margin-bottom:2px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .nia-cap .w{opacity:.18;transition:opacity .25s}
 .nia-cap .w.on{opacity:1}
 
-/* the control bar: mute, type, send, end */
-.nia-bar{display:flex;align-items:center;gap:6px;width:min(520px,100%);padding:6px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px -18px rgba(30,40,58,.5)}
-.nia-ib{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:20px}
-.nia-ib:hover{background:#E3E6EA}
-.nia-mute .off{display:none}
-.nia-mute[aria-pressed="true"]{background:var(--ink);color:#fff}
-.nia-mute[aria-pressed="true"] .on{display:none}.nia-mute[aria-pressed="true"] .off{display:block}
-.nia-in-text{flex:1;min-width:0;height:44px;padding:0 8px;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink)}
-.nia-in-text:focus{outline:none}
-.nia-bar:focus-within{border-color:rgba(14,16,19,.28)}
-.nia-end{display:inline-flex;align-items:center;gap:6px;flex:none;height:44px;padding:0 16px;border:0;border-radius:999px;background:#B3261E;color:#fff;font-size:14px;font-weight:500}
-.nia-end .icon{font-size:19px}
-.nia-end:hover{background:#9C1F18}
-/* phones: Mute and End live in the bottom bar (MobileBar), so the in-section bar is just for typing */
-@media (max-width:767px){.nia-bar .nia-mute,.nia-bar .nia-end{display:none}}
-
-.nia-err{display:grid;gap:4px;width:min(460px,100%);padding:14px 16px;border-radius:12px;background:#fff;border:1px solid rgba(161,38,29,.28);text-align:left}
-.nia-err b{font-size:15px;font-weight:600}
-.nia-err span{font-size:14px;color:var(--ink-2)}
-
-.nia-log{width:min(560px,100%);text-align:left}
-.nia-log summary{width:max-content;margin:0 auto;padding:6px 4px;font-size:14.5px;color:var(--ink-2);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(14,16,19,.25);list-style:none}
-.nia-log summary::-webkit-details-marker{display:none}
-.nia-log ol{display:grid;gap:8px;max-height:320px;overflow:auto;margin:12px 0 0;padding:16px 18px;border-radius:12px;background:#fff;border:1px solid var(--line);list-style:none;font-size:14.5px;color:var(--ink-2)}
+/* the player: pause/play, progress, time */
+.nia-pl{display:flex;align-items:center;gap:14px;width:min(460px,100%);padding:6px 18px 6px 6px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px -18px rgba(30,40,58,.5)}
+.nia-pp{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:24px;cursor:pointer}
+.nia-pp .play,.nia-pp.is-paused .pause{display:none}
+.nia-pp.is-paused .play{display:block}
+.nia-tr{flex:1;height:4px;border-radius:2px;background:rgba(14,16,19,.1);overflow:hidden}
+.nia-tr i{display:block;height:100%;background:var(--nx-grad);transform:scaleX(0);transform-origin:0 50%}
+.nia-time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .nia-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px}
 
@@ -69,4 +52,4 @@
   .nia-facts li:nth-child(3){padding-left:0;border-left:0}
   .nia-facts li:nth-child(n+3){margin-top:14px;border-top:1px solid rgba(14,16,19,.1)}
 }
-@media (prefers-reduced-motion:reduce){.nia-cap p,.nia-cap .w{transition:none}.nia-spin{animation:none}}
+@media (prefers-reduced-motion:reduce){.nia-cap p,.nia-cap .w{transition:none}}

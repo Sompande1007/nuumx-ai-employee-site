@@ -1,46 +1,42 @@
 /**
- * Meet Nia: draws her voice orb and runs the live "Talk to Nia" conversation (the nuumx ElevenLabs agent).
+ * Meet Nia: draws her voice orb and plays her recorded introduction (src/assets/nia-intro.mp3).
  *
- * The orb is a turning sphere of points in the nuumx colours, inside a dark glass lens. While Nia speaks, each point
- * stretches out on a glowing line, driven by the loudness of her real voice; the visitor's own voice moves it a little.
- * The orb keeps its own steady clock: the voice nudges the pace by at most ~30% and shows mainly as longer, brighter
- * spikes, never as faster spin. At rest it breathes gently.
+ * The orb is a turning sphere of points in the nuumx colours, inside a dark glass lens. While she speaks, each point
+ * stretches out on a glowing line, driven by the loudness of the recording (Web Audio analyser). The orb keeps its own
+ * steady clock: the voice nudges the pace by at most ~30% and shows mainly as longer, brighter spikes. At rest it breathes.
+ * If the browser gives no loudness (rare), the timed phrases in data/nia.ts drive a speech-like rhythm instead.
  *
- * Nothing connects until the visitor presses "Talk to Nia"; the ElevenLabs client is loaded only then. The microphone is
- * asked for first, so a blocked or missing mic gets its own message. Leaving the page ends the talk.
+ * Captions: the line she is saying fills in word by word, timed to the recording (phrase timings in data/nia.ts, words
+ * spread across each phrase by length); the line before it stays, dimmed. The full transcript is in the page for
+ * screen readers. Nothing loads until the visitor presses play; sound only ever starts on that press.
  *
- * Other parts of the page follow the talk through window events:
- *   'nx:nia'      detail { state, t, muted, speaking }   sent on every change and once a second while live
- *   'nx:nia-cmd'  detail 'mute' | 'end'                  the corner pill and the phone bar send these
- * and <html class="nia-talking"> while a talk is connecting or live.
- *
- * Reduced motion: the orb doesn't turn; its spikes still show who is speaking.
+ * Reduced motion: the orb doesn't turn and captions appear a line at a time; the spikes still follow her voice.
  */
 import { gsap, prefersReducedMotion } from './motion/scroll';
-import { NIA } from '../data/nia';
+import { NIA, type Phrase } from '../data/nia';
 import { drawOrb, glowSprite, sphere } from './nia-orb';
 import { track } from './analytics';
 
-type State = 'ready' | 'connecting' | 'live' | 'ended' | 'error';
-type Line = { who: 'Nia' | 'You'; words: string[]; at: number; shown: number };
-type Session = {
-  endSession(): Promise<void>; setMicMuted(m: boolean): void; sendUserMessage(t: string): void; sendUserActivity(): void;
-  getOutputVolume(): number; getInputVolume(): number;
-};
+type State = 'ready' | 'playing' | 'done';
+type Word = { w: string; at: number };
 
-const WORD_SECS = .34;   // how fast Nia's caption fills in while she speaks (her words arrive as a whole line)
-const loadClient = () => import('@elevenlabs/client');
+/** Each caption line as words with the time she starts saying them. */
+const timedLines = (lines: readonly (readonly Phrase[])[]) => lines.map((line) => line.flatMap(([a, b, text]) => {
+  const ws = text.split(' '), total = ws.reduce((n, w) => n + w.length + 1, 0);
+  let acc = 0;
+  return ws.map((w) => { const at = a + (b - a) * (acc / total); acc += w.length + 1; return { w, at }; });
+}));
 
 export function startMeetNia() {
   const root = document.getElementById('nia');
   if (!root) return;
   const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s) as T;
   const orbBtn = $<HTMLButtonElement>('.nia-orb'), cv = orbBtn.querySelector('canvas')!, g = cv.getContext('2d')!;
-  const box = $('.nia-live'), cap = $('.nia-cap'), status = $('.nia-status'), bar = $<HTMLFormElement>('.nia-bar');
-  const input = $<HTMLInputElement>('.nia-in-text'), muteBtn = $<HTMLButtonElement>('.nia-mute');
-  const t1 = $('.nia-t1'), t2 = $('.nia-t2'), lede = $('.nia-lede'), log = $('.nia-log ol'), sr = $('.nia-sr');
+  const box = $('.nia-live'), cap = $('.nia-cap'), audio = $<HTMLAudioElement>('.nia-audio');
+  const pp = $<HTMLButtonElement>('.nia-pp'), fill = $('.nia-tr i'), time = $('.nia-time');
   const pts = sphere(560), spr = glowSprite(), reduce = prefersReducedMotion();
-  const intro = { t1: t1.textContent, t2: t2.textContent, lede: lede.textContent };
+  const lines = timedLines(NIA.lines), phrases = NIA.lines.flat();
+  const lastLine = lines.length - 1;
 
   // canvas backing size follows the orb's size and the screen's pixel density
   let S = 0;
@@ -48,154 +44,80 @@ export function startMeetNia() {
   fit(); new ResizeObserver(fit).observe(orbBtn);
 
   // ---------------------------------------------------------------- state
-  let state: State = 'ready', conv: Session | null = null, attempt = 0;
-  let startedAt = 0, muted = false, speaking = false, saved = false, dropped = false, heardVoice = false;
-  let lines: Line[] = [];
-
-  const secs = () => (startedAt ? Math.floor((performance.now() - startedAt) / 1000) : 0);
-  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const announce = () => dispatchEvent(new CustomEvent('nx:nia', { detail: { state, t: secs(), muted, speaking } }));
-  const head = (a: string, b: string, l: string) => { t1.textContent = a; t2.textContent = b; lede.textContent = l; };
-
+  let state: State = 'ready', shownLine = -1;
   const setState = (s: State) => {
     state = s; box.dataset.state = s;
     box.querySelectorAll<HTMLElement>('[data-in]').forEach((el) => { el.hidden = !el.dataset.in!.split(' ').includes(s); });
-    document.documentElement.classList.toggle('nia-talking', s === 'connecting' || s === 'live');
-    if (s === 'ended') {
-      const c = saved ? NIA.saved : NIA.done;
-      head(c.title, c.titleSoft, dropped && !saved ? NIA.dropped : c.lede);
-      $<HTMLElement>('[data-ended-demo]').hidden = saved;
-      $<HTMLElement>('.nia-log').hidden = !lines.length;
-    } else if (s !== 'error') head(intro.t1!, intro.t2!, intro.lede!);
-    paintStatus(); announce();
   };
-  const paintStatus = () => { status.textContent = `Live · ${mmss(secs())} · ${muted ? 'Muted' : speaking ? 'Nia is speaking' : 'Listening'}`; };
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const total = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : phrases[phrases.length - 1][1]);
 
-  // ---------------------------------------------------------------- captions (last two lines, Nia's filling in)
-  const renderCaptions = () => {
-    cap.replaceChildren(...lines.slice(-2).map((l, k, arr) => {
-      const p = document.createElement('p'); if (k < arr.length - 1) p.className = 'old';
-      const who = document.createElement('small'); who.textContent = l.who; p.append(who);
-      l.words.forEach((w, j) => { const s = document.createElement('span'); s.className = j < l.shown ? 'w on' : 'w'; s.textContent = w; p.append(s, ' '); });
-      return p;
-    }));
+  const showLine = (i: number) => {
+    shownLine = i;
+    const prev = i > 0 ? `<p class="old">${lines[i - 1].map((x) => x.w).join(' ')}</p>` : '';
+    cap.innerHTML = prev + '<p>' + lines[i].map((x) => `<span class="w">${x.w}</span>`).join(' ') + '</p>';
   };
-  const addLine = (who: Line['who'], text: string) => {
-    const clean = text.replace(/\s+/g, ' ').trim();
-    if (!clean) return;
-    const words = clean.split(' ');
-    lines.forEach((l) => (l.shown = l.words.length));   // anything earlier is finished
-    lines.push({ who, words, at: performance.now(), shown: who === 'You' || reduce ? words.length : 0 });
-    renderCaptions();
-    for (const list of [log, sr]) { const li = document.createElement('li'); li.textContent = `${who}: ${clean}`; list.append(li); }
+  const paintCaptions = (t: number) => {
+    let i = 0;
+    while (i < lastLine && t >= lines[i + 1][0].at - .15) i++;
+    if (i !== shownLine) showLine(i);
+    cap.querySelectorAll('p:last-child .w').forEach((el, k) => el.classList.toggle('on', reduce || t >= lines[i][k].at));
   };
-  const tickCaptions = () => {
-    const l = lines[lines.length - 1];
-    if (!l || l.shown >= l.words.length) return;
-    const n = speaking || state !== 'live' ? Math.min(l.words.length, 1 + Math.floor((performance.now() - l.at) / 1000 / WORD_SECS)) : l.words.length;
-    if (n !== l.shown) { l.shown = n; renderCaptions(); }
+  const paintPlayer = (t: number) => {
+    fill.style.transform = `scaleX(${Math.min(1, t / total())})`;
+    time.textContent = `${mmss(t)} / ${mmss(Math.round(total()))}`;
+    const paused = audio.paused;
+    pp.classList.toggle('is-paused', paused);
+    pp.setAttribute('aria-label', paused ? 'Play' : 'Pause');
   };
 
-  // ---------------------------------------------------------------- the conversation
-  const micError = (e: unknown): keyof typeof NIA.errors => {
-    const n = (e as DOMException)?.name || '';
-    return n === 'NotAllowedError' || n === 'SecurityError' ? 'blocked' : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'nomic' : 'failed';
-  };
-  const fail = (kind: keyof typeof NIA.errors) => {
-    const e = NIA.errors[kind];
-    $('.nia-err b').textContent = e.title; $('.nia-err span').textContent = e.text;
-    setState('error'); track('nia_talk_error', { kind });
-  };
-
-  const start = async () => {
-    if (state === 'connecting' || state === 'live') return;
-    const my = ++attempt;
-    lines = []; cap.replaceChildren(); log.replaceChildren(); sr.replaceChildren();
-    saved = dropped = heardVoice = muted = speaking = false; startedAt = 0;
-    muteBtn.setAttribute('aria-pressed', 'false');
-    setState('connecting'); track('nia_talk_start');
-
+  // ---------------------------------------------------------------- audio and its loudness
+  let analyser: AnalyserNode | null = null, buf: Uint8Array<ArrayBuffer> | null = null, heard = false;
+  const connect = () => {
+    if (analyser) return;
     try {
-      if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('no media'), { name: 'NotFoundError' });
-      const probe = await navigator.mediaDevices.getUserMedia({ audio: true });   // ask once, so the error is clear
-      probe.getTracks().forEach((t) => t.stop());
-    } catch (e) { if (my === attempt) fail(micError(e)); return; }
-    if (my !== attempt) return;   // cancelled while the browser was asking
-
-    try {
-      const { Conversation, stripAudioTags } = await loadClient();   // stripAudioTags: drops voice cues like [cheerful]
-      const c = await Conversation.startSession({
-        agentId: NIA.agentId,
-        connectionType: 'websocket',
-        onConnect: () => { if (my !== attempt) return; startedAt = performance.now(); setState('live'); track('nia_talk_live'); },
-        onModeChange: ({ mode }) => { speaking = mode === 'speaking'; paintStatus(); announce(); },
-        onMessage: ({ role, message }) => addLine(role === 'agent' ? 'Nia' : 'You', role === 'agent' ? stripAudioTags(message) : message),
-        onAgentToolResponse: (r) => { if ('tool_name' in r && r.tool_name === 'save_lead' && !r.is_error) saved = true; },
-        onDisconnect: (d) => {
-          if (my !== attempt) return;
-          conv = null; speaking = false;
-          if (state === 'connecting') return fail('failed');
-          dropped = d.reason === 'error';
-          setState('ended'); track('nia_talk_end', { secs: secs(), saved, reason: d.reason });
-        },
-        onError: (m) => console.warn('Nia:', m)
-      });
-      if (my !== attempt) { c.endSession(); return; }   // cancelled while connecting
-      conv = c as unknown as Session;
-    } catch (e) {
-      if (my === attempt) { console.warn('Nia:', e); fail(micError(e)); }
-    }
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new Ctx(), src = ctx.createMediaElementSource(audio);
+      analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+      src.connect(analyser); analyser.connect(ctx.destination);
+      buf = new Uint8Array(analyser.fftSize);
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch { analyser = null; }
   };
-
-  const end = () => {
-    if (state === 'connecting') { attempt++; conv?.endSession(); conv = null; setState('ready'); return; }
-    if (state === 'live') conv?.endSession();   // onDisconnect moves to "ended"
+  const loudness = () => {
+    if (!analyser || !buf) return 0;
+    analyser.getByteTimeDomainData(buf);
+    let sum = 0;
+    for (const v of buf) { const d = (v - 128) / 128; sum += d * d; }
+    return Math.sqrt(sum / buf.length);
   };
-  const mute = () => {
-    if (state !== 'live' || !conv) return;
-    muted = !muted; conv.setMicMuted(muted);
-    muteBtn.setAttribute('aria-pressed', String(muted)); muteBtn.setAttribute('aria-label', muted ? 'Turn your microphone back on' : 'Mute your microphone');
-    paintStatus(); announce();
+  const inPhrase = (t: number) => phrases.some(([a, b]) => t >= a && t <= b);
+
+  const play = () => {
+    connect();
+    if (state !== 'playing') { setState('playing'); if (audio.currentTime < .05) showLine(0); }
+    audio.play().catch(() => { setState('ready'); });
   };
+  $('.nia-play').addEventListener('click', play);   // the click itself is tracked by data-track
+  $('.nia-again').addEventListener('click', () => { audio.currentTime = 0; shownLine = -1; play(); });
+  pp.addEventListener('click', () => { if (audio.paused) play(); else audio.pause(); });
+  orbBtn.addEventListener('click', () => { if (state === 'playing' && !audio.paused) audio.pause(); else if (state !== 'playing' || audio.paused) { if (state === 'done') audio.currentTime = 0; play(); } });
+  audio.addEventListener('pause', () => paintPlayer(audio.currentTime));
+  audio.addEventListener('ended', () => { setState('done'); showLine(lastLine); paintCaptions(total()); track('nia_heard'); });
+  addEventListener('pagehide', () => audio.pause());
 
-  // ---------------------------------------------------------------- controls
-  const talkBtn = $<HTMLButtonElement>('.nia-talk');
-  ['pointerenter', 'focus', 'touchstart'].forEach((ev) => talkBtn.addEventListener(ev, () => { loadClient().catch(() => {}); }, { once: true, passive: true }));
-  talkBtn.addEventListener('click', start);
-  orbBtn.addEventListener('click', () => { if (state === 'ready') start(); });
-  box.addEventListener('click', (e) => {
-    const act = (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act;
-    if (act === 'cancel' || act === 'end') end();
-    else if (act === 'again') start();
-    else if (act === 'mute') mute();
-  });
-  bar.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = input.value.trim();
-    if (!text || !conv || state !== 'live') return;
-    conv.sendUserMessage(text); addLine('You', text); input.value = '';
-    track('nia_talk_typed');
-  });
-  input.addEventListener('input', () => conv?.sendUserActivity());   // so she doesn't talk over someone typing
-  addEventListener('nx:nia-cmd', (e) => { const d = (e as CustomEvent).detail; if (d === 'mute') mute(); else if (d === 'end') end(); });
-  addEventListener('pagehide', () => { conv?.endSession(); });
-  setInterval(() => { if (state === 'live') { paintStatus(); announce(); } }, 1000);
-
-  // ---------------------------------------------------------------- one loop: the orb and the captions
+  // ---------------------------------------------------------------- one loop: the orb, the captions, the player
   let onScreen = false, phase = Math.random() * 5, amp = 0, last = performance.now();
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(root);
   const level = (ts: number) => {
-    if (state === 'connecting') return .08 + Math.sin(ts / 260) * .05;
-    if (state !== 'live' || !conv) return .04 + Math.sin(ts / 900) * .03;   // breathing at rest
-    if (speaking) {
-      const out = conv.getOutputVolume();
-      if (out > .02) heardVoice = true;
-      if (heardVoice) return Math.min(1, .15 + out * 2.2);
-      // some browsers report no output level: fall back to a speech-like rhythm so she still visibly talks
-      const t = ts / 1000;
-      return Math.min(1, .3 + (Math.abs(Math.sin(t * 13.1)) * .55 + Math.abs(Math.sin(t * 5.3 + 1.7)) * .35) * .7);
-    }
-    return muted ? .03 : Math.min(.55, conv.getInputVolume() * 1.6);   // the visitor's voice moves it a little
+    if (state !== 'playing' || audio.paused) return .04 + Math.sin(ts / 900) * .03;   // breathing at rest
+    const v = loudness();
+    if (v > .01) heard = true;
+    if (heard) return Math.min(1, .1 + v * 4.2);
+    // no loudness from the browser: a speech-like rhythm while she is mid-phrase
+    const t = audio.currentTime;
+    if (!inPhrase(t)) return .08;
+    return Math.min(1, .3 + (Math.abs(Math.sin(t * 13.1)) * .55 + Math.abs(Math.sin(t * 5.3 + 1.7)) * .35) * .7);
   };
   const frame = (ts: number) => {
     const dt = Math.min(.05, (ts - last) / 1000); last = ts;
@@ -205,7 +127,7 @@ export function startMeetNia() {
       if (!reduce) phase += dt * (1 + amp * .3);
       if (S) drawOrb(g, S, phase, amp, pts, spr);
     }
-    tickCaptions();
+    if (state === 'playing') { paintCaptions(audio.currentTime); paintPlayer(audio.currentTime); }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

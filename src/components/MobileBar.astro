@@ -8,9 +8,6 @@ const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would li
 <div class="mbar is-off" role="region" aria-label="Quick actions">
   <button class="btn-primary" type="button" data-open="demo" data-track="mbar_demo">Book a free demo</button>
   {href && <a class="wa" href={href} target="_blank" rel="noopener" data-track="mbar_whatsapp"><Icon name="material-symbols:chat-outline" class="icon" />WhatsApp</a>}
-  <!-- while talking to Nia (scripts/nia.ts): Mute and End, always on screen -->
-  <button class="lv lv-mute" type="button" data-cmd="mute" aria-pressed="false"><Icon name="material-symbols:mic-outline" class="icon on" /><Icon name="material-symbols:mic-off-outline" class="icon off" /><span>Mute</span></button>
-  <button class="lv lv-end" type="button" data-cmd="end"><Icon name="material-symbols:call-end" class="icon" /><span>End</span><span class="lv-t">0:00</span></button>
 </div>
 
 <style>
@@ -23,25 +20,13 @@ const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would li
     .mbar .btn-primary{flex:1;min-width:0;min-height:48px;padding:0 14px;white-space:nowrap}
     .wa{display:inline-flex;align-items:center;gap:6px;padding:0 16px;min-height:48px;border-radius:999px;border:1px solid rgba(14,16,19,.16);background:#fff;font-size:14px;font-weight:500}
     .wa :global(.icon){font-size:18px;color:var(--wa)}
-    /* talking to Nia: the bar is always up and holds only Mute and End */
-    .lv{display:none}
-    :global(html.nia-talking) .mbar{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.22,1,.36,1),visibility 0s}
-    :global(html.nia-talking) .mbar > .btn-primary,:global(html.nia-talking) .mbar > .wa{display:none}
-    :global(html.nia-talking) .lv{display:inline-flex;flex:1;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font:inherit;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
-    .lv-mute{border:1px solid rgba(14,16,19,.16);background:#fff;color:var(--ink)}
-    .lv-mute :global(.off),.lv-mute[aria-pressed="true"] :global(.on){display:none}
-    .lv-mute[aria-pressed="true"] :global(.off){display:block}
-    .lv-mute[aria-pressed="true"]{background:var(--ink);color:#fff}
-    .lv-end{border:0;background:#B3261E;color:#fff}
-    .lv-t{opacity:.75;font-weight:400}
-    .lv :global(.icon){font-size:20px}
   }
   @media (prefers-reduced-motion:reduce){.mbar{transition:none!important}}
 </style>
 <noscript><style>.mbar.is-off{transform:none!important;visibility:visible!important}</style></noscript>
 
 <script>
-  // Hide the bar while a page-level primary button (hero demo, Meet Nia's Talk to Nia, ROI receipt or closing CTA) is visible.
+  // Hide the bar while a page-level primary button (hero demo, Meet Nia's play and call buttons, ROI receipt or closing CTA) is visible.
   const bar = document.querySelector<HTMLElement>('.mbar');
   const targets = [document.querySelector('#hero .btn-primary'), document.querySelector('#nia .btn-primary'), document.querySelector('#roi .roi-cta'), document.getElementById('demo')].filter(Boolean) as Element[];
   if (bar && targets.length && 'IntersectionObserver' in window) {
@@ -53,16 +38,4 @@ const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would li
     targets.forEach((t) => io.observe(t));
   } else bar?.classList.remove('is-off');
 
-  // Talking to Nia: keep Mute in step, show the time, and pass taps to the talk
-  const lvMute = bar?.querySelector<HTMLElement>('.lv-mute'), lvT = bar?.querySelector<HTMLElement>('.lv-t');
-  addEventListener('nx:nia', (e) => {
-    const d = (e as CustomEvent).detail as { t: number; muted: boolean };
-    lvMute?.setAttribute('aria-pressed', String(d.muted));
-    lvMute?.setAttribute('aria-label', d.muted ? 'Turn your microphone back on' : 'Mute your microphone');
-    if (lvT) lvT.textContent = `${Math.floor(d.t / 60)}:${String(d.t % 60).padStart(2, '0')}`;
-  });
-  bar?.addEventListener('click', (e) => {
-    const cmd = (e.target as Element).closest<HTMLElement>('[data-cmd]')?.dataset.cmd;
-    if (cmd) dispatchEvent(new CustomEvent('nx:nia-cmd', { detail: cmd }));
-  });
 </script>
