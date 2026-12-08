@@ -1,17 +1,17 @@
 ---
-// The end state: one nuumx window where Nia runs Priya's whole journey as one conversation.
+// The end state: one nuumx window where Nel runs Priya's whole journey as one conversation.
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import wordmark from '../../assets/nuumx-wordmark.png';
 
 const leads = [
   { av: 'PS', name: 'Priya Sharma', status: 'Visit booked, Sat', on: true },
-  { av: 'RM', name: 'Rohan Mehta', status: 'On a call with Nia' },
+  { av: 'RM', name: 'Rohan Mehta', status: 'On a call with Nel' },
   { av: 'AK', name: 'Ananya Kulkarni', status: 'Brochure sent' },
   { av: 'VS', name: 'Vikram Shetty', status: 'Documents pending' }
 ];
 const steps = [
-  { icon: 'chat-outline', ch: 'Chat', at: '11:40 pm', text: 'Asks what a 3BHK at Skyline Residences costs. Nia shares the price and takes her number.' },
+  { icon: 'chat-outline', ch: 'Chat', at: '11:40 pm', text: 'Asks what a 3BHK at Skyline Residences costs. Nel shares the price and takes her number.' },
   { icon: 'call-outline', ch: 'Call', at: '11:42 pm', text: 'Calls back knowing her question. Budget, timeline and home loan confirmed.', wave: true },
   { icon: 'sms-outline', ch: 'WhatsApp', at: '11:47 pm', text: 'Brochure, floor plans and three visit slots sent. Priya picks Saturday.' },
   { icon: 'mail-outline', ch: 'Email', at: '11:48 pm', text: 'Price sheet and calendar invite confirmed.' },
@@ -21,12 +21,12 @@ const facts = [
   { k: 'Budget', v: '₹2.9-3.4 Cr' },
   { k: 'Next step', v: 'Site visit, Sat 11:00 am' },
   { k: 'Owner', v: 'Rahul, sales' },
-  { k: 'Handled by', v: 'Nia, end to end' }
+  { k: 'Handled by', v: 'Nel, end to end' }
 ];
 import NiaMark from '../nia/NiaMark.astro';
 ---
 <div class="win one" id="one">
-  <div class="ot"><Image src={wordmark} alt="" width={59} height={16} densities={[1, 2]} /><small class="ot-nia"><NiaMark size={24} fixed /><b>Nia</b> is working this lead</small></div>
+  <div class="ot"><Image src={wordmark} alt="" width={59} height={16} densities={[1, 2]} /><small class="ot-nia"><NiaMark size={24} fixed /><b>Nel</b> is working this lead</small></div>
   <div class="ob">
     <aside class="side">
       <span class="srch"><Icon name="material-symbols:search" class="icon" />Search leads</span>

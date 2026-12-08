@@ -6,6 +6,7 @@ import MeetNia from '../components/nia/MeetNia.astro';
 import WhatItReplaces from '../components/replaces/WhatItReplaces.astro';
 import Frees from '../components/frees/Frees.astro';
 import HowItWorks from '../components/how/HowItWorks.astro';
+import { EMPLOYEE_ORDER } from '../scripts/employee';
 import HowItHelps from '../components/helps/HowItHelps.astro';
 import Roi from '../components/roi/Roi.astro';
 import Testimonials from '../components/testimonials/Testimonials.astro';
@@ -16,6 +17,7 @@ import Faq from '../components/closing/Faq.astro';
 import Footer from '../components/closing/Footer.astro';
 import MobileBar from '../components/MobileBar.astro';
 import NiaCompanion from '../components/nia/NiaCompanion.astro';
+import ViewingPill from '../components/nia/ViewingPill.astro';
 import LeadDialog from '../components/LeadDialog.astro';
 ---
 <Base>
@@ -26,8 +28,7 @@ import LeadDialog from '../components/LeadDialog.astro';
     <Hero />
     <MeetNia />
     <div id="how" class="how-wrap">{/* one per AI Employee, only the hired one shows (scripts/employee.ts) */}
-      <HowItWorks employee="nia" />
-      <HowItWorks employee="neo" />
+      {EMPLOYEE_ORDER.map((k) => <HowItWorks employee={k} />)}
     </div>
     <WhatItReplaces />
     <Frees />
@@ -41,6 +42,7 @@ import LeadDialog from '../components/LeadDialog.astro';
   <Footer />
   <MobileBar />
   <NiaCompanion />
+  <ViewingPill />
   <LeadDialog />
 </Base>
 

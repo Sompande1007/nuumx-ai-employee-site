@@ -1,14 +1,16 @@
 ---
-// Nia signs off a section: one line in her own voice, with her orb. Used two or three times on the page, not everywhere.
-// `neo` is the same line in Neo's words, shown instead when Neo is hired (the name in the caption swaps with the section).
+// The hired AI Employee (Nel by default) signs off a section: one line in their own voice, with their orb. Used two or three times on the page, not everywhere.
+// `says` gives the line in each AI Employee's own words; the hired one's is shown (the caption's name swaps with the
+// section). Without it, one line for everyone.
 import NiaMark from './NiaMark.astro';
-interface Props { text: string; neo?: string }
-const { text, neo } = Astro.props;
+import type { Employee } from '../../scripts/employee';
+interface Props { text?: string; says?: Record<Employee, string> }
+const { text, says } = Astro.props;
 ---
 <figure class="nia-says">
   <NiaMark size={52} />
-  {neo ? <><blockquote data-emp="nia">{text}</blockquote><blockquote data-emp="neo">{neo}</blockquote></> : <blockquote>{text}</blockquote>}
-  <figcaption>Nia</figcaption>
+  {says ? Object.entries(says).map(([k, t]) => <blockquote data-emp={k}>{t}</blockquote>) : <blockquote>{text}</blockquote>}
+  <figcaption>Nel</figcaption>
 </figure>
 <style>
   .nia-says{display:flex;align-items:center;gap:16px;max-width:880px;margin:clamp(32px,5svh,48px) auto 0;padding:14px 26px 14px 14px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 18px 40px -28px rgba(30,40,58,.5)}

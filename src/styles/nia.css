@@ -1,78 +1,121 @@
-/* Meet your AI Employee: centred heading, Nia's and Neo's obsidian cards, then the facts. Behaviour: scripts/nia.ts. */
-.nia{background:var(--bg);scroll-margin-top:72px;--mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace}
-.nia-in{max-width:1180px;margin:0 auto;padding:clamp(80px,11svh,136px) clamp(16px,4vw,48px) clamp(64px,9svh,110px);display:grid;justify-items:center;gap:22px;text-align:center}
-@media (min-width:768px){.nia-in{padding:clamp(36px,7svh,96px) clamp(16px,4vw,48px) clamp(32px,5svh,72px);gap:clamp(12px,2svh,20px)}}
+/* Meet your AI Employee: centred heading, the ring of obsidian cards (one per AI Employee), then the facts.
+   Behaviour: scripts/nia.ts. */
+.nia{background:var(--bg);scroll-margin-top:72px;overflow:hidden;--mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace}
+.nia-in{max-width:1180px;margin:0 auto;padding:clamp(80px,11svh,136px) clamp(16px,4vw,48px) 0;display:grid;justify-items:center;gap:22px;text-align:center}
+.nia-in--foot{padding-top:0;padding-bottom:clamp(64px,9svh,110px);gap:0}
+@media (min-width:768px){
+  .nia-in{padding-top:clamp(36px,7svh,96px);gap:clamp(12px,2svh,20px)}
+  .nia-in--foot{padding-top:clamp(6px,1.2svh,14px);padding-bottom:clamp(32px,5svh,72px)}
+}
 .nia-eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--nx-teal)}
 .nia h2{max-width:22ch;font-weight:500;font-size:clamp(34px,min(4.4vw,6.2svh),60px);line-height:1.02;letter-spacing:-.05em;text-wrap:balance}
 .nia h2 .nia-t2{color:var(--faint)}
+.nia-sub{max-width:46ch;margin:-4px 0 0;font-size:clamp(15px,1.15vw,17px);line-height:1.45;color:var(--ink-2);text-wrap:balance}
 
-/* ---------- the two cards ----------
-   Each card is laid out at its full width (--EW) and clipped to the small card (--W). Opening it moves only the clip
-   edge, so nothing inside is resized or stretched. Only the visible (clipped) part takes the mouse. */
-.emp-row{--W:clamp(300px,25vw,350px);--G:28px;--EW:calc(var(--W) * 1.85);--H:clamp(400px,calc(100svh - 300px),480px);--R:28px;--sh:calc(var(--W) * .42);
-  position:relative;width:calc(var(--W) * 2 + var(--G));height:var(--H);margin:clamp(14px,2.4svh,26px) auto 0;text-align:left}
-.emp{--c:23,168,143;--c2:191,240,230;position:absolute;top:0;width:var(--EW);height:var(--H);pointer-events:none;will-change:transform;
-  filter:brightness(1) saturate(1) drop-shadow(0 26px 30px rgba(8,12,18,.28));
-  transition:transform .8s var(--ease-out),filter .8s var(--ease-out)}
-.emp--nia{left:0;transform-origin:calc(var(--W) / 2) 60%}
-.emp--neo{--c:128,152,236;--c2:226,233,255;right:0;transform-origin:calc(100% - var(--W) / 2) 60%}
-.emp-ob{position:absolute;inset:0;border-radius:var(--R);overflow:hidden;color:#EEF2F6;isolation:isolate;pointer-events:auto;cursor:pointer;
-  background:radial-gradient(120% 90% at 50% 30%,#141C26 0%,#0B0F14 55%,#07090C 100%);transition:clip-path .8s var(--ease-out)}
-.emp--nia .emp-ob{clip-path:inset(0px calc(var(--EW) - var(--W)) 0px 0px round var(--R))}
-.emp--neo .emp-ob{clip-path:inset(0px 0px 0px calc(var(--EW) - var(--W)) round var(--R))}
-.emp-frame{position:absolute;top:0;bottom:0;z-index:4;border-radius:var(--R);padding:1px;pointer-events:none;
+/* ---------- the ring ----------
+   The same ring as the testimonials (scripts/testimonials.ts): the script places every card on a concave curve each frame
+   and sets the sizes it reads here: --W (small card), --EW (open card), --H (card height), --sh (stage height), --rt
+   (headroom above the cards). No edge fade (mask): in Chrome a mask over the 3D ring hides the ribbed background behind
+   it and cuts off the outer cards; the far cards fade out by themselves as they turn away. */
+.emp-fade{margin-top:clamp(6px,1.6svh,20px)}
+.emp-stage{position:relative;height:var(--sh,520px);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.emp-stage.is-drag{cursor:grabbing}
+.emp-stage:focus-visible{outline:none}
+.emp-stage:focus-visible .emp.is-front .emp-ob{outline:2px solid rgb(var(--c2));outline-offset:3px}
+.emp-floor{position:absolute;left:50%;bottom:0;width:min(1100px,90vw);height:200px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(40,60,90,.12),rgba(40,60,90,0));pointer-events:none}
+.emp-rib{position:absolute;left:50%;top:var(--rt,40px)}
+
+/* ---------- the card ----------
+   Laid out at its full width (--EW) and clipped to the small card (--W). Opening moves only the clip edge (set by the
+   script each frame, in step with the neighbours sliding aside), so nothing inside is resized or stretched. */
+.emp{--c:23,168,143;--c2:191,240,230;position:absolute;left:calc(var(--W,240px) / -2);top:0;width:var(--EW,600px);height:var(--H,340px);text-align:left;
+  transform-origin:calc(var(--W,240px) / 2) 50%;backface-visibility:hidden;will-change:transform,opacity;pointer-events:none;visibility:hidden;
+  filter:drop-shadow(0 22px 26px rgba(8,12,18,.26));transition:filter .6s var(--ease-out)}
+.emp.is-open{filter:drop-shadow(0 30px 42px rgba(var(--c),.3))}
+.emp--neo{--c:128,152,236;--c2:226,233,255}
+.emp--noa{--c:214,138,238;--c2:248,228,255}
+.emp--nav{--c:172,186,206;--c2:240,244,250}
+.emp--nya{--c:238,124,156;--c2:255,230,238}
+.emp-ob{--R:24px;position:absolute;inset:0;border-radius:var(--R);overflow:hidden;color:#EEF2F6;isolation:isolate;pointer-events:auto;cursor:pointer;
+  background:radial-gradient(120% 90% at 50% 30%,#141C26 0%,#0B0F14 55%,#07090C 100%);clip-path:inset(0px calc(var(--EW,600px) - var(--W,240px)) 0px 0px round 24px)}
+.emp.is-open .emp-ob{cursor:default}
+.emp-frame{position:absolute;left:0;top:0;bottom:0;width:var(--W,240px);z-index:4;border-radius:var(--R);padding:1px;pointer-events:none;
   background:linear-gradient(150deg,rgba(var(--c2),.6),rgba(255,255,255,.05) 35%,rgba(255,255,255,.02) 65%,rgba(var(--c),.55));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.4;
-  transition:left .8s var(--ease-out),right .8s var(--ease-out),opacity .6s}
-.emp--nia .emp-frame{left:0;right:calc(var(--EW) - var(--W))}
-.emp--neo .emp-frame{right:0;left:calc(var(--EW) - var(--W))}
-
-/* front: opens to the full card, zooms in a touch and lifts */
-.emp-row.f-nia .emp--nia,.emp-row.f-neo .emp--neo{z-index:2;transform:translateY(-6px) scale(1.05);filter:brightness(1) saturate(1) drop-shadow(0 34px 46px rgba(var(--c),.32))}
-.emp-row.f-nia .emp--nia .emp-ob,.emp-row.f-neo .emp--neo .emp-ob{clip-path:inset(0px 0px 0px 0px round var(--R))}
-.emp-row.f-nia .emp--nia .emp-frame,.emp-row.f-neo .emp--neo .emp-frame{left:0;right:0;opacity:1}
-/* back: steps aside and behind, smaller and dimmer, still in view */
-.emp-row.f-nia .emp--neo{z-index:1;transform:translateX(var(--sh)) scale(.86);filter:brightness(.5) saturate(.6) drop-shadow(0 18px 24px rgba(8,12,18,.22))}
-.emp-row.f-neo .emp--nia{z-index:1;transform:translateX(calc(var(--sh) * -1)) scale(.86);filter:brightness(.5) saturate(.6) drop-shadow(0 18px 24px rgba(8,12,18,.22))}
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.45;transition:opacity .6s}
+.emp.is-front .emp-frame{opacity:.8}.emp.is-open .emp-frame{opacity:1}
 
 /* the small card: orb, name, designation */
-.emp-id{position:absolute;top:0;bottom:0;width:var(--W)}
-.emp--nia .emp-id{left:0}.emp--neo .emp-id{right:0}
+.emp-id{position:absolute;left:0;top:0;bottom:0;width:var(--W,240px)}
 .emp-rings{position:absolute;width:900px;height:900px;left:50%;top:38%;transform:translate(-50%,-50%);opacity:.13;pointer-events:none;fill:none;stroke:#fff;stroke-width:.6}
-.emp-id canvas{position:absolute;width:300px;height:300px;left:50%;top:38%;transform:translate(-50%,-50%)}
-.emp-meta{position:absolute;top:22px;left:24px;right:24px;z-index:2;display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:12px;color:rgba(238,242,246,.5)}
-.emp-ht{display:none;align-items:center;gap:7px;color:rgb(var(--c2))}
+.emp-id canvas{position:absolute;width:calc(var(--W,240px) * .96);height:calc(var(--W,240px) * .96);left:50%;top:38%;transform:translate(-50%,-50%)}
+.emp-meta{position:absolute;top:16px;left:18px;right:18px;z-index:2;display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10.5px;color:rgba(238,242,246,.5);white-space:nowrap}
+.emp-ht{display:none;align-items:center;gap:6px;color:rgb(var(--c2))}
 .emp.is-hired .emp-ht{display:inline-flex}.emp.is-hired .emp-no{display:none}
 .emp-ht i{width:6px;height:6px;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 10px rgb(var(--c))}
-.emp-who{position:absolute;left:0;right:0;bottom:0;z-index:2;display:grid;gap:8px;padding:26px}
-.emp-nm{font-size:50px;line-height:1;font-weight:500;letter-spacing:-.04em;background:linear-gradient(180deg,#fff,rgba(var(--c2),.75));-webkit-background-clip:text;background-clip:text;color:transparent}
-.emp-spec{color:rgb(var(--c2));font-size:15px;font-weight:500}
+.emp-who{position:absolute;left:0;right:0;bottom:0;z-index:2;display:grid;gap:6px;padding:20px}
+.emp-nm{font-size:calc(var(--W,240px) * .2);line-height:1;font-weight:500;letter-spacing:-.04em;background:linear-gradient(180deg,#fff,rgba(var(--c2),.75));-webkit-background-clip:text;background-clip:text;color:transparent}
+.emp-spec{color:rgb(var(--c2));font-size:13.5px;font-weight:500}
 
 /* the part that opens: captions, and Hear and Hire */
-.emp-pan{position:absolute;top:0;bottom:0;z-index:3;display:flex;flex-direction:column;gap:18px;padding:64px 28px 28px;opacity:0;transition:opacity .3s}
-.emp--nia .emp-pan{left:var(--W);right:0;padding-left:8px}
-.emp--neo .emp-pan{left:0;right:var(--W);padding-right:8px}
-.emp-row.f-nia .emp--nia .emp-pan,.emp-row.f-neo .emp--neo .emp-pan{opacity:1;transition:opacity .5s .25s}
-.emp-cap{display:flex;align-items:center;min-height:4em;margin:auto 0;font-size:26px;line-height:1.3;font-weight:500;letter-spacing:-.015em;color:#F4F7FA;text-wrap:pretty}
+.emp-pan{position:absolute;top:0;bottom:0;left:var(--W,240px);right:0;z-index:3;display:flex;flex-direction:column;gap:14px;padding:52px 24px 20px 6px;opacity:0;pointer-events:none;transition:opacity .25s}
+.emp.is-open .emp-pan{opacity:1;pointer-events:auto;transition:opacity .45s .2s}
+.emp-cap{display:flex;align-items:center;min-height:4em;margin:auto 0;font-size:clamp(18px,calc(var(--W,240px) * .085),23px);line-height:1.3;font-weight:500;letter-spacing:-.015em;color:#F4F7FA;text-wrap:pretty}
 .emp-cap>span{display:block}
 .emp-cap .w{opacity:.28;transition:opacity .3s}.emp-cap .w.on{opacity:1}
 .emp-prog{display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
 .emp-prog i{display:block;height:100%;background:linear-gradient(90deg,rgba(var(--c),.7),rgb(var(--c2)));transform-origin:0 50%;transform:scaleX(0)}
-.emp-act{display:flex;flex-wrap:nowrap;gap:8px}
-.emp-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.06);color:#EEF2F6;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .3s,color .3s}
+.emp.is-quiet .emp-prog{visibility:hidden}
+.emp-act{display:flex;flex-wrap:wrap;gap:8px}   /* narrow cards (short laptops): the two buttons stack */
+.emp-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.06);color:#EEF2F6;font:inherit;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .3s,color .3s}
 .emp-pill:hover{background:rgba(255,255,255,.12)}
 .emp-pill:focus-visible{outline:2px solid rgb(var(--c2));outline-offset:3px}
-.emp-pill--solid{background:#EEF2F6;border-color:#EEF2F6;color:#0B0F14}.emp-pill--solid:hover{background:#fff}
+.emp-pill--solid,.emp.is-quiet:not(.is-hired) .emp-hire{background:#EEF2F6;border-color:#EEF2F6;color:#0B0F14}
+.emp-pill--solid:hover,.emp.is-quiet:not(.is-hired) .emp-hire:hover{background:#fff}
 .emp-pill .icon{display:none;font-size:18px}
 .emp-hear[data-icon="play"] .i-play,.emp-hear[data-icon="pause"] .i-pause,.emp-hear[data-icon="replay"] .i-replay{display:block}
 .emp.is-hired .emp-hire{background:none;border-color:rgba(var(--c),.55);color:rgb(var(--c2));cursor:default}
 
+/* under the ring: the hint and the pause button (as under the testimonials) */
+/* under the ring: the industry chips, the confirmation after a choice, then the hint */
+.emp-under{display:grid;justify-items:center;width:100%}
+.emp-chips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;max-width:760px}
+.emp-chips-l{margin-right:4px;font-size:13px;color:var(--muted)}
+.emp-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid rgba(14,16,19,.1);border-radius:999px;background:rgba(255,255,255,.72);color:var(--ink-2);font:inherit;font-size:14px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.emp-chip i{width:8px;height:8px;border-radius:50%;background:rgb(var(--c))}
+.emp-chip:hover{background:#fff;color:var(--ink)}
+.emp-chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;cursor:default}
+.emp-chip:focus-visible{outline:2px solid var(--nx-teal);outline-offset:3px}
+.emp-done{min-height:1.5em;margin:12px 0 0;font-size:15px;color:var(--ink-2);text-wrap:balance}
+
+.emp-done b{color:var(--ink);font-weight:600}
+.emp-done a{color:var(--nx-teal);font-weight:500;text-decoration:none;white-space:nowrap}
+.emp-done a:hover{text-decoration:underline}
+.emp-done.is-in{animation:emp-done-in .6s var(--ease-out)}
+@keyframes emp-done-in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.emp-done.is-in{animation:none}}
+.emp-foot{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.emp-hint{display:inline-flex;align-items:center;gap:8px}
+.emp-hint i{width:6px;height:6px;border-radius:50%;background:var(--nx-teal)}
+.emp-pp{min-height:32px;padding:0 14px;border:1px solid rgba(14,16,19,.12);border-radius:999px;background:rgba(255,255,255,.7);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.emp-pp:focus-visible{outline:2px solid var(--nx-teal);outline-offset:3px}
+
+/* phones: no depth and no opening; every card shows everything and the row drifts and swipes */
+@media (max-width:767px){
+  .emp{width:var(--W);height:auto;transform-origin:50% 50%;filter:drop-shadow(0 18px 24px rgba(8,12,18,.24))!important}
+  .emp-ob{position:relative;clip-path:none!important}
+  .emp-frame{width:auto!important;right:0;opacity:.8}
+  .emp-id{position:relative;width:100%;height:calc(var(--W) * 1.02);overflow:hidden}
+  .emp-nm{font-size:44px}
+  .emp-pan{position:relative;left:auto;opacity:1;pointer-events:auto;gap:12px;padding:0 20px 20px}
+  .emp-cap{min-height:3.9em;margin:0;font-size:17px}
+}
+
 /* after an introduction, and the facts */
-.nia-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px;margin-top:clamp(10px,2svh,22px)}
+.nia-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px;margin-top:clamp(12px,2svh,22px)}
 .nia-call{gap:10px;padding:0 26px 0 22px}
 .nia-call .icon{font-size:19px}
 .nia-ghost{gap:8px;padding:0 20px;font-weight:500}
-.nia-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(980px,100%);margin:22px 0 0;padding:0;list-style:none;text-align:left;border-top:1px solid rgba(14,16,19,.1)}
+.nia-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(980px,100%);margin:clamp(14px,2.4svh,26px) 0 0;padding:0;list-style:none;text-align:left;border-top:1px solid rgba(14,16,19,.1)}
 .nia-facts li{display:grid;gap:2px;padding:16px 16px 0 0}
 .nia-facts li+li{padding-left:16px;border-left:1px solid rgba(14,16,19,.1)}
 .nia-facts b{font-size:clamp(20px,1.8vw,26px);font-weight:500;letter-spacing:-.035em}
@@ -82,15 +125,4 @@
   .nia-facts li:nth-child(3){padding-left:0;border-left:0}
   .nia-facts li:nth-child(n+3){margin-top:14px;border-top:1px solid rgba(14,16,19,.1)}
 }
-
-/* phones and narrow tablets: the cards stacked, each always open, nothing moves */
-@media (max-width:980px){
-  .emp-row{width:min(440px,100%);height:auto;display:grid;gap:16px}
-  .emp,.emp-row .emp{position:relative;inset:auto;width:100%;height:auto;transform:none!important;filter:drop-shadow(0 22px 28px rgba(8,12,18,.26))!important}
-  .emp-ob,.emp-row .emp .emp-ob{position:relative;clip-path:none!important}
-  .emp-frame,.emp-row .emp .emp-frame{left:0!important;right:0!important;opacity:.8}
-  .emp-id{position:relative;width:100%;height:360px;overflow:hidden}
-  .emp-pan,.emp-row .emp .emp-pan{position:relative;left:auto!important;right:auto!important;opacity:1;gap:14px;padding:0 24px 24px}
-  .emp-cap{min-height:3.9em;margin:0;font-size:19px}
-}
-@media (prefers-reduced-motion:reduce){.emp,.emp-ob,.emp-frame,.emp-pan,.emp-cap .w{transition-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){.emp,.emp-frame,.emp-pan,.emp-cap .w{transition-duration:.01s!important}}

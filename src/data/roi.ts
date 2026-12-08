@@ -2,27 +2,27 @@
 // "What your AI Employee is worth" calculator. Change the words or numbers here, not in the component or script.
 
 export const ROI = {
-  eyebrow: 'What Nia is worth',
+  eyebrow: 'What Nel is worth',
   title: 'See what one AI Employee',
   titleSoft: 'adds to your month.',
   lede: 'Move the sliders to match your business. It starts with conservative numbers for a growing business.',
   fineTune: 'Fine-tune: team time and tele-caller cost',
   receipt: {
-    head: 'Your month with Nia',
+    head: 'Your month with Nel',
     rev: 'Revenue from recovered leads',
     staff: 'Team time freed up',
     net: 'Net gain, every month',
     cta: 'Book a free demo',
     fine: 'Estimates, not a guarantee. Excludes 18% GST.',
     how: 'How we calculate this',
-    preparedBy: 'Prepared by Nia',
+    preparedBy: 'Prepared by Nel',
     preparedNote: "from your numbers. I'd start working your leads tonight."
   },
   dock: { label: 'Net gain, every month', cta: 'See the breakdown' },
   calcTitle: 'How we calculate this',
   calc: [
     ['Recovered revenue', '= enquiries not followed up × half your normal conversion × average deal value. We halve it to stay conservative.'],
-    ['Team time freed up:', 'Nia takes over 80% of the follow-up work per enquiry. Hours saved ÷ 160 × monthly cost of one tele-caller.'],
+    ['Team time freed up:', 'Nel takes over 80% of the follow-up work per enquiry. Hours saved ÷ 160 × monthly cost of one tele-caller.'],
     ['Plan', 'assumes about 8 call minutes per enquiry: Growth up to about 430 enquiries a month, Pro up to 1,000, Enterprise above that, with extra minutes at ₹5 each.'],
     ['Return', '= (recovered revenue + team time freed) ÷ plan. Payback = standard setup of ₹85,000 (setup, one role, WhatsApp onboarding) ÷ daily net gain.']
   ]
@@ -42,7 +42,7 @@ export const ROI_SLIDERS = [
 
 export const ROI_MATHS = {
   recoveredShare: 0.5, // half the normal conversion, to stay conservative
-  takeover: 0.8, // share of follow-up work Nia takes over
+  takeover: 0.8, // share of follow-up work Nel takes over
   fteHours: 160,
   callMinPerEnquiry: 8,
   plans: [

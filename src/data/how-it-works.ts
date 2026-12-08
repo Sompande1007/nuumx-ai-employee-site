@@ -1,4 +1,8 @@
-// Approved copy for "How it works" (source: ../../content/how-it-works.md). Change the words here, not in the component.
+// Approved copy for "How it works", one story per AI Employee (sources: ../../content/how-it-works*.md). Change the words
+// here, not in the component. Every story has the same shape: six steps, six phone screens, two notification banners.
+// Businesses and people in the stories are fictional.
+
+import type { Employee } from '../scripts/employee';
 
 export type HowStep = {
   n: string;
@@ -23,28 +27,46 @@ export type HowStep = {
 };
 
 export type HowBanner = { step: number; app: 'wa' | 'mail' | 'sms'; icon: string; from: string; text: string };
+
+/** One phone screen per step, drawn by components/how/PhoneScreen.astro. `time` is the status bar clock. */
+type Bubble = { text: string | string[]; time?: string };
+export type WaItem = { sys: string } | { in: string; time?: string } | { out: string; time?: string }
+  | { doc: [name: string, meta: string] } | { slots: string[] } | { photo: string; time: string };
+export type SmsItem = { in: string | string[]; link?: string; tail?: string } | { out: string; time?: string }
+  | { slots: string[] } | { photo: string; time: string };
+export type Screen =
+  | { kind: 'chat'; time: string; url: string; site: [string, string]; agent: string; biz: string; msgs: (Bubble & { me?: boolean })[] }
+  | { kind: 'call'; time: string; av: string; who: string; timer: string; caption: string }
+  | { kind: 'wa'; time: string; av: string; who: string; items: WaItem[] }
+  | { kind: 'sms'; time: string; av: string; who: string; when: string; lang?: string; items: SmsItem[] }
+  | { kind: 'mail'; time: string; subj: string; av: string; from: string; meta: string; body: string; att?: [tag: string, name: string];
+      inv: { mon: string; day: string; title: string; meta: string } }
+  | { kind: 'crm'; time: string; bar: string; av: string; name: string; sub: string; tag: string; tagNew?: boolean;
+      fields: [string, string][]; tl: [string, string][] }
+  | { kind: 'lock'; time: string; date: string; title: string; body: string };
+
 export type HowStory = {
   title: string; titleSoft: string; lede: string; steps: HowStep[]; afterwards: string;
-  stats: { big: string; label: string }[]; closing: string; banners: HowBanner[];
+  stats: { big: string; label: string }[]; closing: string; banners: HowBanner[]; screens: Screen[];
 };
 
-/** Nia's story: a property enquiry becomes a booked site visit. */
+/** Nel's story: a property enquiry becomes a booked site visit. */
 export const HOW: HowStory = {
   title: 'One enquiry, five channels,',
   titleSoft: 'one booked site visit.',
-  lede: 'One property enquiry, start to finish: a late-night chat on your website that becomes a booked site visit by morning. Nia carries every detail from one channel to the next, so your buyer never has to repeat herself.',
+  lede: 'One property enquiry, start to finish: a late-night chat on your website that becomes a booked site visit by morning. Nel carries every detail from one channel to the next, so your buyer never has to repeat herself.',
   steps: [
     {
       n: '01', key: 'Capture', channel: 'Website chat', icon: 'chat-outline', tint: '#475569', doing: 'Answering Priya', noted: '3BHK, Sector 62, Gurgaon', minutes: 23 * 60 + 40,
       title: 'Answers in seconds.',
-      body: 'Priya asks what a 3BHK at Skyline Residences costs. Nia answers from your own price list, then takes her name, number and what she is looking for.',
+      body: 'Priya asks what a 3BHK at Skyline Residences costs. Nel answers from your own price list, then takes her name, number and what she is looking for.',
       remembers: '3BHK flat, Sector 62, Gurgaon', viewer: 'What Priya sees',
       note: 'Answers from your own price list, then takes her name and number.', target: '.hw-mb--them'
     },
     {
       n: '02', key: 'Qualify', channel: 'Phone call', icon: 'call-outline', tint: '#16A34A', doing: 'On the call with Priya', noted: 'Needs a home loan', minutes: 23 * 60 + 42,
       title: 'Calls back in two minutes, already briefed.',
-      body: 'No "how can I help you?". Nia opens with Priya\'s own question, then confirms budget, possession timeline and home loan in a natural voice, in any of 16+ languages. Hot leads can be transferred to your team mid-call.',
+      body: 'No "how can I help you?". Nel opens with Priya\'s own question, then confirms budget, possession timeline and home loan in a natural voice, in any of 16+ languages. Hot leads can be transferred to your team mid-call.',
       remembers: '₹2.9-3.4 Cr, moving in by March', viewer: 'What Priya sees',
       note: 'Opens with her own question, then confirms budget, timeline and loan.', target: '.hw-cc'
     },
@@ -65,7 +87,7 @@ export const HOW: HowStory = {
     {
       n: '05', key: 'Record', channel: 'CRM', icon: 'database-outline', tint: '#0E1013', doing: 'Updating your CRM', noted: 'Scored hot · owner Rahul', minutes: 23 * 60 + 49,
       title: 'Logs it all in your CRM.',
-      body: 'Every message, the call recording and the booked visit go into your CRM, Google Sheets or CR-X. Nia scores the lead and assigns it to Rahul. Nobody types a thing.',
+      body: 'Every message, the call recording and the booked visit go into your CRM, Google Sheets or CR-X. Nel scores the lead and assigns it to Rahul. Nobody types a thing.',
       remembers: 'Hot lead, assigned to Rahul', viewer: 'What your CRM shows',
       note: 'Logged, scored and assigned to Rahul at 11:49 pm, while your team sleeps.', target: '.hw-crm-tl'
     },
@@ -77,7 +99,7 @@ export const HOW: HowStory = {
       note: 'The booked visit lands on Rahul\'s phone, the full story one tap away.', target: '.hw-note'
     }
   ] satisfies HowStep[],
-  afterwards: 'After the visit, Nia sends the cost sheet and payment plan the same evening and follows up on day 2 and day 5, until Priya is ready to book.',
+  afterwards: 'After the visit, Nel sends the cost sheet and payment plan the same evening and follows up on day 2 and day 5, until Priya is ready to book.',
   stats: [
     { big: '2 min', label: 'First call back, at any hour' },
     { big: '0', label: 'Follow-ups your team has to remember' },
@@ -88,72 +110,372 @@ export const HOW: HowStory = {
   banners: [
     { step: 2, app: 'wa', icon: 'sms-outline', from: 'Skyline Homes', text: 'Skyline Residences.pdf and 3 visit slots' },
     { step: 3, app: 'mail', icon: 'mail-outline', from: 'Skyline Homes', text: 'Your site visit, Saturday 11:00 am' }
+  ],
+  screens: [
+    { kind: 'chat', time: '11:40', url: 'skylinehomes.in', site: ['Skyline Residences.', '3BHK homes in Sector 62.'], agent: 'Nel', biz: 'Skyline Homes · online',
+      msgs: [{ me: true, text: 'What does a 3BHK cost here?' },
+        { text: '3BHKs start at ₹2.9 Cr, ready by March. Shall I call you in 2 minutes with the details?' },
+        { me: true, text: 'Yes please. 98765 43210' }] },
+    { kind: 'call', time: '11:42', av: 'SH', who: 'Skyline Homes', timer: 'Nel · 00:42',
+      caption: '"Hi Priya, it\'s Nel from Skyline Homes. You asked about a 3BHK at Skyline Residences. What budget do you have in mind?"' },
+    { kind: 'wa', time: '11:47', av: 'SH', who: 'Skyline Homes', items: [
+      { doc: ['Skyline Residences.pdf', 'Brochure + 3BHK floor plans · 3.4 MB'] },
+      { in: 'Here are three slots for your free site visit. Which suits you?' },
+      { slots: ['Sat 11:00 am', 'Sat 4:00 pm', 'Sun 11:00 am'] },
+      { out: 'Sat 11:00 works.', time: '11:47 pm' }] },
+    { kind: 'mail', time: '11:48', subj: 'Your site visit, Saturday 11:00 am', av: 'SH', from: 'Skyline Homes', meta: 'to me · 11:48 pm',
+      body: 'Hi Priya, the 3BHK price sheet is attached. Rahul from our sales team will show you the sample flat.', att: ['PDF', 'Price sheet.pdf'],
+      inv: { mon: 'OCT', day: '26', title: 'Site visit with Rahul', meta: 'Sat, 11:00 am · Skyline Residences, Sector 62' } },
+    { kind: 'crm', time: '11:49', bar: 'Leads', av: 'PS', name: 'Priya Sharma', sub: '+91 98765 43210', tag: 'Hot',
+      fields: [['Looking for', '3BHK, Skyline Residences'], ['Budget', '₹2.9-3.4 Cr · home loan'], ['Site visit', 'Sat, 11:00 am'], ['Owner', 'Rahul']],
+      tl: [['11:40 pm', 'Website chat · 3BHK price'], ['11:42 pm', 'Call · 3 min, recording saved'], ['11:47 pm', 'WhatsApp · visit booked'],
+        ['11:48 pm', 'Email · invite accepted'], ['11:49 pm', 'Scored hot · assigned to Rahul']] },
+    { kind: 'lock', time: '9:00', date: 'Thursday, 24 October', title: 'Site visit booked: Priya Sharma',
+      body: 'Sat 11:00 am · 3BHK, Skyline Residences · ₹2.9-3.4 Cr. Full history inside.' }
   ]
 };
 
-/** Neo's story (healthcare concierge): a son books his mother an orthopaedic appointment. Same section, same design;
- * only the content differs (source: ../../content/how-it-works-neo.md). Clinic, doctor and family are fictional. */
+/** Neo's story (healthcare concierge, Sydney): a son books his mother an orthopaedic appointment on a Saturday evening.
+ * Source: ../../content/how-it-works-neo.md. */
 export const HOW_NEO: HowStory = {
   title: 'One patient request, five channels,',
   titleSoft: 'one confirmed appointment.',
-  lede: 'One appointment, start to finish: a WhatsApp at 11:20 pm becomes a booked visit with the right doctor by morning. Neo carries every detail from one channel to the next, so no one has to repeat themselves.',
+  lede: `One appointment, start to finish: a message on Saturday evening becomes a booked visit with the right specialist by Monday morning. Neo carries every detail from one channel to the next, so no one has to repeat themselves.`,
   steps: [
     {
-      n: '01', key: 'Capture', channel: 'WhatsApp', icon: 'sms-outline', tint: '#1FAF5A', doing: 'Answering Rohan', noted: 'Knee pain, for his mother', minutes: 23 * 60 + 20,
-      title: 'Answers in seconds.',
-      body: 'Rohan asks whether Dr. Mehra sees knee pain on Saturdays. Neo answers from the clinic\'s own doctor schedule and offers to call him in two minutes.',
-      remembers: 'Knee pain, 6 weeks, for his mother', viewer: 'What Rohan sees',
-      note: 'Answers from the clinic\'s own doctor schedule, then offers a call.', target: '.hw-wm--in'
+      n: '01', key: 'Capture', channel: 'Website chat', icon: 'chat-outline', tint: '#475569', doing: 'Answering Mark', noted: 'Knee pain, for his mother', minutes: 17 * 60 + 20,
+      title: 'Answers in seconds, even on a Saturday.',
+      body: `Mark asks whether Dr. Lim sees knee patients. The clinic is closed for the weekend; Neo answers from its own schedule and offers to call him in two minutes.`,
+      remembers: 'Knee pain, 6 weeks, for his mother', viewer: 'What Mark sees',
+      note: `Answers from the clinic's own schedule, then offers a call.`, target: '.hw-mb--them'
     },
     {
-      n: '02', key: 'Check', channel: 'Phone call', icon: 'call-outline', tint: '#16A34A', doing: 'On the call with Rohan', noted: 'Not an emergency', minutes: 23 * 60 + 22,
+      n: '02', key: 'Check', channel: 'Phone call', icon: 'call-outline', tint: '#16A34A', doing: 'On the call with Mark', noted: 'Not an emergency', minutes: 17 * 60 + 22,
       title: 'Calls back in two minutes, and asks the right questions.',
-      body: 'First, whether it is an emergency. Then what a good receptionist would ask: his mother\'s name and age, old X-rays, insurance and the language she prefers, in any of 16+ languages. Neo never diagnoses.',
-      remembers: 'Sunita Verma, 61, cashless, Hindi', viewer: 'What Rohan sees',
+      body: `First, whether it is an emergency. Then what a good receptionist would ask: his mother's name and age, a GP referral, her private health cover and the language she prefers, in any of 16+ languages. Neo never diagnoses.`,
+      remembers: 'Anna Rossi, 68, GP referral, Italian', viewer: 'What Mark sees',
       note: 'Checks it is not an emergency, then asks what your receptionist would.', target: '.hw-cc'
     },
     {
-      n: '03', key: 'Book', channel: 'WhatsApp', icon: 'sms-outline', tint: '#1FAF5A', doing: 'Booking Dr. Mehra', noted: 'Saturday, 10:30 am', minutes: 23 * 60 + 27,
-      title: 'Books the right doctor.',
-      body: 'Three slots with Dr. Mehra. Rohan picks Saturday 10:30 am and sends a photo of his mother\'s insurance card.',
-      remembers: 'Sat 10:30 am, Dr. Mehra, ₹1,200', viewer: 'What Rohan sees',
-      note: 'Three slots with Dr. Mehra. Rohan picks Saturday, and sends her insurance card.', target: '.hw-slots'
+      n: '03', key: 'Book', channel: 'Text message', icon: 'chat-outline', tint: '#34C759', doing: 'Booking Dr. Lim', noted: 'Tuesday, 10:30 am', minutes: 17 * 60 + 28,
+      title: 'Books the right specialist.',
+      body: `Three slots with Dr. Lim. Mark picks Tuesday 10:30 am and sends a photo of his mother's GP referral, so Medicare covers part of the fee.`,
+      remembers: 'Tue 10:30 am, Dr. Lim, A$290', viewer: 'What Mark sees',
+      note: 'Three slots with Dr. Lim. Mark picks Tuesday, and sends her GP referral.', target: '.hw-slots'
     },
     {
-      n: '04', key: 'Confirm', channel: 'SMS', icon: 'chat-outline', tint: '#475569', doing: 'Messaging Sunita, in Hindi', noted: 'Reminder set for Friday', minutes: 23 * 60 + 28,
+      n: '04', key: 'Confirm', channel: 'SMS', icon: 'chat-outline', tint: '#475569', doing: 'Messaging Anna, in Italian', noted: 'Reminder set for Monday', minutes: 17 * 60 + 29,
       title: 'Tells the patient, in her language.',
-      body: 'Sunita gets the appointment, the location and what to bring, in Hindi. Rohan gets the same by email with a calendar invite. Both get a reminder on Friday evening.',
-      remembers: 'Confirmed with Sunita and Rohan', viewer: 'What Sunita sees',
-      note: 'The appointment and what to bring, in Hindi. A reminder on Friday.', target: '.hw-sms'
+      body: 'Anna gets the appointment, the address and what to bring, in Italian. Mark gets the same by email with a calendar invite. Both get a reminder on Monday evening.',
+      remembers: 'Confirmed with Anna and Mark', viewer: 'What Anna sees',
+      note: 'The appointment and what to bring, in Italian. A reminder on Monday.', target: '.hw-sms'
     },
     {
-      n: '05', key: 'Record', channel: 'Clinic software', icon: 'database-outline', tint: '#0E1013', doing: 'Creating her record', noted: 'New patient, consent recorded', minutes: 23 * 60 + 29,
+      n: '05', key: 'Record', channel: 'Clinic software', icon: 'database-outline', tint: '#0E1013', doing: 'Creating her record', noted: 'New patient, consent recorded', minutes: 17 * 60 + 30,
       title: 'Files it in your clinic software.',
-      body: 'A new patient record in your clinic software or Google Sheets: who booked, for whom, the concern in the family\'s own words, the doctor, the slot, the insurance card and her consent to store it. Nobody types a thing.',
+      body: `A new patient record in your clinic software or Google Sheets: who booked, for whom, the concern in the family's own words, the specialist, the slot, the GP referral and her consent to store it. Nobody types a thing.`,
       remembers: 'New patient, consent recorded', viewer: 'What your clinic software shows',
-      note: 'Filed at 11:29 pm, with her consent, while your clinic is closed.', target: '.hw-crm-tl'
+      note: 'Filed at 5:30 pm on a Saturday, with her consent, while your clinic is closed.', target: '.hw-crm-tl'
     },
     {
-      n: '06', key: 'Hand over', channel: 'Front desk alert', icon: 'notifications-outline', tint: '#0F766E', doing: 'Briefing the front desk', noted: 'Sat 10:30 am, Dr. Mehra', minutes: 32 * 60 + 30,
+      n: '06', key: 'Hand over', channel: 'Front desk alert', icon: 'notifications-outline', tint: '#0F766E', doing: 'Briefing the front desk', noted: 'Tue 10:30 am, Dr. Lim', minutes: 56 * 60,
       title: 'Your front desk walks in to a full calendar.',
-      body: 'At 8:30 am Meera at the front desk sees Saturday\'s new patient, insurance card already on file, and can start the cashless approval before Sunita arrives.',
-      remembers: 'Booked, front desk notified', viewer: 'What Meera sees at 8:30 am',
-      note: 'The new patient lands on Meera\'s phone, insurance card already on file.', target: '.hw-note'
+      body: `At 8:00 am on Monday Chloe at the front desk sees Tuesday's new patient, GP referral already on file, with nothing left to chase.`,
+      remembers: 'Booked, front desk notified', viewer: 'What Chloe sees at 8:00 am',
+      note: `The new patient lands on Chloe's phone, GP referral already on file.`, target: '.hw-note'
     }
   ] satisfies HowStep[],
-  afterwards: 'After the visit, Neo books the follow-up Dr. Mehra asks for, reminds Sunita the day before in Hindi, and lets Rohan know it\'s done.',
+  afterwards: `After the visit, Neo books the follow-up Dr. Lim asks for, reminds Anna the day before in Italian, and lets Mark know it's done.`,
   stats: [
     { big: '2 min', label: 'First call back, at any hour' },
-    { big: '0', label: 'After-hours calls sent to voicemail' },
-    { big: '24/7', label: 'Including the 11:20 pm messages' }
+    { big: '0', label: 'Weekend calls sent to voicemail' },
+    { big: '24/7', label: 'Including Saturday evenings' }
   ],
   closing: 'See this running with your own patients.',
-  /** The notifications that bring in screens 3 and 4 (WhatsApp, then an SMS to Sunita in Hindi). */
   banners: [
-    { step: 2, app: 'wa', icon: 'sms-outline', from: 'CareWell Orthopaedics', text: "Dr. Mehra's next 3 slots" },
-    { step: 3, app: 'sms', icon: 'chat-outline', from: 'CareWell Ortho', text: 'नमस्ते सुनीता जी, आपका अपॉइंटमेंट…' }
+    { step: 2, app: 'sms', icon: 'chat-outline', from: 'Harbourside Ortho', text: `Dr. Lim's next 3 slots` },
+    { step: 3, app: 'sms', icon: 'chat-outline', from: 'Harbourside Ortho', text: 'Buongiorno Anna, il suo appuntamento…' }
+  ],
+  screens: [
+    { kind: 'chat', time: '5:20', url: 'harboursideortho.com.au', site: ['Harbourside Orthopaedics.', 'Knee, hip and shoulder care.'], agent: 'Neo', biz: 'Harbourside Ortho · online',
+      msgs: [{ me: true, text: `Hi, my mum has had knee pain for six weeks. Does Dr. Lim see knee patients?` },
+        { text: 'Yes, Dr. Sarah Lim specialises in knees. Shall I call you in 2 minutes to book?' },
+        { me: true, text: 'Yes please. 0412 345 678' }] },
+    { kind: 'call', time: '5:22', av: 'HO', who: 'Harbourside Ortho', timer: 'Neo · 00:18',
+      caption: `"Hi Mark, it's Neo from Harbourside Orthopaedics. Before I book Dr. Lim: is your mum in severe pain right now, or unable to walk?"` },
+    { kind: 'sms', time: '5:28', av: 'HO', who: 'Harbourside Ortho', when: 'Today 5:27 pm', items: [
+      { in: `Here are Dr. Lim's next slots for your mum. Which suits her?` },
+      { slots: ['Tue 10:30 am', 'Wed 2:00 pm', 'Thu 9:00 am'] },
+      { out: `Tue 10:30. Here's her GP referral.`, time: '5:28 pm' },
+      { photo: 'GP REFERRAL', time: '5:28 pm' },
+      { in: `Got it, she's booked. Initial consult A$290; Medicare covers part of it with the referral.` }] },
+    { kind: 'sms', time: '5:29', av: 'HO', who: 'Harbourside Ortho', when: 'Today 5:29 pm', lang: 'it', items: [
+      { in: `Buongiorno Anna, il suo appuntamento con la Dott.ssa Lim è martedì alle 10:30. Porti la lettera del suo medico di famiglia, le radiografie e la tessera Medicare.` },
+      { in: 'Indirizzo della clinica: ', link: 'maps.app/harbourside', tail: `Le ricorderemo l'appuntamento lunedì sera. — Harbourside` }] },
+    { kind: 'crm', time: '5:30', bar: 'Appointments', av: 'AR', name: 'Anna Rossi, 68', sub: 'Booked by son, Mark', tag: 'New patient', tagNew: true,
+      fields: [['Concern', 'Knee pain, 6 weeks'], ['Specialist', 'Dr. Lim · Tue 10:30 am'], ['Referral', 'GP referral on file'], ['Language', 'Italian · consent recorded']],
+      tl: [['5:20 pm', 'Website chat · asks about Dr. Lim'], ['5:22 pm', 'Call · 4 min, recording saved'], ['5:28 pm', 'Text · booked, GP referral'],
+        ['5:29 pm', 'SMS to Anna · email to Mark'], ['5:30 pm', 'Patient record created']] },
+    { kind: 'lock', time: '8:00', date: 'Monday, 9 November', title: 'New patient Tuesday: Anna Rossi',
+      body: '10:30 am with Dr. Lim · knee pain · GP referral on file · speaks Italian.' }
   ]
 };
+
+/** Noa's story (school admissions, London): a parent registers her son for Year 7 on a Sunday afternoon.
+ * Source: ../../content/how-it-works-noa.md. */
+export const HOW_NOA: HowStory = {
+  title: 'One family enquiry, five channels,',
+  titleSoft: 'one booked open morning.',
+  lede: 'One admission, start to finish: a question on a Sunday afternoon becomes a booked open morning by Monday. Noa carries every detail from one channel to the next, so no parent has to repeat themselves.',
+  steps: [
+    {
+      n: '01', key: 'Capture', channel: 'Website chat', icon: 'chat-outline', tint: '#475569', doing: 'Answering Sophie', noted: 'Year 7, September 2027', minutes: 15 * 60 + 40,
+      title: 'Answers in seconds, even on a Sunday.',
+      body: `Sophie asks whether it is too late to register her son for Year 7. Noa answers from the school's own admissions calendar and offers to call her in two minutes.`,
+      remembers: 'Year 7 entry, September 2027', viewer: 'What Sophie sees',
+      note: `Answers from the school's own admissions calendar, then offers a call.`, target: '.hw-mb--them'
+    },
+    {
+      n: '02', key: 'Understand', channel: 'Phone call', icon: 'call-outline', tint: '#16A34A', doing: 'On the call with Sophie', noted: 'Asked about bursaries', minutes: 15 * 60 + 42,
+      title: 'Calls back in two minutes, and listens.',
+      body: `Noa asks what a good registrar would: Oliver's current school, the entrance assessment, interest in bursaries and whether he needs any learning support, gently and in any of 16+ languages. She never promises a place.`,
+      remembers: 'Oliver, 10, bursary interest', viewer: 'What Sophie sees',
+      note: 'Asks what your registrar would, and never promises a place.', target: '.hw-cc'
+    },
+    {
+      n: '03', key: 'Visit', channel: 'WhatsApp', icon: 'sms-outline', tint: '#1FAF5A', doing: 'Booking her open morning', noted: 'Saturday, 9:30 am', minutes: 15 * 60 + 48,
+      title: 'Books the open morning.',
+      body: 'The fees sheet with the bursary details, and the next open mornings. Sophie picks Saturday at 9:30 am.',
+      remembers: 'Open morning, Sat 9:30 am', viewer: 'What Sophie sees',
+      note: 'The fees sheet and the next open mornings. She picks Saturday.', target: '.hw-slots'
+    },
+    {
+      n: '04', key: 'Confirm', channel: 'Email', icon: 'mail-outline', tint: '#2563EB', doing: 'Emailing both parents', noted: 'Invite accepted', minutes: 15 * 60 + 49,
+      title: 'Puts it in writing, for both parents.',
+      body: 'A calendar invite for both parents, the registration form and the £150 registration fee link. A reminder on Friday evening.',
+      remembers: 'Invite sent to Sophie and Tom', viewer: 'What Sophie sees',
+      note: 'An invite for both parents, and the registration form.', target: '.hw-inv'
+    },
+    {
+      n: '05', key: 'Record', channel: 'Admissions system', icon: 'database-outline', tint: '#0E1013', doing: 'Filing the enquiry', noted: 'Parental consent recorded', minutes: 15 * 60 + 50,
+      title: 'Files it in your admissions system.',
+      body: `A new enquiry in your admissions system or Google Sheets: the family, the year group, the open morning, the bursary interest and the parents' consent to store Oliver's details. Nobody types a thing.`,
+      remembers: 'Enquiry filed, consent recorded', viewer: 'What your admissions system shows',
+      note: `Filed at 3:50 pm on a Sunday, with his parents' consent.`, target: '.hw-crm-tl'
+    },
+    {
+      n: '06', key: 'Hand over', channel: 'Registrar alert', icon: 'notifications-outline', tint: '#0F766E', doing: 'Briefing the registrar', noted: 'Sat 9:30 am, open morning', minutes: 32 * 60 + 15,
+      title: 'Your registrar starts the week with a full open morning.',
+      body: `At 8:15 am on Monday Emma, the registrar, sees the Clarkes on Saturday's list, with the whole conversation one tap away. She starts with Oliver, not a form.`,
+      remembers: 'Booked, registrar notified', viewer: 'What Emma sees at 8:15 am',
+      note: `The new family lands on Emma's phone, the full story one tap away.`, target: '.hw-note'
+    }
+  ] satisfies HowStep[],
+  afterwards: 'After the open morning, Noa sends the assessment date, reminds Sophie as the registration deadline nears, and follows up until the form is in.',
+  stats: [
+    { big: '2 min', label: 'First call back, any day of the week' },
+    { big: '0', label: 'Weekend enquiries left until Monday' },
+    { big: '24/7', label: 'Including Sunday afternoons' }
+  ],
+  closing: 'See this running with your own families.',
+  banners: [
+    { step: 2, app: 'wa', icon: 'sms-outline', from: 'Kingsbridge School', text: 'Fees 2027.pdf and 3 open mornings' },
+    { step: 3, app: 'mail', icon: 'mail-outline', from: 'Kingsbridge School', text: 'Your open morning, Saturday 9:30 am' }
+  ],
+  screens: [
+    { kind: 'chat', time: '3:40', url: 'kingsbridgeschool.co.uk', site: ['Kingsbridge School.', 'Independent day school, Richmond.'], agent: 'Noa', biz: 'Kingsbridge Admissions · online',
+      msgs: [{ me: true, text: 'Is it too late to register for Year 7 entry in September 2027?' },
+        { text: 'Not at all, registration is open until 30 November. Shall I call you in 2 minutes to talk it through?' },
+        { me: true, text: 'Yes please. 07700 900123' }] },
+    { kind: 'call', time: '3:42', av: 'KS', who: 'Kingsbridge School', timer: 'Noa · 00:21',
+      caption: `"Hi Sophie, it's Noa from Kingsbridge School. Tell me a little about Oliver: where is he at school now?"` },
+    { kind: 'wa', time: '3:48', av: 'KS', who: 'Kingsbridge School', items: [
+      { doc: ['Kingsbridge fees 2027.pdf', 'Fees, bursaries and entrance dates · 1.2 MB'] },
+      { in: 'Here are our next open mornings. Which suits you?' },
+      { slots: ['Sat 9:30 am', 'Wed 9:30 am', 'Sat 21 Nov'] },
+      { out: 'Saturday 9:30 please.', time: '3:48 pm' }] },
+    { kind: 'mail', time: '3:49', subj: 'Your open morning, Saturday 9:30 am', av: 'KS', from: 'Kingsbridge School', meta: 'to me, Tom · 3:49 pm',
+      body: 'Hi Sophie and Tom, we look forward to meeting you and Oliver. The registration form is attached; the registration fee is £150.', att: ['PDF', 'Registration form.pdf'],
+      inv: { mon: 'NOV', day: '14', title: 'Open morning at Kingsbridge', meta: 'Sat, 9:30 am · Kingsbridge School, Richmond' } },
+    { kind: 'crm', time: '3:50', bar: 'Admissions', av: 'OC', name: 'Oliver Clarke, 10', sub: 'Parents: Sophie and Tom', tag: 'Year 7 · 2027', tagNew: true,
+      fields: [['Applying for', 'Year 7, September 2027'], ['Open morning', 'Sat 14 Nov, 9:30 am'], ['Interest', 'Bursary information'], ['Consent', 'Recorded, from Sophie']],
+      tl: [['3:40 pm', 'Website chat · Year 7 entry'], ['3:42 pm', 'Call · 6 min, notes saved'], ['3:48 pm', 'WhatsApp · open morning booked'],
+        ['3:49 pm', 'Email · invite to both parents'], ['3:50 pm', 'Registration started']] },
+    { kind: 'lock', time: '8:15', date: 'Monday, 9 November', title: 'Open morning Saturday: the Clarke family',
+      body: 'Oliver, Year 7 entry 2027 · bursary interest · registration form sent.' }
+  ]
+};
+
+/** Nav's story (mortgages, California): a first-time buyer is pre-qualified before work.
+ * Source: ../../content/how-it-works-nav.md. */
+export const HOW_NAV: HowStory = {
+  title: 'One borrower, five channels,',
+  titleSoft: 'one qualified loan file.',
+  lede: `One mortgage enquiry, start to finish: a question at 7:05 am becomes a qualified file on your loan officer's desk by 9. Nav carries every detail from one channel to the next, so your borrower never has to repeat himself.`,
+  steps: [
+    {
+      n: '01', key: 'Capture', channel: 'Website chat', icon: 'chat-outline', tint: '#475569', doing: 'Answering Daniel', noted: 'First home, San Jose', minutes: 7 * 60 + 5,
+      title: 'Answers in seconds, before work.',
+      body: `Daniel asks what he could borrow for his first home. Nav answers from the credit union's own loan programs and offers to call him in two minutes, before his commute.`,
+      remembers: 'First home, about $1.2M, San Jose', viewer: 'What Daniel sees',
+      note: 'Answers from your own loan programs, then offers a call.', target: '.hw-mb--them'
+    },
+    {
+      n: '02', key: 'Qualify', channel: 'Phone call', icon: 'call-outline', tint: '#16A34A', doing: 'On the call with Daniel', noted: 'Pre-qualified, indicative', minutes: 7 * 60 + 8,
+      title: 'Calls back in two minutes, already briefed.',
+      body: 'Nav confirms income, employment, down payment, timeline and a self-reported credit range, then gives an indicative pre-qualification. He never asks for a Social Security number or a password.',
+      remembers: '20% down, moving by spring', viewer: 'What Daniel sees',
+      note: 'Confirms income, down payment and timeline. Never asks for an SSN.', target: '.hw-cc'
+    },
+    {
+      n: '03', key: 'Estimate', channel: 'Text message', icon: 'chat-outline', tint: '#34C759', doing: 'Texting his estimate', noted: 'Documents listed', minutes: 7 * 60 + 14,
+      title: 'Sends the numbers, clearly labelled.',
+      body: 'An estimated monthly payment, clearly marked as an estimate, and the short list of documents for pre-approval.',
+      remembers: 'About $5,910 a month, estimate', viewer: 'What Daniel sees',
+      note: 'An estimated payment, clearly marked as an estimate, and the document list.', target: '.hw-sms'
+    },
+    {
+      n: '04', key: 'Confirm', channel: 'Email', icon: 'mail-outline', tint: '#2563EB', doing: 'Booking his call with Maria', noted: 'Tuesday, 12:30 pm', minutes: 7 * 60 + 15,
+      title: 'Puts it in writing, securely.',
+      body: `A link to the credit union's own secure portal for his documents, never email or text, and a call with Maria, his loan officer, at 12:30 pm.`,
+      remembers: 'Portal link sent, call booked', viewer: 'What Daniel sees',
+      note: 'A secure upload link, and a call booked with his loan officer.', target: '.hw-inv'
+    },
+    {
+      n: '05', key: 'Record', channel: 'Loan system', icon: 'database-outline', tint: '#0E1013', doing: 'Updating your loan system', noted: 'Owner Maria Chen', minutes: 7 * 60 + 16,
+      title: 'Logs it in your loan system.',
+      body: 'The conversation, the call recording, the estimate and his consent go into your loan system or CRM, with the file assigned to Maria. Nobody types a thing.',
+      remembers: 'Pre-qualified, assigned to Maria', viewer: 'What your loan system shows',
+      note: 'Logged and assigned to Maria at 7:16 am, before your branch opens.', target: '.hw-crm-tl'
+    },
+    {
+      n: '06', key: 'Hand over', channel: 'Loan officer alert', icon: 'notifications-outline', tint: '#0F766E', doing: 'Briefing Maria', noted: 'Call at 12:30 pm', minutes: 9 * 60,
+      title: 'Your loan officer starts with a qualified file.',
+      body: `At 9:00 am Maria sees Daniel's file on her phone: the numbers, the documents still to come and the 12:30 pm call. She starts with advice, not a questionnaire.`,
+      remembers: 'Qualified, loan officer notified', viewer: 'What Maria sees at 9:00 am',
+      note: `The qualified file lands on Maria's phone, the full story one tap away.`, target: '.hw-note'
+    }
+  ] satisfies HowStep[],
+  afterwards: 'After the call, Nav reminds Daniel about the documents still missing, checks them in as they arrive, and keeps Maria updated until the file is complete.',
+  stats: [
+    { big: '2 min', label: 'First call back, at any hour' },
+    { big: '0', label: 'Sensitive details asked for in chat' },
+    { big: '24/7', label: 'Including the 7:05 am enquiries' }
+  ],
+  closing: 'See this running with your own borrowers.',
+  banners: [
+    { step: 2, app: 'sms', icon: 'chat-outline', from: 'Pacific Crest', text: 'Your estimate: about $5,910 a month' },
+    { step: 3, app: 'mail', icon: 'mail-outline', from: 'Pacific Crest', text: 'Your pre-approval: next steps' }
+  ],
+  screens: [
+    { kind: 'chat', time: '7:05', url: 'pacificcrest.org', site: ['Pacific Crest Credit Union.', 'Home loans for the Bay Area.'], agent: 'Nav', biz: 'Pacific Crest · online',
+      msgs: [{ me: true, text: `I'm buying my first home in San Jose, about $1.2M. What could I borrow?` },
+        { text: `Happy to help. With 20% down that's a $960,000 loan. Shall I call you in 2 minutes to run the numbers?` },
+        { me: true, text: 'Sure. (408) 555-0142' }] },
+    { kind: 'call', time: '7:08', av: 'PC', who: 'Pacific Crest', timer: 'Nav · 00:34',
+      caption: `"Hi Daniel, it's Nav from Pacific Crest. Let's see where you stand. Roughly what's your household income, and when do you want to move?"` },
+    { kind: 'sms', time: '7:14', av: 'PC', who: 'Pacific Crest', when: 'Today 7:14 AM', items: [
+      { in: `Here's your estimate, Daniel: $960,000 over 30 years at about 6.25% fixed is roughly $5,910 a month, principal and interest. An estimate only, not a loan offer.` },
+      { in: ['For pre-approval we need:', '· 2 years of W-2s', '· 30 days of pay stubs', '· 2 months of bank statements'] },
+      { out: 'Great, thanks!', time: '7:15 AM' }] },
+    { kind: 'mail', time: '7:15', subj: 'Your pre-approval: next steps', av: 'PC', from: 'Pacific Crest Credit Union', meta: 'to me · 7:15 AM',
+      body: 'Hi Daniel, please upload your documents through our secure portal, never by email or text. Maria Chen, your loan officer, will call you today.', att: ['LINK', 'Secure document upload'],
+      inv: { mon: 'NOV', day: '10', title: 'Call with Maria Chen', meta: 'Tue, 12:30 PM · Phone · Loan officer' } },
+    { kind: 'crm', time: '7:16', bar: 'Loan pipeline', av: 'DR', name: 'Daniel Reyes', sub: '(408) 555-0142', tag: 'Pre-qualified', tagNew: true,
+      fields: [['Loan', '$960,000 · 30-yr fixed'], ['Property', 'About $1.2M, San Jose'], ['Documents', 'Pending · portal link sent'], ['Owner', 'Maria Chen']],
+      tl: [['7:05 am', 'Website chat · first home'], ['7:08 am', 'Call · 7 min, recording saved'], ['7:14 am', 'Text · estimate and checklist'],
+        ['7:15 am', 'Email · portal link, call booked'], ['7:16 am', 'Pre-qualified · assigned to Maria']] },
+    { kind: 'lock', time: '9:00', date: 'Tuesday, November 10', title: 'Pre-qualified: Daniel Reyes',
+      body: '$960,000 · first home, San Jose · call at 12:30 pm. Full history inside.' }
+  ]
+};
+
+/** Nya's story (life cover, Toronto): a new father asks about a new term life policy on his lunch break.
+ * Source: ../../content/how-it-works-nya.md. */
+export const HOW_NYA: HowStory = {
+  title: 'One life cover enquiry, five channels,',
+  titleSoft: 'one booked advisor call.',
+  lede: 'One new policy, start to finish: a question on a lunch break becomes a booked call with a licensed advisor within minutes. Nya carries every detail from one channel to the next, so your client never has to repeat himself.',
+  steps: [
+    {
+      n: '01', key: 'Capture', channel: 'Website chat', icon: 'chat-outline', tint: '#475569', doing: 'Answering Marcus', noted: 'New dad, $1M cover', minutes: 13 * 60 + 15,
+      title: 'Answers in seconds, on his lunch break.',
+      body: `Marcus asks what $1M of life cover costs. Nya answers from the insurer's own rates, says she's an AI, and offers to call him in two minutes.`,
+      remembers: 'New baby, $1M term life', viewer: 'What Marcus sees',
+      note: `Answers from your own rates, says she's an AI, then offers a call.`, target: '.hw-mb--them'
+    },
+    {
+      n: '02', key: 'Understand', channel: 'Phone call', icon: 'call-outline', tint: '#16A34A', doing: 'On the call with Marcus', noted: 'Cover for his family', minutes: 13 * 60 + 17,
+      title: 'Calls back in two minutes, and asks the right questions.',
+      body: 'Nya collects what a quote needs: age, smoking, general health, the term and who the cover is for, in any of 16+ languages. She gathers it for a quote; she never underwrites or recommends a policy.',
+      remembers: '34, non-smoker, 20-year term', viewer: 'What Marcus sees',
+      note: 'Collects what a quote needs. She never recommends a policy.', target: '.hw-cc'
+    },
+    {
+      n: '03', key: 'Quote', channel: 'Text message', icon: 'chat-outline', tint: '#34C759', doing: 'Texting his quotes', noted: 'Three options sent', minutes: 13 * 60 + 24,
+      title: 'Sends three clear options.',
+      body: 'Three indicative quotes for 15, 20 and 30 years, clearly marked as estimates. The final price comes from a licensed advisor.',
+      remembers: 'Leaning to 20 years, $49 a month', viewer: 'What Marcus sees',
+      note: 'Three indicative quotes, clearly marked as estimates.', target: '.hw-sms'
+    },
+    {
+      n: '04', key: 'Book', channel: 'Email', icon: 'mail-outline', tint: '#2563EB', doing: 'Booking his advisor call', noted: 'Friday, 6:00 pm', minutes: 13 * 60 + 25,
+      title: 'Books a licensed advisor.',
+      body: 'A plain-English comparison, and a call with Hannah, a licensed advisor, on Friday at 6 pm. In Canada only a licensed advisor can recommend and sell the policy, so Nya books one.',
+      remembers: 'Advisor call, Fri 6:00 pm', viewer: 'What Marcus sees',
+      note: 'A plain-English comparison, and a call with a licensed advisor.', target: '.hw-inv'
+    },
+    {
+      n: '05', key: 'Record', channel: 'CRM', icon: 'database-outline', tint: '#0E1013', doing: 'Updating your CRM', noted: 'Owner Hannah Lee', minutes: 13 * 60 + 26,
+      title: 'Logs it all in your CRM.',
+      body: 'The quotes, the call recording, the advisor booking and his consent to store health details go into your CRM. Nya assigns the lead to Hannah. Nobody types a thing.',
+      remembers: 'Warm lead, assigned to Hannah', viewer: 'What your CRM shows',
+      note: 'Logged and assigned to Hannah at 1:26 pm, with his consent.', target: '.hw-crm-tl'
+    },
+    {
+      n: '06', key: 'Hand over', channel: 'Advisor alert', icon: 'notifications-outline', tint: '#0F766E', doing: 'Briefing Hannah', noted: 'Friday, 6:00 pm call', minutes: 14 * 60,
+      title: 'Your advisor starts with a prepared client.',
+      body: `At 2:00 pm Hannah sees Marcus's file on her phone: his family, the option he is leaning to and Friday's call. She starts with advice, not a fact-find.`,
+      remembers: 'Prepared, advisor notified', viewer: 'What Hannah sees at 2:00 pm',
+      note: `The prepared client lands on Hannah's phone, the full story one tap away.`, target: '.hw-note'
+    }
+  ] satisfies HowStep[],
+  afterwards: 'After the advisor call, Nya sends the application link Hannah asks for, reminds Marcus about the health questions, and follows up until the policy is in force.',
+  stats: [
+    { big: '2 min', label: 'First call back, at any hour' },
+    { big: '3', label: 'Clear options, in plain English' },
+    { big: '24/7', label: 'Including lunch-break enquiries' }
+  ],
+  closing: 'See this running with your own clients.',
+  banners: [
+    { step: 2, app: 'sms', icon: 'chat-outline', from: 'Harbourline Life', text: 'Your 3 term life quotes' },
+    { step: 3, app: 'mail', icon: 'mail-outline', from: 'Harbourline Life', text: 'Your call with a licensed advisor' }
+  ],
+  screens: [
+    { kind: 'chat', time: '1:15', url: 'harbourlinelife.ca', site: ['Harbourline Life.', 'Term life insurance, Canada-wide.'], agent: 'Nya', biz: 'Harbourline Life · online',
+      msgs: [{ me: true, text: 'We just had a baby. How much is $1M of life insurance?' },
+        { text: `Congratulations! For someone healthy in their thirties it's often $45-55 a month. Shall I call you in 2 minutes for a proper quote?` },
+        { me: true, text: `Sure, I'm on lunch. 416 555 0187` }] },
+    { kind: 'call', time: '1:17', av: 'HL', who: 'Harbourline Life', timer: 'Nya · 00:12',
+      caption: `"Hi Marcus, it's Nya, Harbourline's AI assistant. To get your quote right: how old are you, and do you smoke?"` },
+    { kind: 'sms', time: '1:24', av: 'HL', who: 'Harbourline Life', when: 'Today 1:24 PM', items: [
+      { in: ['Your indicative quotes for $1M of term life, Marcus:', '· 15 years: $38 a month', '· 20 years: $49 a month', '· 30 years: $74 a month'] },
+      { in: 'Estimates only. A licensed advisor confirms the final price.' },
+      { out: '20 years sounds right.', time: '1:24 PM' }] },
+    { kind: 'mail', time: '1:25', subj: 'Your call with a licensed advisor', av: 'HL', from: 'Harbourline Life', meta: 'to me · 1:25 PM',
+      body: 'Hi Marcus, a plain-English comparison of your three options is attached. Hannah Lee, a licensed advisor, will go through them with you on Friday.', att: ['PDF', 'Term life comparison.pdf'],
+      inv: { mon: 'NOV', day: '13', title: 'Call with Hannah Lee', meta: 'Fri, 6:00 PM · Phone · Licensed advisor' } },
+    { kind: 'crm', time: '1:26', bar: 'Leads', av: 'MB', name: 'Marcus Bennett', sub: '416 555 0187', tag: 'Warm',
+      fields: [['Looking for', '$1M term life'], ['Leaning to', '20 years · $49 a month'], ['Advisor call', 'Fri, 6:00 pm'], ['Consent', 'Health details, recorded']],
+      tl: [['1:15 pm', 'Website chat · $1M cover'], ['1:17 pm', 'Call · 5 min, recording saved'], ['1:24 pm', 'Text · 3 quotes'],
+        ['1:25 pm', 'Email · advisor call booked'], ['1:26 pm', 'Warm lead · assigned to Hannah']] },
+    { kind: 'lock', time: '2:00', date: 'Thursday, November 12', title: 'New client Friday: Marcus Bennett',
+      body: '$1M term life · leaning to 20 years · call Fri 6:00 pm. Full history inside.' }
+  ]
+};
+
+/** Every AI Employee's story. */
+export const STORIES: Record<Employee, HowStory> = { nia: HOW, neo: HOW_NEO, noa: HOW_NOA, nav: HOW_NAV, nya: HOW_NYA };
 
 /** "11:40" and "pm" for a minutes value; hours are not zero-padded. */
 export function clockParts(minutes: number) {

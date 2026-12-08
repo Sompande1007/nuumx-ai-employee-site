@@ -1,0 +1,54 @@
+---
+// The reminder of the visitor's choice: "Viewing: Healthcare · Neo · Change", a small pill just under the header. It comes
+// in once Meet your AI Employee has scrolled away (everything below follows that choice) and leaves when the visitor
+// scrolls back up to it, or while the lead form is open. "Change" takes them back to the ring.
+// The text follows the chosen employee (nx:employee, scripts/employee.ts); every visit starts with Nel.
+import { INTROS } from '../../data/nia';
+import { PALETTES } from '../../scripts/nia-orb';
+import { EMPLOYEE_ORDER } from '../../scripts/employee';
+const pill = Object.fromEntries(EMPLOYEE_ORDER.map((k) => [k, { ind: INTROS[k].ind, name: INTROS[k].name, c: PALETTES[k][2].join(',') }]));
+---
+<div class="vp" aria-live="polite" hidden data-pill={JSON.stringify(pill)}>
+  <i class="vp-dot" aria-hidden="true"></i>
+  <span class="vp-l">Viewing:</span>
+  <b class="vp-t">{INTROS.nia.ind} · {INTROS.nia.name}</b>
+  <a class="vp-go" href="#nia" data-track="viewing_change">Change</a>
+</div>
+
+<style>
+  .vp{position:fixed;left:50%;top:var(--vp-top,76px);z-index:35;display:inline-flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:5px 5px 5px 14px;border:1px solid rgba(14,16,19,.1);border-radius:999px;background:rgba(247,248,250,.88);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 24px -16px rgba(14,20,30,.45);font-size:14px;color:var(--ink);white-space:nowrap;opacity:0;transform:translate(-50%,-8px);pointer-events:none;transition:opacity .3s var(--ease-out),transform .45s var(--ease-out)}
+  .vp.is-on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .vp-dot{flex:none;width:9px;height:9px;border-radius:50%;background:rgb(var(--c,23,168,143));box-shadow:0 0 10px rgba(var(--c,23,168,143),.6)}
+  .vp-l{color:var(--muted)}
+  .vp-t{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+  .vp-go{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:500;text-decoration:none}
+  .vp-go:hover{background:#262b33}
+  .vp-go:focus-visible{outline:2px solid var(--nx-teal);outline-offset:3px}
+  @media (max-width:420px){ .vp{font-size:13px;gap:8px} }
+  @media (max-width:360px){ .vp-l{display:none} }
+  @media (prefers-reduced-motion:reduce){ .vp{transition:none} }
+</style>
+
+<script>
+  import { currentEmployee, type Employee } from '../../scripts/employee';
+  const el = document.querySelector<HTMLElement>('.vp');
+  const meet = document.getElementById('nia'), nav = document.getElementById('nav');
+  if (el && meet && nav) {
+    const data = JSON.parse(el.dataset.pill!) as Record<Employee, { ind: string; name: string; c: string }>;
+    const text = el.querySelector<HTMLElement>('.vp-t')!;
+    const show = (k: Employee) => { const d = data[k]; text.textContent = `${d.ind} · ${d.name}`; el.style.setProperty('--c', d.c); };
+    show(currentEmployee());
+    addEventListener('nx:employee', (e) => show((e as CustomEvent<Employee>).detail));
+
+    // just under the header, whatever its height
+    const place = () => el.style.setProperty('--vp-top', `${Math.round(nav.getBoundingClientRect().bottom + 10)}px`);
+    let past = false, locked = false;
+    const sync = () => el.classList.toggle('is-on', past && !locked);
+    const check = () => { past = meet.getBoundingClientRect().bottom < innerHeight * .2; sync(); };
+    el.hidden = false; place(); check();
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', () => { place(); check(); });
+    addEventListener('nx:scroll-lock', () => { locked = true; sync(); });
+    addEventListener('nx:scroll-unlock', () => { locked = false; sync(); });
+  }
+</script>

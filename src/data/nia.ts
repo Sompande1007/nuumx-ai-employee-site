@@ -1,14 +1,18 @@
-// Meet your AI Employee (just after the hero): the visitor hears Nia or Neo introduce themselves, and hires one.
+// Meet your AI Employee (just after the hero): the visitor hears an AI Employee introduce themselves, and hires one.
 // Hiring switches the page's content to that employee (scripts/employee.ts). Change the words here, not in the component
 // or script.
 //
 // Each recording was generated once in ElevenLabs Text to Speech, in that employee's own voice; the site never calls
 // ElevenLabs to play them.
-// - Nia: src/assets/nia-intro.mp3 (script "A", the voice of the nuumx agent)
+// - Nel: src/assets/nel-intro.mp3 (voice "Mohamed - Optimistic, Clear and Hopeful", stability 50, similarity 75; script in
+//   content/intro-scripts-all-employees.md). src/assets/nia-intro.mp3 is Nia, the calling agent, and is no longer on a card.
 // - Neo: src/assets/neo-intro.mp3 (voice "Ivan Smith", stability 50, similarity 75; script in content/neo-intro-script.md)
+// - Noa: src/assets/noa-intro.mp3 (voice "Maya - British Customer Care & Roleplay", stability 50, similarity 75)
+// - Nav: src/assets/nav-intro.mp3 (voice "Maya - Warm Californian", stability 50, similarity 75)
+// - Nya: src/assets/nya-intro.mp3 (voice "Christina - Energetic Commercial American Female Voice", stability 50, similarity 75)
 // If a recording is replaced, re-time its `phrases`: each is [start, end, words] in seconds, where they start and stop
 // speaking it (found from the pauses in the audio, e.g. ffmpeg -af silencedetect=noise=-35dB:d=0.18), and re-measure its
-// loudness curve (data/nia-loudness.ts, data/neo-loudness.ts). Each phrase is shown as one caption.
+// loudness curve (data/<name>-loudness.ts). Each phrase is shown as one caption.
 //
 // The earlier live "Talk to Nia" conversation (ElevenLabs agent in the browser) is in git history, commit 74004ad.
 
@@ -18,17 +22,30 @@ export type Phrase = readonly [start: number, end: number, words: string];
 
 export const MEET = {
   eyebrow: 'Meet your AI Employee',
-  title: 'Two specialists.',
-  titleSoft: 'Hire the one for your business.',
-  hire: 'Hire',
-  hired: 'hired',
-  hiredTag: 'Hired',
+  title: 'Five specialists.',
+  titleSoft: 'Pick your industry.',
+  sub: 'Choose one and the rest of this page shows how they’d work in your business.',
+  // choosing an employee switches the page's story; nothing here should sound like buying
+  showMe: 'Show me',
+  showing: 'Showing',
+  hiredTag: 'Showing',
+  chipsLabel: 'Your industry:',
+  doneLead: 'This page now follows',
+  doneLink: 'See how it works',
   again: 'Hear again',
   pause: 'Pause',
   resume: 'Resume',
   // calls always go to Nia for now: there is no live Neo agent yet
   call: 'Get a call from Nia',
   demo: 'Book a free demo',
+  // under the ring of cards (as under the testimonials)
+  hint: 'Hover a card to meet them · drag to explore',
+  hintTouch: 'Tap a card to meet them · swipe to explore',
+  hintPhone: 'Swipe to explore',
+  hintStill: 'Click a card to meet them · drag or use ← → to explore',
+  ringPause: 'Pause',
+  ringPlay: 'Play',
+  ringLabel: 'AI Employees. Use the left and right arrow keys to move.',
 
   facts: [
     { big: '16+', label: 'languages, natural voice' },
@@ -38,21 +55,33 @@ export const MEET = {
   ]
 } as const;
 
-export const INTROS: Record<Employee, { name: string; no: string; spec: string; phrases: readonly Phrase[] }> = {
+/** Each AI Employee's card. `script` is what they say in their recorded introduction; `phrases` are its timed captions
+ * (empty until the recording exists: the card then shows the first two lines and no Hear button). */
+export type Intro = {
+  name: string; no: string; spec: string;
+  ind: string;    // the industry chip
+  show: string;   // the button: "Show me <show>" (the chip's word, lower case)
+  story: string;  // the confirmation: "This page now follows <name> through <story>." (matches their How it works story)
+  phrases: readonly Phrase[]; script?: readonly string[];
+};
+export const INTROS: Record<Employee, Intro> = {
   nia: {
-    name: 'Nia', no: 'No. 001', spec: 'Property sales specialist',
+    // Nel was called Nia until 2026-12-08; Nia is now only the calling agent (her recording, nia-intro.mp3, is off the cards)
+    name: 'Nel', no: 'No. 001', spec: 'Property sales specialist',
+    ind: 'Real estate', show: 'real estate', story: 'a late-night property enquiry',
     phrases: [
-      [0, 1.28, "Hi, I'm Nia."], [1.58, 2.97, 'Your AI Employee.'],
-      [3.34, 7.7, 'Every enquiry that reaches your business, at three in the afternoon or three in the morning,'], [7.9, 9.48, 'I answer in seconds.'],
-      [9.71, 13.13, 'And I call back within two minutes, in the language your customer speaks.'],
-      [13.49, 15.05, 'I remember every detail.'], [15.36, 18.44, 'I follow up on WhatsApp and email for as long as it takes.'],
-      [18.7, 22.16, "I book the visit, and I hand your team a lead that's ready to close."],
-      [22.45, 23.67, 'No enquiry missed.'], [23.87, 25.08, 'No follow-up forgotten.'], [25.35, 26.52, 'Never a day off.'],
-      [26.88, 27.49, "I'm Nia."], [27.8, 29.73, "And I'd love to start working for you."]
+      [0, 1.31, "Hi, I'm Nel."], [1.6, 4.06, 'Your AI Employee for property sales.'],
+      [4.35, 6.63, 'When a buyer asks about a home at midnight,'],
+      [6.84, 11.08, 'I answer in seconds, and call back within two minutes, in their language.'],
+      [11.38, 13.2, 'I share prices from your own list,'], [13.43, 16.27, 'check their budget and home loan, and book the site visit.'],
+      [16.59, 19.31, "I follow up on WhatsApp until they're ready to decide."],
+      [19.63, 22.78, "And I hand your sales team a lead that's ready to close."],
+      [23.09, 23.7, "I'm Nel."], [24.06, 26.38, "Let's fill your next weekend of site visits."]
     ]
   },
   neo: {
-    name: 'Neo', no: 'No. 002', spec: 'Healthcare concierge',
+    name: 'Neo', no: 'No. 003', spec: 'Healthcare concierge',
+    ind: 'Healthcare', show: 'healthcare', story: 'a patient’s Saturday evening message',
     phrases: [
       [0, 1.43, "Hi, I'm Neo."], [1.66, 3.77, 'Your AI Employee for healthcare.'],
       [4.42, 9.48, 'When a patient messages at midnight, I reply in seconds, and call back in their language.'],
@@ -61,8 +90,45 @@ export const INTROS: Record<Employee, { name: string; no: string; spec: string; 
       [17.76, 19.24, 'I never diagnose.'], [19.45, 21.26, 'I make sure your doctor sees them.'],
       [21.59, 22.37, "I'm Neo."], [22.56, 24.51, "Let's keep your clinic's calendar full."]
     ]
+  },
+  noa: {
+    name: 'Noa', no: 'No. 002', spec: 'Admissions counsellor',
+    ind: 'Education', show: 'education', story: 'a parent’s Sunday afternoon question',
+    phrases: [
+      [0, 1.31, "Hi, I'm Noa."], [1.61, 4.12, 'Your AI Employee for school admissions.'],
+      [4.55, 7.34, 'When a parent asks a question on a Sunday afternoon,'], [7.64, 10.58, 'I answer in seconds, and call back in their language.'],
+      [10.95, 15.13, 'I talk them through year groups, fees and bursaries, and book the open morning.'],
+      [15.51, 17.09, 'I never promise a place.'], [17.57, 20.45, 'I make sure your admissions team meets every family.'],
+      [20.88, 21.45, "I'm Noa."], [21.75, 23.56, "Let's fill your next open morning."]
+    ]
+  },
+  nav: {
+    name: 'Nav', no: 'No. 004', spec: 'Mortgage advisor',
+    ind: 'Mortgages', show: 'mortgages', story: 'a buyer’s 7:05 am mortgage question',
+    phrases: [
+      [0, 1.3, "Hi, I'm Nav."], [1.6, 3.7, 'Your AI Employee for mortgages.'],
+      [4.17, 9.16, 'When a buyer asks what they could borrow, at seven in the morning or eleven at night,'],
+      [9.29, 11.48, 'I reply in seconds and call back.'],
+      [11.82, 15.72, 'I run the numbers, explain the next steps and send the document checklist.'],
+      [16.05, 18.7, 'I never ask for passwords or account numbers.'], [18.99, 21.02, "And the decision is always your lender's."],
+      [21.39, 22.01, "I'm Nav."], [22.3, 24.7, "Let's turn more enquiries into applications."]
+    ]
+  },
+  nya: {
+    name: 'Nya', no: 'No. 005', spec: 'Life cover advisor',
+    ind: 'Insurance', show: 'insurance', story: 'a lunch-break question about life cover',
+    phrases: [
+      [0, 1.22, "Hi, I'm Nya."], [1.53, 3.59, 'Your AI Employee for insurance.'],
+      [4.25, 6.62, 'When someone asks about cover on their lunch break,'], [6.78, 9.54, 'I reply in seconds and call back in their language.'],
+      [10.01, 11.2, 'I understand what they need,'], [11.4, 14.48, 'send clear quotes, and book a call with your licensed advisor.'],
+      [14.99, 17.84, 'I never recommend a policy or promise approval.'], [18.18, 19.48, "That's your advisor's job."],
+      [20.02, 20.55, "I'm Nya."], [20.89, 23.64, "Let's give every enquiry a quick, honest answer."]
+    ]
   }
 };
 
 /** A whole introduction as plain text (for screen readers). */
-export const transcript = (k: Employee) => INTROS[k].phrases.map((p) => p[2]).join(' ');
+export const transcript = (k: Employee) => (INTROS[k].phrases.length ? INTROS[k].phrases.map((p) => p[2]) : INTROS[k].script ?? []).join(' ');
+
+/** What a card shows before (or without) its recording: the first two lines. */
+export const teaser = (k: Employee) => (INTROS[k].phrases.length ? INTROS[k].phrases.slice(0, 2).map((p) => p[2]) : (INTROS[k].script ?? []).slice(0, 2)).join(' ');

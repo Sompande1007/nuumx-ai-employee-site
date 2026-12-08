@@ -3,8 +3,14 @@
 export const HELPS = {
   title: 'What your business gains.',
   titleSoft: 'Every lead, worked to the end.',
-  niaSays: "I follow up every lead until it's a yes or a no. Your team only steps in to close.",
-  neoSays: "I follow up every patient request until the visit is booked. Your front desk only steps in when it's needed.",
+  // the sign-off line, in each AI Employee's words
+  says: {
+    nia: "I follow up every lead until it's a yes or a no. Your team only steps in to close.",
+    neo: "I follow up every patient request until the visit is booked. Your front desk only steps in when it's needed.",
+    noa: "I follow up every family until the visit is booked. Your admissions team only steps in to welcome them.",
+    nav: "I follow up every borrower until the file is complete. Your loan officers only step in to advise.",
+    nya: "I follow up every enquiry until the advisor call is booked. Your advisors only step in to advise."
+  },
   lede: 'One AI Employee with one connected system behind it: more leads converted, less effort for your team, a better experience for your customers, and full visibility for you.',
   cta: 'Calculate your ROI',
   gains: [

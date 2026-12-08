@@ -4,14 +4,17 @@
  * clock, which callers advance steadily (the voice may nudge the pace a little, never jump it).
  * Used by Meet Nia (the large orb), How it works (beside each step) and, through startNiaMarks, every small orb on the page.
  */
-import { currentEmployee } from './employee';
+import { currentEmployee, EMPLOYEE_ORDER, type Employee } from './employee';
 
 type RGB = [number, number, number];
 /** Each AI Employee's colours: deep, mid, glow, highlight. Nia is the nuumx teal; Neo is ice blue. */
 export type OrbPalette = RGB[];
-export const PALETTES: Record<'nia' | 'neo', OrbPalette> = {
-  nia: [[11, 59, 85], [31, 95, 149], [23, 168, 143], [191, 240, 230]],
-  neo: [[18, 28, 64], [64, 86, 170], [128, 152, 236], [226, 233, 255]]
+export const PALETTES: Record<Employee, OrbPalette> = {
+  nia: [[11, 59, 85], [31, 95, 149], [23, 168, 143], [191, 240, 230]],     // teal
+  neo: [[18, 28, 64], [64, 86, 170], [128, 152, 236], [226, 233, 255]],    // ice blue
+  noa: [[46, 16, 58], [124, 54, 150], [214, 138, 238], [248, 228, 255]],   // orchid
+  nav: [[24, 28, 36], [84, 96, 118], [172, 186, 206], [240, 244, 250]],    // platinum
+  nya: [[60, 18, 36], [150, 54, 88], [238, 124, 156], [255, 230, 238]]     // rose
 };
 const NIA_C: OrbPalette = PALETTES.nia;
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -85,7 +88,7 @@ export function startNiaMarks() {
   const marks = Array.from(document.querySelectorAll<HTMLElement>('.nia-mark'));
   if (!marks.length) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sprs = { nia: glowSprite(PALETTES.nia), neo: glowSprite(PALETTES.neo) }, sets = new Map<number, number[][]>();
+  const sprs = Object.fromEntries(EMPLOYEE_ORDER.map((k) => [k, glowSprite(PALETTES[k])])) as Record<Employee, HTMLCanvasElement>, sets = new Map<number, number[][]>();
   const pts = (S: number) => { const n = S < 70 ? 120 : S < 160 ? 320 : 560; if (!sets.has(n)) sets.set(n, sphere(n)); return sets.get(n)!; };
   const items = marks.map((el) => ({ el, cv: el.querySelector('canvas')!, dark: el.hasAttribute('data-dark'), fixed: el.hasAttribute('data-fixed'), ph: Math.random() * 6, S: 0, on: false, drawn: false, k: '' }));
   const io = new IntersectionObserver((es) => es.forEach((e) => { const it = items.find((i) => i.el === e.target); if (it) it.on = e.isIntersecting; }), { rootMargin: '100px' });

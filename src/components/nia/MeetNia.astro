@@ -1,57 +1,85 @@
 ---
-// Meet your AI Employee (just after the hero): two obsidian cards, Nia (property sales) and Neo (healthcare concierge),
-// each showing only an orb, a name and a designation. On laptops, hovering or focusing a card brings it forward: it
-// zooms in a little and opens sideways into a full card (a clip reveal; nothing inside is resized or stretched) with the
-// captions of their recorded introduction and two buttons, Hear and Hire. The other card steps back, smaller and dimmer,
-// still in view. While a card is speaking it stays in front. Phones: the cards stacked, always open.
-// Hiring one switches the page's content to that employee (scripts/employee.ts); every visit starts with Nia.
-// After an introduction ends, the next step is a real call (always with Nia for now) or a demo.
+// Meet your AI Employee (just after the hero): one obsidian card per AI Employee (Nel, Neo, Noa, Nav, Nya) on a concave
+// ring that turns like the testimonials. Each card shows an orb, a name and a designation. Hovering the front card lets
+// the ring settle and opens it sideways (a clip reveal) to the captions of their recorded introduction and two buttons,
+// Hear and Show me <industry>; the cards either side slide along the ring to make room. Clicking a side card brings it round and opens
+// it. Drag, flick or the arrow keys turn the ring. Phones: full cards in a row that drifts and swipes.
+// Each employee is on the ring twice so it loops smoothly; the second copy is hidden from screen readers and the Tab key.
+// Choosing one (its "Show me …" button, or an industry chip under the ring) switches the page's story to that employee
+// (scripts/employee.ts) and a line under the ring confirms it; every visit starts with Nel. Nothing here is a purchase.
+// After an introduction ends, the next step is a real call (always with Nia, the calling agent) or a demo.
 // Copy and caption timings: src/data/nia.ts. Behaviour: src/scripts/nia.ts.
 import { Icon } from 'astro-icon/components';
 import '../../styles/nia.css';
-import { MEET as M, INTROS, transcript } from '../../data/nia';
-import niaUrl from '../../assets/nia-intro.mp3?url';
+import { MEET as M, INTROS, transcript, teaser } from '../../data/nia';
+import nelUrl from '../../assets/nel-intro.mp3?url';
 import neoUrl from '../../assets/neo-intro.mp3?url';
-import type { Employee } from '../../scripts/employee';
+import noaUrl from '../../assets/noa-intro.mp3?url';
+import navUrl from '../../assets/nav-intro.mp3?url';
+import nyaUrl from '../../assets/nya-intro.mp3?url';
+import { EMPLOYEE_ORDER, type Employee } from '../../scripts/employee';
+import { PALETTES } from '../../scripts/nia-orb';
 
-const cards: { k: Employee; src: string }[] = [{ k: 'nia', src: niaUrl }, { k: 'neo', src: neoUrl }];
+// recorded introductions; add one here when an employee's recording is ready (and time its captions in data/nia.ts)
+const AUDIO: Partial<Record<Employee, string>> = { nia: nelUrl, neo: neoUrl, noa: noaUrl, nav: navUrl, nya: nyaUrl };
+const cards = [0, 1].flatMap((copy) => EMPLOYEE_ORDER.map((k) => ({ k, copy, src: AUDIO[k] })));
 ---
 <section class="nia ribbed" id="nia" aria-labelledby="niaTitle">
   <div class="nia-in">
     <p class="nia-eyebrow">{M.eyebrow}</p>
     <h2 id="niaTitle"><span class="nia-t1">{M.title}</span> <span class="nia-t2">{M.titleSoft}</span></h2>
+    <p class="nia-sub">{M.sub}</p>
+  </div>
 
-    <div class="emp-row">
-      {cards.map(({ k, src }) => {
-        const e = INTROS[k];
-        return (
-          <article class={`emp emp--${k}`} data-k={k} data-s="ready" aria-labelledby={`emp-${k}`}>
-            <div class="emp-ob">
-              <div class="emp-id">
-                <svg class="emp-rings" viewBox="0 0 900 900" aria-hidden="true">
-                  {Array.from({ length: 30 }, (_, i) => <circle cx="450" cy="450" r={60 + i * 14} />)}
-                </svg>
-                <canvas aria-hidden="true"></canvas>
-                <p class="emp-meta" aria-hidden="true"><span>nuumx · AI Employee</span><span class="emp-no">{e.no}</span><span class="emp-ht"><i></i>{M.hiredTag}</span></p>
-                <div class="emp-who"><h3 class="emp-nm" id={`emp-${k}`}>{e.name}</h3><p class="emp-spec">{e.spec}</p></div>
-              </div>
-              <div class="emp-pan">
-                <p class="emp-cap" aria-hidden="true"></p>
-                <span class="emp-prog" aria-hidden="true"><i></i></span>
-                <div class="emp-act">
-                  <button class="emp-pill emp-pill--solid emp-hear" type="button" data-track={`hear_${k}`} data-name={e.name}>
-                    <Icon name="material-symbols:play-arrow-rounded" class="icon i-play" /><Icon name="material-symbols:pause-rounded" class="icon i-pause" /><Icon name="material-symbols:replay" class="icon i-replay" /><span>Hear {e.name}</span>
-                  </button>
-                  <button class="emp-pill emp-hire" type="button" data-track={`hire_${k}`} data-name={e.name}>{M.hire} {e.name}</button>
+  <div class="emp-fade">
+    <div class="emp-stage" tabindex="0" role="region" aria-label={M.ringLabel}>
+      <div class="emp-floor" aria-hidden="true"></div>
+      <div class="emp-rib">
+        {cards.map(({ k, copy, src }) => {
+          const e = INTROS[k], tab = copy ? { tabindex: -1 } : {};
+          return (
+            <article class={`emp emp--${k}${src ? '' : ' is-quiet'}`} data-k={k} data-s="ready" aria-labelledby={copy ? undefined : `emp-${k}`} aria-hidden={copy ? 'true' : undefined}>
+              <div class="emp-ob">
+                <div class="emp-id">
+                  <svg class="emp-rings" viewBox="0 0 900 900" aria-hidden="true">
+                    {Array.from({ length: 30 }, (_, i) => <circle cx="450" cy="450" r={60 + i * 14} />)}
+                  </svg>
+                  <canvas aria-hidden="true"></canvas>
+                  <p class="emp-meta" aria-hidden="true"><span>nuumx</span><span class="emp-no">{e.no}</span><span class="emp-ht"><i></i>{M.hiredTag}</span></p>
+                  <div class="emp-who"><h3 class="emp-nm" id={copy ? undefined : `emp-${k}`}>{e.name}</h3><p class="emp-spec">{e.spec}</p></div>
                 </div>
+                <div class="emp-pan">
+                  <p class="emp-cap" aria-hidden="true">{!src && <span>{teaser(k)}</span>}</p>
+                  <span class="emp-prog" aria-hidden="true"><i></i></span>
+                  <div class="emp-act">
+                    {src && <button class="emp-pill emp-pill--solid emp-hear" type="button" data-track={`hear_${k}`} data-name={e.name} {...tab}>
+                      <Icon name="material-symbols:play-arrow-rounded" class="icon i-play" /><Icon name="material-symbols:pause-rounded" class="icon i-pause" /><Icon name="material-symbols:replay" class="icon i-replay" /><span>Hear {e.name}</span>
+                    </button>}
+                    <button class="emp-pill emp-hire" type="button" data-track={`hire_${k}`} data-name={e.name} {...tab}>{M.showMe} {e.show}</button>
+                  </div>
+                </div>
+                <span class="emp-frame" aria-hidden="true"></span>
               </div>
-              <span class="emp-frame" aria-hidden="true"></span>
-            </div>
-            <audio src={src} preload="none"></audio>
-            <p class="sr-only">What {e.name} says: {transcript(k)}</p>
-          </article>
-        );
-      })}
+              {src && <audio src={src} preload="none"></audio>}
+              {!copy && <p class="sr-only">What {e.name} says: {transcript(k)}</p>}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+
+  <div class="nia-in nia-in--foot">
+    <div class="emp-under">
+    <div class="emp-chips" role="group" aria-label="Your industry">
+      <span class="emp-chips-l">{M.chipsLabel}</span>
+      {EMPLOYEE_ORDER.map((k) => <button type="button" class="emp-chip" data-k={k} aria-pressed="false" data-track={`chip_${k}`} style={`--c:${PALETTES[k][2].join(',')}`}><i></i>{INTROS[k].ind}</button>)}
+    </div>
+    <p class="emp-done" aria-live="polite"></p>
+    <div class="emp-foot">
+      <span class="emp-hint"><i></i><span class="emp-hint-t">{M.hint}</span></span>
+      <button type="button" class="emp-pp" aria-pressed="false">{M.ringPause}</button>
+    </div>
     </div>
 
     <!-- after an introduction: the next step -->
