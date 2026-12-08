@@ -42,9 +42,19 @@ const pill = Object.fromEntries(EMPLOYEE_ORDER.map((k) => [k, { ind: INTROS[k].i
 
     // just under the header, whatever its height
     const place = () => el.style.setProperty('--vp-top', `${Math.round(nav.getBoundingClientRect().bottom + 10)}px`);
+    // How it works pins its row of step icons near the header once the story is under way, right where the pill sits. The
+    // story itself says whose it is, so the pill steps aside while that row is in its way.
     let past = false, locked = false;
     const sync = () => el.classList.toggle('is-on', past && !locked);
-    const check = () => { past = meet.getBoundingClientRect().bottom < innerHeight * .2; sync(); };
+    const inStory = () => {
+      const top = nav.getBoundingClientRect().bottom, bottom = top + el.offsetHeight + 24;
+      return Array.from(document.querySelectorAll<HTMLElement>('#how .hw-steps')).some((e) => {
+        if (!e.offsetParent) return false;
+        const r = e.getBoundingClientRect();
+        return r.bottom > top && r.top < bottom;
+      });
+    };
+    const check = () => { past = meet.getBoundingClientRect().bottom < innerHeight * .2 && !inStory(); sync(); };
     el.hidden = false; place(); check();
     addEventListener('scroll', check, { passive: true });
     addEventListener('resize', () => { place(); check(); });

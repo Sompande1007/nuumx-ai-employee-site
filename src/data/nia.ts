@@ -22,8 +22,8 @@ export type Phrase = readonly [start: number, end: number, words: string];
 
 export const MEET = {
   eyebrow: 'Meet your AI Employee',
-  title: 'Five specialists.',
-  titleSoft: 'Pick your industry.',
+  title: 'Built for your industry.',
+  titleSoft: 'Pick yours.',
   sub: 'Choose one and the rest of this page shows how they’d work in your business.',
   // choosing an employee switches the page's story; nothing here should sound like buying
   showMe: 'Show me',

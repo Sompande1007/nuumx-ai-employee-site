@@ -7,11 +7,11 @@ export const REPLACES = {
   lede: 'Your team spends its day dialling, chasing and typing. Here is the same work, compared.',
   // the sign-off line, in each AI Employee's words (their How it works story)
   says: {
-    nia: "Five tools each kept part of Priya's story. I keep all of it, from her first chat to the booked visit.",
+    nia: "Five tools each kept part of Layla's story. I keep all of it, from her first chat to the booked visit.",
     neo: "Five tools each kept part of Mark's story. I keep all of it, from his first message to the booked appointment.",
     noa: "Five tools each kept part of Sophie's story. I keep all of it, from her first question to the open morning.",
     nav: "Five tools each kept part of Daniel's story. I keep all of it, from his first question to a qualified loan file.",
-    nya: "Five tools each kept part of Marcus's story. I keep all of it, from his first question to the advisor call."
+    nya: "Five tools each kept part of Arjun's story. I keep all of it, from his first question to the advisor call."
   },
   today: 'Today',
   riya: 'With Nel',
