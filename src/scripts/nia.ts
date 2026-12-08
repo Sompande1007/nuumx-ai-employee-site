@@ -324,6 +324,7 @@ export function startMeetNia() {
   pp.hidden = reduce;
   const setHint = () => { hint.textContent = geo.phone ? MEET.hintPhone : matchMedia('(hover: none)').matches ? MEET.hintTouch : reduce ? MEET.hintStill : MEET.hint; };
   addEventListener('pagehide', () => cards.forEach((c) => c.audio?.pause()));
+  addEventListener('nx:nia-voice', stopAll);   // a live talk with Nia (scripts/nia-chat.ts) silences the recordings
 
   // ---------------------------------------------------------------- the orbs, and one frame for everything
   const loud = (c: Card, t: number) => {

@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { LEADS } from '../config/site';
+import NiaMark from './nia/NiaMark.astro';
 const wa = String(LEADS.whatsapp || '').replace(/\D/g, '');
 const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would like to know more about the nuumx AI Employee.')}` : '';
 ---
@@ -8,6 +9,7 @@ const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would li
 <div class="mbar is-off" role="region" aria-label="Quick actions">
   <button class="btn-primary" type="button" data-open="demo" data-track="mbar_demo">Book a free demo</button>
   {href && <a class="wa" href={href} target="_blank" rel="noopener" data-track="mbar_whatsapp"><Icon name="material-symbols:chat-outline" class="icon" />WhatsApp</a>}
+  <button class="mb-nia" type="button" data-nia="chat" aria-label="Chat with Nia" data-track="mbar_nia"><NiaMark size={34} dark fixed /></button>
 </div>
 
 <style>
@@ -20,6 +22,7 @@ const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Hi, I would li
     .mbar .btn-primary{flex:1;min-width:0;min-height:48px;padding:0 14px;white-space:nowrap}
     .wa{display:inline-flex;align-items:center;gap:6px;padding:0 16px;min-height:48px;border-radius:999px;border:1px solid rgba(14,16,19,.16);background:#fff;font-size:14px;font-weight:500}
     .wa :global(.icon){font-size:18px;color:var(--wa)}
+    .mb-nia{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--ink);box-shadow:0 8px 18px -10px rgba(14,16,19,.6);cursor:pointer}
   }
   @media (prefers-reduced-motion:reduce){.mbar{transition:none!important}}
 </style>

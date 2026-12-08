@@ -132,3 +132,36 @@ export const transcript = (k: Employee) => (INTROS[k].phrases.length ? INTROS[k]
 
 /** What a card shows before (or without) its recording: the first two lines. */
 export const teaser = (k: Employee) => (INTROS[k].phrases.length ? INTROS[k].phrases.slice(0, 2).map((p) => p[2]) : (INTROS[k].script ?? []).slice(0, 2)).join(' ');
+
+/** Nia in the corner: the pill and the chat/talk panel (components/nia/NiaCompanion.astro, scripts/nia-chat.ts).
+ * Mockup: mockups/nia/companion-chat. Her replies come from the ElevenLabs agent; only these frames are ours. */
+export const NIA_CHAT = {
+  pillTitle: 'Nia is online',
+  pillSub: 'Chat or talk to me now',
+  chat: 'Chat',
+  talk: 'Talk to Nia',
+  close: 'Close',
+  status: 'nuumx AI Employee · replies instantly',
+  logLabel: 'Conversation with Nia',
+  chips: ['What does it cost?', 'How would it work for my business?', 'Book a demo'],
+  inputLabel: 'Message Nia',
+  placeholder: 'Type a message…',
+  send: 'Send',
+  foot: 'Nia is an AI. Chats are saved so our team can follow up.',
+  callLink: 'Prefer a phone call?',
+  mute: 'Mute', unmute: 'Unmute', typeInstead: 'Type instead', end: 'End',
+  blockedTitle: 'I can’t hear you yet.',
+  blockedBody: 'Your browser has blocked the microphone. Allow it in the address bar and press Try again, or just type to me.',
+  tryAgain: 'Try again',
+  // voice states (the small line under her orb)
+  vConnecting: 'Connecting…', vListening: 'Listening', vSpeaking: 'Nia is speaking', vMuted: 'You’re muted',
+  talking: 'Talking',
+  // short notes in the chat
+  ended: 'Call ended. You can keep typing.',
+  offline: 'I can’t connect right now. Please try again in a moment, or book a demo and our team will call you.',
+  reconnecting: 'Reconnecting…',
+  timeUp: 'That’s our time for today. Book a free demo and the team will reach out to you.',
+  timeUpCta: 'Book a free demo',
+  // told to Nia (not shown) a minute before the conversation's time limit; she wraps up in her own words
+  wrapNote: '[Time check from the website] This conversation closes automatically in about one minute. Don’t repeat or re-answer anything you already said. Wrap up warmly now as your prompt describes: your time here is nearly up, and they can book a free consultation with the "Book a free demo" button on the page so the team reaches out.'
+} as const;

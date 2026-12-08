@@ -9,6 +9,8 @@
 import { SAMPLE } from '../data/testimonials';
 
 export const SITE = {
+  /** The site's real address. Every copy (Vercel, the GitHub Pages mirror) names it as canonical. */
+  url: 'https://ai-employee.nuumx.ai',
   name: 'nuumx AI Employee',
   description:
     'Your chatbot, dialer, WhatsApp, inbox and CRM, rolled into one AI Employee that works every lead, day and night. Book a free demo.',
@@ -35,4 +37,19 @@ export const LEADS = {
   callMeEndpoint: '',
   whatsapp: '918808102108',
   bookingUrl: 'https://www.nuumx.ai/calendar'
+};
+
+/** Nia, the nuumx AI Employee, in ElevenLabs (setup: ../../../integrations/nia-agent/SETUP.md). Public agent: the browser
+ * connects straight to it, and ElevenLabs only answers the domains on the agent's allowlist (ai-employee.nuumx.ai and the
+ * GitHub Pages mirror). The agent allows the "text only" override, which typed chats use. */
+export const NIA = {
+  agentId: 'agent_2301m96c5k5pe9rt6nmf03tjhb6q',
+  /** What Nia says when a typed chat turns into a talk. Every voice session opens with the agent's first message, so
+   * without this she says her full hello again (the page keeps it out of the chat). Needs the "First message" override
+   * allowed in the agent's Security tab; leave empty until it is, or the talk will not start. */
+  resumeGreeting: '',
+  /** Must match the agent's "Max conversation duration" in ElevenLabs (Advanced tab), in seconds. A minute before it,
+   * the page tells Nia to wrap up warmly; if the session then closes, the panel offers "Book a free demo". */
+  maxSeconds: 600,
+  wrapSeconds: 60
 };

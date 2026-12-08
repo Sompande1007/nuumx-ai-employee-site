@@ -1,43 +1,158 @@
 ---
-// The one sticky "Get a call" on laptops and tablets: a small dark pill in the corner with Nia's orb. It comes in once the
-// hero has gone, and steps aside in Meet Nia, where it would cover figures (It frees them, ROI) and while the lead form
-// is open. Phones keep their own sticky bar (see MobileBar).
+// Nia in the corner (mockup: mockups/nia/companion-chat). On laptops and tablets a small dark pill comes in once the
+// hero has gone ("Nia is online"); it steps aside in Meet your AI Employee, It frees them and ROI, and while the lead
+// form is open. Its Chat button (or the mic beside it) opens a panel in the same dark glass: type to Nia, or talk to
+// her. Phones have no pill: Nia's orb in the bottom bar (MobileBar) opens the same panel as a sheet.
+// The conversation itself is scripts/nia-chat.ts (ElevenLabs agent, config/site.ts NIA). "Prefer a phone call?" opens
+// the call form until Nia can dial out.
+import { Icon } from 'astro-icon/components';
 import NiaMark from './NiaMark.astro';
+import { NIA_CHAT as C } from '../../data/nia';
 ---
 <aside class="nia-comp" aria-label="Nia" hidden>
   <NiaMark size={46} dark fixed />
-  <span class="nia-comp-t"><b>Nia is online</b><span>She'll call you back in 2 minutes</span></span>
-  <button class="nia-comp-go" type="button" data-open="call" data-track="companion_call">Get a call</button>
+  <span class="nia-comp-t"><b>{C.pillTitle}</b><span>{C.pillSub}</span></span>
+  <button class="nia-comp-mic" type="button" data-nia="voice" aria-label={C.talk} data-track="companion_talk"><Icon name="material-symbols:mic-outline" /></button>
+  <button class="nia-comp-go" type="button" data-nia="chat" data-track="companion_chat"><Icon name="material-symbols:chat-outline" />{C.chat}</button>
 </aside>
 
+<section class="nc" role="dialog" aria-modal="false" aria-labelledby="ncTitle" hidden>
+  <header class="nc-h">
+    <NiaMark size={36} dark fixed />
+    <span class="nc-ht"><b id="ncTitle">Nia</b><span class="nc-st"><i></i><span class="nc-stt">{C.status}</span></span></span>
+    <button class="nc-x" type="button" data-nia="close" aria-label={C.close}><Icon name="material-symbols:close" /></button>
+  </header>
+
+  <div class="nc-chat">
+    <div class="nc-log" role="log" aria-live="polite" aria-label={C.logLabel}>
+      <div class="nc-chips">{C.chips.map((q) => <button type="button" class="nc-chip" data-q={q}>{q}</button>)}</div>
+    </div>
+    <form class="nc-comp" novalidate>
+      <label class="sr-only" for="ncIn">{C.inputLabel}</label>
+      <input id="ncIn" name="m" type="text" autocomplete="off" maxlength="600" placeholder={C.placeholder} enterkeyhint="send" />
+      <button class="nc-mic" type="button" data-nia="voice" aria-label={C.talk} data-track="chat_talk"><Icon name="material-symbols:mic-outline" /></button>
+      <button class="nc-send" type="submit" aria-label={C.send}><Icon name="material-symbols:arrow-forward" /></button>
+    </form>
+    <p class="nc-foot"><span>{C.foot}</span><button type="button" data-open="call" data-track="chat_call">{C.callLink}</button></p>
+  </div>
+
+  <div class="nc-voice" hidden>
+    <span class="nc-orb" aria-hidden="true"><canvas></canvas></span>
+    <p class="nc-vs" aria-live="polite"></p>
+    <p class="nc-said"></p>
+    <p class="nc-you"></p>
+    <div class="nc-ctl">
+      <button type="button" class="nc-b" data-nia="mute" aria-pressed="false"><Icon name="material-symbols:mic-off-outline" /><span>{C.mute}</span></button>
+      <button type="button" class="nc-b" data-nia="type"><Icon name="material-symbols:chat-outline" /><span>{C.typeInstead}</span></button>
+      <button type="button" class="nc-b nc-end" data-nia="end">{C.end}</button>
+    </div>
+  </div>
+
+  <div class="nc-block" hidden>
+    <p class="nc-bt"><b>{C.blockedTitle}</b>{C.blockedBody}</p>
+    <div class="nc-ctl">
+      <button type="button" class="nc-b" data-nia="voice"><Icon name="material-symbols:mic-outline" /><span>{C.tryAgain}</span></button>
+      <button type="button" class="nc-b nc-b--w" data-nia="type"><Icon name="material-symbols:chat-outline" /><span>{C.typeInstead}</span></button>
+    </div>
+  </div>
+</section>
+
 <style>
-  .nia-comp{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:38;display:flex;align-items:center;gap:12px;padding:8px;border-radius:999px;background:rgba(14,16,19,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 20px 40px -18px rgba(14,16,19,.6);
+  /* the pill */
+  .nia-comp{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:38;display:flex;align-items:center;gap:10px;padding:8px;border-radius:999px;background:rgba(14,16,19,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 20px 40px -18px rgba(14,16,19,.6);
     transform:translateY(16px);opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s,visibility 0s .45s}
   .nia-comp.is-on{transform:none;opacity:1;visibility:visible;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .4s,visibility 0s}
-  .nia-comp-t{display:grid;line-height:1.3;color:#fff}
+  .nia-comp-t{display:grid;line-height:1.3;color:#fff;margin-right:2px}
   .nia-comp-t b{font-size:14px;font-weight:500;color:#fff}
-  .nia-comp-t span{font-size:12px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums}
-  .nia-comp-go{margin-left:6px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
-  .nia-comp button:focus-visible,.nia-comp a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .nia-comp-t span{font-size:12px;color:rgba(255,255,255,.65)}
+  .nia-comp-mic{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:19px;cursor:pointer}
+  .nia-comp-mic:hover{background:rgba(255,255,255,.18)}
+  .nia-comp-go{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px 0 13px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+  .nia-comp-go :global(svg){font-size:17px}
+  .nia-comp button:focus-visible,.nc button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   @media (max-width:767px){ .nia-comp{display:none} }
-  @media (prefers-reduced-motion:reduce){ .nia-comp{transition:none} }
+
+  /* the panel */
+  .nc{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:47;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100dvh - 120px));display:flex;flex-direction:column;border-radius:24px;background:rgba(14,16,19,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;box-shadow:0 30px 60px -24px rgba(14,16,19,.7);overflow:hidden;
+    transform-origin:100% 100%;opacity:0;transform:translateY(12px) scale(.96);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1)}
+  .nc.is-open{opacity:1;transform:none}
+  .nc[hidden]{display:none}
+  .nc-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .nc-ht{flex:1;display:grid;line-height:1.25}
+  .nc-ht b{font-size:15px;font-weight:500}
+  .nc-st{font-size:12px;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
+  .nc-st i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3DDC97;margin-right:6px;vertical-align:1px}
+  .nc.is-offline .nc-st i{background:#8A9099}
+  .nc-x{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer}
+
+  .nc-chat{flex:1;display:flex;flex-direction:column;min-height:0}
+  .nc-chat[hidden],.nc-voice[hidden],.nc-block[hidden]{display:none}
+  .nc-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+  .nc-log :global(.nc-m){max-width:86%;margin:0;padding:9px 12px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .nc-log :global(.nc-m--n){align-self:flex-start;background:rgba(255,255,255,.09);border-bottom-left-radius:6px}
+  .nc-log :global(.nc-m--u){align-self:flex-end;background:#fff;color:var(--ink);border-bottom-right-radius:6px}
+  .nc-log :global(.nc-m--sys){align-self:center;max-width:100%;padding:2px 8px;background:none;color:rgba(255,255,255,.55);font-size:12.5px;text-align:center}
+  .nc-log :global(.nc-tu button){display:block;margin:8px auto 2px;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--nx-grad);color:#fff;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+  .nc-log :global(.nc-typing){display:inline-flex;gap:4px;padding:13px 14px}
+  .nc-log :global(.nc-typing i){width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);animation:ncDot 1.2s infinite}
+  .nc-log :global(.nc-typing i:nth-child(2)){animation-delay:.15s}
+  .nc-log :global(.nc-typing i:nth-child(3)){animation-delay:.3s}
+  @keyframes ncDot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+  .nc-chips{order:99;display:flex;flex-wrap:wrap;gap:6px}
+  .nc-chips[hidden]{display:none}
+  .nc-chip{min-height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:none;color:rgba(255,255,255,.92);font:inherit;font-size:13px;cursor:pointer}
+  .nc-chip:hover{background:rgba(255,255,255,.08)}
+  .nc-comp{display:flex;align-items:center;gap:8px;padding:10px 10px 6px}
+  .nc-comp input{flex:1;min-width:0;min-height:44px;padding:0 15px;border:1px solid transparent;border-radius:999px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-size:16px}
+  .nc-comp input::placeholder{color:rgba(255,255,255,.5)}
+  .nc-comp input:focus{outline:none;border-color:rgba(255,255,255,.35)}
+  .nc-mic,.nc-send{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;color:#fff;font-size:19px;cursor:pointer}
+  .nc-mic{background:rgba(255,255,255,.1)}
+  .nc-send{background:var(--nx-grad)}
+  .nc-send:disabled{opacity:.45;cursor:default}
+  .nc-foot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;padding:2px 14px 12px;font-size:11.5px;line-height:1.4;color:rgba(255,255,255,.5)}
+  .nc-foot button{flex:none;padding:0;border:0;background:none;color:rgba(255,255,255,.85);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+  .nc-voice,.nc-block{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;min-height:0}
+  .nc-orb{display:block;width:min(170px,32dvh);aspect-ratio:1}
+  .nc-orb canvas{display:block;width:100%;height:100%}
+  .nc-vs{margin:0;font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .nc-said{margin:0;max-width:30ch;min-height:2.8em;font-size:17px;line-height:1.4}
+  .nc-you{margin:0;max-width:34ch;min-height:1.4em;font-size:13px;color:rgba(255,255,255,.55)}
+  .nc-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:auto;padding-top:6px}
+  .nc-b{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+  .nc-b :global(svg){font-size:17px}
+  .nc-b[aria-pressed="true"]{background:#fff;color:var(--ink)}
+  .nc-b--w{background:#fff;color:var(--ink)}
+  .nc-end{background:#E5484D}
+  .nc-bt{margin:auto 0 0;max-width:30ch;font-size:14px;color:rgba(255,255,255,.75)}
+  .nc-bt b{display:block;margin-bottom:6px;color:#fff;font-size:16px;font-weight:500}
+
+  /* phones: a sheet from the bottom */
+  @media (max-width:767px){
+    .nc{left:0;right:0;bottom:0;width:auto;height:min(640px,calc(100dvh - 56px));border-radius:22px 22px 0 0;background:#0E1013;box-shadow:0 -20px 50px -10px rgba(14,16,19,.45);padding-bottom:env(safe-area-inset-bottom,0px);transform-origin:50% 100%;transform:translateY(30px)}
+  }
+  @media (prefers-reduced-motion:reduce){ .nia-comp,.nc{transition:none} .nc-log :global(.nc-typing i){animation:none} }
 </style>
 
 <script>
-  // Shown once the hero is out of view; hidden while Meet Nia, It frees them or ROI is on screen, and while the lead form
-  // is open (it locks scrolling with nx:scroll-lock).
+  // The pill: shown once the hero is out of view; hidden while Meet your AI Employee, It frees them or ROI is on screen,
+  // while the lead form is open (it locks scrolling with nx:scroll-lock), and while Nia's panel is open.
   const el = document.querySelector<HTMLElement>('.nia-comp');
   const hero = document.getElementById('hero');
   const stops = ['nia', 'frees', 'roi'].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
   if (el && hero && 'IntersectionObserver' in window) {
     el.hidden = false;
-    let heroIn = true, locked = false;
+    let heroIn = true, locked = false, chatting = false;
     const inView = new Set<Element>();
-    const sync = () => el.classList.toggle('is-on', !heroIn && !locked && inView.size === 0);
+    const sync = () => el.classList.toggle('is-on', !heroIn && !locked && !chatting && inView.size === 0);
     new IntersectionObserver(([e]) => { heroIn = e.isIntersecting; sync(); }).observe(hero);
     const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target))); sync(); }, { threshold: .15 });
     stops.forEach((s) => io.observe(s));
     addEventListener('nx:scroll-lock', () => { locked = true; sync(); });
     addEventListener('nx:scroll-unlock', () => { locked = false; sync(); });
+    addEventListener('nx:nia-panel', (e) => { chatting = (e as CustomEvent<boolean>).detail; sync(); });
   }
+  import { startNiaChat } from '../../scripts/nia-chat';
+  startNiaChat();
 </script>

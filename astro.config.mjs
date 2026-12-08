@@ -4,11 +4,11 @@ import icon from 'astro-icon';
 
 // https://astro.build/config
 // SITE and BASE can be set at build time (the GitHub Pages workflow serves the site under /nuumx-ai-employee/).
-// Without them it builds for www.nuumx.ai at the root.
+// Without them it builds for ai-employee.nuumx.ai (Vercel, custom domain) at the root.
 const env = /** @type {any} */ (globalThis).process?.env ?? {};
 
 export default defineConfig({
-  site: env.SITE || 'https://www.nuumx.ai',
+  site: env.SITE || 'https://ai-employee.nuumx.ai',
   base: env.BASE || '/',
   integrations: [
     icon({
