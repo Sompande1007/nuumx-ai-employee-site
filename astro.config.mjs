@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import icon from 'astro-icon';
 
 // https://astro.build/config
-// SITE and BASE can be set at build time (the GitHub Pages workflow serves the site under /nuumx-ai-employee/).
+// SITE and BASE can be set at build time (defaults: https://ai-employee.nuumx.ai served at /, as on Vercel).
 // Without them it builds for ai-employee.nuumx.ai (Vercel, custom domain) at the root.
 const env = /** @type {any} */ (globalThis).process?.env ?? {};
 
