@@ -26,8 +26,6 @@ export const MEET = {
   titleSoft: 'Pick yours.',
   sub: 'Choose one and the rest of this page shows how they’d work in your business.',
   // choosing an employee switches the page's story; nothing here should sound like buying
-  showMe: 'Show me',
-  showing: 'Showing',
   hiredTag: 'Showing',
   chipsLabel: 'Your industry:',
   doneLead: 'This page now follows',
@@ -39,10 +37,10 @@ export const MEET = {
   call: 'Get a call from Nia',
   demo: 'Book a free demo',
   // under the ring of cards (as under the testimonials)
-  hint: 'Hover a card to meet them · drag to explore',
-  hintTouch: 'Tap a card to meet them · swipe to explore',
-  hintPhone: 'Swipe to explore',
-  hintStill: 'Click a card to meet them · drag or use ← → to explore',
+  hint: 'Hover to meet them · click to choose · drag to explore',
+  hintTouch: 'Tap a card to choose · swipe to explore',
+  hintPhone: 'Tap a card to choose · swipe to explore',
+  hintStill: 'Click a card to choose · drag or use ← → to explore',
   ringPause: 'Pause',
   ringPlay: 'Play',
   ringLabel: 'AI Employees. Use the left and right arrow keys to move.',

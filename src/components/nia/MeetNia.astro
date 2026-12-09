@@ -2,10 +2,10 @@
 // Meet your AI Employee (just after the hero): one obsidian card per AI Employee (Nel, Neo, Noa, Nav, Nya) on a concave
 // ring that turns like the testimonials. Each card shows an orb, a name and a designation. Hovering the front card lets
 // the ring settle and opens it sideways (a clip reveal) to the captions of their recorded introduction and two buttons,
-// Hear and Show me <industry>; the cards either side slide along the ring to make room. Clicking a side card brings it round and opens
+// Hear <name>; the cards either side slide along the ring to make room. Clicking a side card brings it round and opens
 // it. Drag, flick or the arrow keys turn the ring. Phones: full cards in a row that drifts and swipes.
 // Each employee is on the ring twice so it loops smoothly; the second copy is hidden from screen readers and the Tab key.
-// Choosing one (its "Show me …" button, or an industry chip under the ring) switches the page's story to that employee
+// Choosing one (clicking or tapping its card, Enter on the ring, or an industry chip under the ring) switches the page's story to that employee
 // (scripts/employee.ts) and a line under the ring confirms it; every visit starts with Nel. Nothing here is a purchase.
 // After an introduction ends, the next step is a real call (always with Nia, the calling agent) or a demo.
 // Copy and caption timings: src/data/nia.ts. Behaviour: src/scripts/nia.ts.
@@ -55,7 +55,6 @@ const cards = [0, 1].flatMap((copy) => EMPLOYEE_ORDER.map((k) => ({ k, copy, src
                     {src && <button class="emp-pill emp-pill--solid emp-hear" type="button" data-track={`hear_${k}`} data-name={e.name} {...tab}>
                       <Icon name="material-symbols:play-arrow-rounded" class="icon i-play" /><Icon name="material-symbols:pause-rounded" class="icon i-pause" /><Icon name="material-symbols:replay" class="icon i-replay" /><span>Hear {e.name}</span>
                     </button>}
-                    <button class="emp-pill emp-hire" type="button" data-track={`hire_${k}`} data-name={e.name} {...tab}>{M.showMe} {e.show}</button>
                   </div>
                 </div>
                 <span class="emp-frame" aria-hidden="true"></span>

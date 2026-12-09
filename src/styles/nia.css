@@ -38,11 +38,13 @@
 .emp--nya{--c:238,124,156;--c2:255,230,238}
 .emp-ob{--R:24px;position:absolute;inset:0;border-radius:var(--R);overflow:hidden;color:#EEF2F6;isolation:isolate;pointer-events:auto;cursor:pointer;
   background:radial-gradient(120% 90% at 50% 30%,#141C26 0%,#0B0F14 55%,#07090C 100%);clip-path:inset(0px calc(var(--EW,600px) - var(--W,240px)) 0px 0px round 24px)}
-.emp.is-open .emp-ob{cursor:default}
+.emp.is-hired.is-open .emp-ob{cursor:default}
 .emp-frame{position:absolute;left:0;top:0;bottom:0;width:var(--W,240px);z-index:4;border-radius:var(--R);padding:1px;pointer-events:none;
   background:linear-gradient(150deg,rgba(var(--c2),.6),rgba(255,255,255,.05) 35%,rgba(255,255,255,.02) 65%,rgba(var(--c),.55));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.45;transition:opacity .6s}
 .emp.is-front .emp-frame{opacity:.8}.emp.is-open .emp-frame{opacity:1}
+/* the chosen employee: a brighter, thicker frame in their own colour (with the "Showing" tag in the corner) */
+.emp.is-hired .emp-frame{opacity:1;padding:2px;background:linear-gradient(150deg,rgb(var(--c2)),rgba(var(--c),.95) 45%,rgba(var(--c),.6) 100%)}
 
 /* the small card: orb, name, designation */
 .emp-id{position:absolute;left:0;top:0;bottom:0;width:var(--W,240px)}
@@ -69,11 +71,10 @@
 .emp-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.06);color:#EEF2F6;font:inherit;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .3s,color .3s}
 .emp-pill:hover{background:rgba(255,255,255,.12)}
 .emp-pill:focus-visible{outline:2px solid rgb(var(--c2));outline-offset:3px}
-.emp-pill--solid,.emp.is-quiet:not(.is-hired) .emp-hire{background:#EEF2F6;border-color:#EEF2F6;color:#0B0F14}
-.emp-pill--solid:hover,.emp.is-quiet:not(.is-hired) .emp-hire:hover{background:#fff}
+.emp-pill--solid{background:#EEF2F6;border-color:#EEF2F6;color:#0B0F14}
+.emp-pill--solid:hover{background:#fff}
 .emp-pill .icon{display:none;font-size:18px}
 .emp-hear[data-icon="play"] .i-play,.emp-hear[data-icon="pause"] .i-pause,.emp-hear[data-icon="replay"] .i-replay{display:block}
-.emp.is-hired .emp-hire{background:none;border-color:rgba(var(--c),.55);color:rgb(var(--c2));cursor:default}
 
 /* under the ring: the hint and the pause button (as under the testimonials) */
 /* under the ring: the industry chips, the confirmation after a choice, then the hint */

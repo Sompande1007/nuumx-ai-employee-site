@@ -79,7 +79,7 @@ export function startMeetNia() {
       ob: el.querySelector<HTMLElement>('.emp-ob')!, frame: el.querySelector<HTMLElement>('.emp-frame')!,
       audio: el.querySelector('audio'), cap: el.querySelector<HTMLElement>('.emp-cap')!,
       fill: el.querySelector<HTMLElement>('.emp-prog i')!, hear: el.querySelector<HTMLButtonElement>('.emp-hear'),
-      hire: el.querySelector<HTMLButtonElement>('.emp-hire')!, cv: el.querySelector('canvas')!,
+      cv: el.querySelector('canvas')!,
       words: timed(phrases), end: phrases.length ? phrases[phrases.length - 1][1] : 0,
       state: 'ready' as State, shown: -1, S: 0, ph: i * 1.3, amp: .08,
       off: 0, o: 0, vis: false
@@ -223,16 +223,14 @@ export function startMeetNia() {
   };
 
   // ---------------------------------------------------------------- hiring
-  // Choosing an employee switches the page's story (not a purchase): the button reads "Show me <industry>", then
-  // "Showing <industry>"; the chips under the ring do the same in one click, and a line under the ring confirms it.
+  // Choosing an employee switches the page's story (not a purchase): clicking or tapping their card does it, and so do
+  // the chips under the ring. The chosen card is highlighted ("Showing") and a line under the ring confirms it.
   const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.emp-chip'));
   const done = root.querySelector<HTMLElement>('.emp-done')!;
   const showHired = (k: Employee) => {
     cards.forEach((c) => {
-      const on = c.k === k, e = INTROS[c.k];
+      const on = c.k === k;
       c.el.classList.toggle('is-hired', on);
-      c.hire.textContent = `${on ? MEET.showing : MEET.showMe} ${e.show}`;
-      c.hire.setAttribute('aria-pressed', String(on));
     });
     chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
   };
@@ -256,7 +254,6 @@ export function startMeetNia() {
   for (const c of cards) {
     paint(c, -1); setState(c, 'ready');
     c.hear?.addEventListener('click', () => (c.state === 'playing' ? pause(c) : play(c)));
-    c.hire.addEventListener('click', () => { if (currentEmployee() !== c.k) setEmployee(c.k); });
     c.audio?.addEventListener('ended', () => { if (c.audio!.currentTime > 1) finish(c); });   // ignore a false end right after a restart (WebKit)
     // Tab reaches a card's buttons: bring it round and open it
     c.el.addEventListener('focusin', () => { if (c.i !== front) { stopAll(); goTo(c); } s.picked = true; });
@@ -292,11 +289,12 @@ export function startMeetNia() {
     if (!s.drag) return;
     s.drag = false; stage.classList.remove('is-drag');
     if (moved) { s.snap = Math.round(s.pos + Math.max(-2, Math.min(2, flick * .25))); s.vel = 0; return; }
-    // a click: a side card comes round and opens; the front card opens
+    // a click or tap on a card chooses it: the page switches to that employee, and a side card comes round and opens
     const c = cardAt(e.clientX, e.clientY);
     if (!c) return;
     if (c.i !== front) { stopAll(); goTo(c); }
     s.picked = true;
+    if (currentEmployee() !== c.k) setEmployee(c.k);
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
@@ -304,6 +302,12 @@ export function startMeetNia() {
   // keyboard: focusing the ring stops it on a card and opens it; arrows move one card; Esc closes
   stage.addEventListener('focus', () => { if (!stage.matches(':focus-visible')) return; s.snap = Math.round(s.pos); s.picked = true; });
   stage.addEventListener('keydown', (e) => {
+    // Enter or Space on the ring chooses the card in front
+    if (e.target === stage && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault(); s.picked = true;
+      const k = cards[front].k; if (currentEmployee() !== k) setEmployee(k);
+      return;
+    }
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!d) return;
     e.preventDefault(); stopAll();
