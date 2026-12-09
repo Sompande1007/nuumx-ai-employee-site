@@ -50,6 +50,7 @@ export const NIA = {
   resumeGreeting: '',
   /** Must match the agent's "Max conversation duration" in ElevenLabs (Advanced tab), in seconds. A minute before it,
    * the page tells Nia to wrap up warmly; if the session then closes, the panel offers "Book a free demo". */
-  maxSeconds: 600,
-  wrapSeconds: 60
+  maxSeconds: 180,     // must match the agent's Max conversation duration
+  paceSeconds: 70,     // if she has no number by then, a quiet nudge to ask for it
+  wrapSeconds: 40      // she is asked to wrap up this long before the end
 };

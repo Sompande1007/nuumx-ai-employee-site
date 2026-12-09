@@ -8,7 +8,7 @@
  * The ElevenLabs client is loaded only when the panel is first used. Events: nx:nia-panel (detail: open?) for the pill,
  * nx:nia-voice when a talk starts (Meet your AI Employee pauses its recordings).
  */
-import { NIA } from '../config/site';
+import { NIA, LEADS } from '../config/site';
 import { NIA_CHAT as C } from '../data/nia';
 import { PALETTES, sphere, glowSprite, drawGlow } from './nia-orb';
 
@@ -24,13 +24,18 @@ export function startNiaChat() {
   const log = q('.nc-log'), chips = q('.nc-chips'), form = q<HTMLFormElement>('.nc-comp'), input = q<HTMLInputElement>('#ncIn');
   const chatV = q('.nc-chat'), voiceV = q('.nc-voice'), blockV = q('.nc-block');
   const stt = q('.nc-stt'), vs = q('.nc-vs'), said = q('.nc-said'), you = q('.nc-you');
+  const setSaid = (t: string) => { said.textContent = `“${t}”`; said.classList.toggle('is-long', t.length > 140); said.scrollTop = 0; };
   const muteB = q<HTMLButtonElement>('.nc-voice [data-nia="mute"]'), orbCv = q<HTMLCanvasElement>('.nc-orb canvas');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const history: { who: Who; text: string }[] = [];
   let conv: Conv | null = null, kind: 'text' | 'voice' | null = null, connecting: Promise<void> | null = null, gen = 0;
   let isOpen = false, opener: HTMLElement | null = null, view: 'chat' | 'voice' | 'block' = 'chat';
-  let wrapT = 0, wrapping = false;   // the time-limit wrap-up for the current session
+  let wrapT = 0, paceT = 0, wrapping = false;   // the time-limit wrap-up for the current session
+  // The page ends a finished conversation itself, in case Nia says goodbye without hanging up:
+  // after her goodbye (or the time-limit wrap-up) and a short quiet spell, or after a long silence in a voice chat.
+  let idleT = 0, closing = false, asked = false;
+  const BYE = /\b(good ?bye|bye for now|bye|take care|talk soon|have a (?:wonderful|great|lovely|good|nice) (?:day|evening|night|week|weekend))\b/i;
   let typing: HTMLElement | null = null, typingT = 0, muted = false, speaking = false, t0 = 0, clock = 0;
 
   // ---- the chat log
@@ -48,9 +53,44 @@ export function startNiaChat() {
     typingT = window.setTimeout(hideTyping, 30000);
   };
   const remember = (who: Who, text: string) => { history.push({ who, text }); };
+
+  // ---- the lead safety net
+  // Nia is meant to save a visitor who shares their number (her save_lead tool). If she doesn't, the page does it
+  // when the conversation ends, from what the visitor said, so a shared number never gets lost. Once per number.
+  let niaSaved = false, leadSent = '';
+  const chatLead = () => {
+    const mine = history.filter((h) => h.who === 'you').map((h) => h.text);
+    let phone = '';
+    for (const m of mine.join('\n').match(/\+?\d[\d\s().-]{6,}\d/g) ?? []) {
+      const d = m.replace(/\D/g, '');
+      if (d.length >= 10 && d.length <= 15) phone = m.trim().startsWith('+') ? '+' + d : d.length === 11 && d[0] === '0' ? d.slice(1) : d;
+    }
+    if (!phone) return null;
+    const words = history.map((h) => h.text).join('\n');
+    const name = mine.join('\n').match(/\b(?:[Mm]y name is|[Ii] am|[Ii]'m|[Ii]’m|[Tt]his is|[Ii]t's)\s+([A-Z][A-Za-z'-]{1,30})\b/)?.[1]
+      ?? history.filter((h) => h.who === 'nia').map((h) => h.text).join('\n')
+        .match(/\b(?:[Nn]ice to meet you|[Tt]hank you|[Tt]hanks|[Gg]reat|[Pp]erfect|[Nn]o worries|[Ll]ovely),?\s+([A-Z][a-z'-]{1,30})\b(?![\s,]+(?:I|we|the)\b)/)?.[1]
+      ?? 'Website visitor';
+    const email = words.match(/[^\s@]+@[^\s@]+\.[^\s@.]{2,}/)?.[0]?.replace(/[.,;:!?]+$/, '') ?? '';
+    let said = mine.join(' / ');
+    if (said.length > 420) said = '…' + said.slice(-420);
+    return {
+      type: 'Nia conversation', name, phone, region: '', email, company: '',
+      message: `Chat with Nia (saved by the website). Visitor said: ${said}`,
+      source: 'Nia chat on website', page: location.href.split('#')[0], submitted: new Date().toISOString()
+    };
+  };
+  const saveChatLead = () => {
+    if (niaSaved || !LEADS.formEndpoint) return;
+    const lead = chatLead();
+    if (!lead || lead.phone === leadSent) return;
+    leadSent = lead.phone;
+    const body = new URLSearchParams(lead as Record<string, string>);
+    if (!navigator.sendBeacon?.(LEADS.formEndpoint, body)) fetch(LEADS.formEndpoint, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
+  };
   const niaSays = (text: string) => {
     hideTyping(); line('n', text); remember('nia', text);
-    if (view === 'voice') said.textContent = `“${text}”`;
+    if (view === 'voice') setSaid(text);
   };
   const note = (text: string) => line('sys', text);
   const timeUpNote = () => {   // the session reached its time limit: a warm close and the way forward
@@ -66,8 +106,26 @@ export function startNiaChat() {
     + '\nCarry on from here. Do not greet the visitor again or repeat your introduction.';
 
   // ---- sessions
+  const clearIdle = () => { clearTimeout(idleT); idleT = 0; };
+  const finish = async () => {   // the conversation is over: close it the way a timed-out or ended call would
+    if (!conv) return;
+    const timedOut = wrapping, wasVoice = view === 'voice';
+    await endConv(); hideTyping(); saveChatLead();
+    if (timedOut) { show('chat'); timeUpNote(); }
+    else if (wasVoice) { note(C.ended); show('chat'); }
+  };
+  // called when Nia has finished a reply (typed: when it arrives; voice: when she stops speaking)
+  const armIdle = () => {
+    clearIdle();
+    if (!conv) return;
+    const ms = closing && !asked ? 7000      // she said goodbye: a moment to read it, then close
+      : closing ? 30000                     // her last word was a question (the WhatsApp offer): time to answer
+      : kind === 'voice' ? 75000 : 0;       // a voice chat nobody is speaking in
+    if (ms) idleT = window.setTimeout(finish, ms);
+  };
   const endConv = async () => {
-    gen++; const c = conv; conv = null; kind = null; connecting = null; speaking = false; clearTimeout(wrapT); wrapping = false;
+    clearIdle(); closing = false; asked = false;
+    gen++; const c = conv; conv = null; kind = null; connecting = null; speaking = false; clearTimeout(wrapT); clearTimeout(paceT); wrapping = false;
     if (c) { try { await c.endSession(); } catch { /* already closed */ } }
   };
   const connect = (mode: 'text' | 'voice'): Promise<void> => {
@@ -90,27 +148,36 @@ export function startNiaChat() {
             const text = stripAudioTags(message).trim();   // voice cues like [cheerful] never reach the page
             if (!text) return;
             if (skipGreeting) { skipGreeting = false; return; }
-            if (quietGreeting) { quietGreeting = false; said.textContent = `“${text}”`; return; }
+            if (quietGreeting) { quietGreeting = false; setSaid(text); return; }
             niaSays(text);
+            closing = wrapping || BYE.test(text); asked = /\?["”']?\s*$/.test(text);
+            if (mode === 'text') armIdle();
           } else if (mode === 'voice' && message.trim()) {
+            clearIdle(); closing = false;
             line('u', message.trim()); remember('you', message.trim()); you.textContent = `You: “${message.trim()}”`;
           }
         },
-        onModeChange: ({ mode: m }) => { if (my === gen) { speaking = m === 'speaking'; paintVoice(); } },
+        onModeChange: ({ mode: m }) => {
+          if (my !== gen) return;
+          speaking = m === 'speaking'; paintVoice();
+          if (speaking) clearIdle(); else if (mode === 'voice') armIdle();
+        },
         onDisconnect: () => {
           if (my !== gen) return;
           const timedOut = wrapping;
-          gen++; conv = null; kind = null; connecting = null; speaking = false; hideTyping(); clearTimeout(wrapT); wrapping = false;
+          gen++; conv = null; kind = null; connecting = null; speaking = false; hideTyping(); clearTimeout(wrapT); clearTimeout(paceT); wrapping = false; clearIdle(); closing = false;
+          saveChatLead();
           if (timedOut) { show('chat'); timeUpNote(); }
           else if (view !== 'chat') { note(C.ended); show('chat'); }
         },
+        onAgentToolResponse: (r: { tool_name?: string; is_error?: boolean }) => { if (r?.tool_name === 'save_lead' && !r.is_error) niaSaved = true; },
         onError: (m: string) => console.warn('[nia]', m)
       });
       if (my !== gen) { c.endSession(); return; }
       conv = c; setOffline(false);
       if (resumed) c.sendContextualUpdate(context());
       // a minute before the agent's time limit, Nia is asked to wrap up warmly (she has no clock of her own)
-      clearTimeout(wrapT); wrapping = false;
+      clearTimeout(wrapT); clearTimeout(paceT); wrapping = false;
       // Sent as a turn of its own (a background note alone waits for the visitor's next turn), at a pause: never while she
       // is speaking or still writing a reply. It is never shown in the chat.
       const wrapUp = (tries = 0) => {
@@ -119,6 +186,11 @@ export function startNiaChat() {
         wrapping = true; conv.sendUserMessage(C.wrapNote);
       };
       wrapT = window.setTimeout(wrapUp, Math.max(10, NIA.maxSeconds - NIA.wrapSeconds) * 1000);
+      // partway in, if the visitor hasn't shared a number yet, Nia gets a quiet nudge (a background note: she acts on it
+      // at her next reply and never reads it out)
+      paceT = window.setTimeout(() => {
+        if (my === gen && conv && !niaSaved && !chatLead()) conv.sendContextualUpdate(C.paceNote);
+      }, NIA.paceSeconds * 1000);
     })().catch((e) => { if (my === gen) { kind = null; conv = null; } throw e; }).finally(() => { if (my === gen) connecting = null; });
     return connecting;
   };
@@ -128,7 +200,7 @@ export function startNiaChat() {
     const text = raw.trim();
     if (!text) return;
     chips.hidden = true; input.value = '';
-    line('u', text); showTyping();
+    line('u', text); showTyping(); clearIdle(); closing = false;
     try {
       await connect('text');
       remember('you', text);
@@ -205,7 +277,7 @@ export function startNiaChat() {
     if (!isOpen) return;
     isOpen = false; panel.classList.remove('is-open'); hideTyping();
     dispatchEvent(new CustomEvent('nx:nia-panel', { detail: false }));
-    await endConv();
+    await endConv(); saveChatLead();
     setTimeout(() => { if (!isOpen) { panel.hidden = true; show('chat'); } }, 260);
     opener?.focus();
   };
@@ -219,7 +291,7 @@ export function startNiaChat() {
     else if (a === 'voice') open('voice', isOpen ? opener : b);
     else if (a === 'close') close();
     else if (a === 'type') toTyping();
-    else if (a === 'end') { endConv().then(() => { note(C.ended); show('chat'); }); }
+    else if (a === 'end') { endConv().then(() => { saveChatLead(); note(C.ended); show('chat'); }); }
     else if (a === 'mute' && conv) {
       muted = !muted; conv.setMicMuted(muted);
       b.setAttribute('aria-pressed', String(muted)); b.querySelector('span')!.textContent = muted ? C.unmute : C.mute; paintVoice();
@@ -228,5 +300,6 @@ export function startNiaChat() {
   chips.addEventListener('click', (e) => { const c = (e.target as Element).closest<HTMLElement>('.nc-chip'); if (c) send(c.dataset.q!); });
   form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
   panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
-  addEventListener('pagehide', () => { endConv(); });
+  addEventListener('pagehide', () => { saveChatLead(); endConv(); });
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveChatLead(); });
 }

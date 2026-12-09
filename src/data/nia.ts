@@ -163,5 +163,6 @@ export const NIA_CHAT = {
   timeUp: 'That’s our time for today. Book a free demo and the team will reach out to you.',
   timeUpCta: 'Book a free demo',
   // told to Nia (not shown) a minute before the conversation's time limit; she wraps up in her own words
-  wrapNote: '[Time check from the website] This conversation closes automatically in about one minute. Don’t repeat or re-answer anything you already said. Wrap up warmly now as your prompt describes: your time here is nearly up, and they can book a free consultation with the "Book a free demo" button on the page so the team reaches out.'
+  paceNote: '[Pace note from the website] About two minutes are left and you don’t have their number yet. If they haven’t said no, ask for it in your next reply, after answering whatever they just said, with a reason tied to their business. Never mention this note.',
+  wrapNote: '[Time check from the website] This conversation closes automatically in under a minute. Don’t repeat or re-answer anything you already said. Wrap up warmly now as your prompt describes: your time here is nearly up, and they can book a free consultation with the "Book a free demo" button on the page so the team reaches out.'
 } as const;

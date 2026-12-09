@@ -16,7 +16,7 @@ import { NIA_CHAT as C } from '../../data/nia';
   <button class="nia-comp-go" type="button" data-nia="chat" data-track="companion_chat"><Icon name="material-symbols:chat-outline" />{C.chat}</button>
 </aside>
 
-<section class="nc" role="dialog" aria-modal="false" aria-labelledby="ncTitle" hidden>
+<section class="nc" data-lenis-prevent role="dialog" aria-modal="false" aria-labelledby="ncTitle" hidden>
   <header class="nc-h">
     <NiaMark size={36} dark fixed />
     <span class="nc-ht"><b id="ncTitle">Nia</b><span class="nc-st"><i></i><span class="nc-stt">{C.status}</span></span></span>
@@ -117,8 +117,11 @@ import { NIA_CHAT as C } from '../../data/nia';
   .nc-orb{display:block;width:min(170px,32dvh);aspect-ratio:1}
   .nc-orb canvas{display:block;width:100%;height:100%}
   .nc-vs{margin:0;font-family:var(--mono,ui-monospace,Menlo,monospace);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-  .nc-said{margin:0;max-width:30ch;min-height:2.8em;font-size:17px;line-height:1.4}
-  .nc-you{margin:0;max-width:34ch;min-height:1.4em;font-size:13px;color:rgba(255,255,255,.55)}
+  .nc-orb,.nc-vs,.nc-you,.nc-ctl{flex-shrink:0}
+  /* long replies scroll inside their own box instead of running into "You:" and the buttons */
+  .nc-said{margin:0;max-width:30ch;min-height:2.8em;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:17px;line-height:1.4}
+  .nc-said.is-long{font-size:15px}
+  .nc-you{margin:0;max-width:34ch;min-height:1.4em;font-size:13px;color:rgba(255,255,255,.55);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   .nc-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:auto;padding-top:6px}
   .nc-b{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;cursor:pointer}
   .nc-b :global(svg){font-size:17px}
