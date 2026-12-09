@@ -50,11 +50,13 @@ const cards = [0, 1].flatMap((copy) => EMPLOYEE_ORDER.map((k) => ({ k, copy, src
                 </div>
                 <div class="emp-pan">
                   <p class="emp-cap" aria-hidden="true">{!src && <span>{teaser(k)}</span>}</p>
-                  <span class="emp-prog" aria-hidden="true"><i></i></span>
+                  <div class="emp-bar">
                   <div class="emp-act">
                     {src && <button class="emp-pill emp-pill--solid emp-hear" type="button" data-track={`hear_${k}`} data-name={e.name} {...tab}>
                       <Icon name="material-symbols:play-arrow-rounded" class="icon i-play" /><Icon name="material-symbols:pause-rounded" class="icon i-pause" /><Icon name="material-symbols:replay" class="icon i-replay" /><span>Hear {e.name}</span>
                     </button>}
+                  </div>
+                  <span class="emp-prog" aria-hidden="true"><i></i></span>
                   </div>
                 </div>
                 <span class="emp-frame" aria-hidden="true"></span>

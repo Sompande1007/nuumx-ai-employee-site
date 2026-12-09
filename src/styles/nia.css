@@ -43,8 +43,14 @@
   background:linear-gradient(150deg,rgba(var(--c2),.6),rgba(255,255,255,.05) 35%,rgba(255,255,255,.02) 65%,rgba(var(--c),.55));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.45;transition:opacity .6s}
 .emp.is-front .emp-frame{opacity:.8}.emp.is-open .emp-frame{opacity:1}
-/* the chosen employee: a brighter, thicker frame in their own colour (with the "Showing" tag in the corner) */
-.emp.is-hired .emp-frame{opacity:1;padding:2px;background:linear-gradient(150deg,rgb(var(--c2)),rgba(var(--c),.95) 45%,rgba(var(--c),.6) 100%)}
+/* The chosen employee always rises a little and glows in their own colour. Spotlight: only while a card is open
+   (hovered, clicked or playing), every other card steps back; when it closes, they all come back into full colour.
+   The rise is part of the card's placement (scripts/nia.ts, lifted()); a press dips the face a little. */
+.emp-ob{transform-origin:calc(var(--W,240px) / 2) 50%;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .45s,filter .45s}
+.emp-ob:active{transform:scale(.97);transition-duration:.12s}
+.emp.is-hired{filter:drop-shadow(0 0 1px rgba(var(--c),.9)) drop-shadow(0 0 26px rgba(var(--c),.45)) drop-shadow(0 34px 30px rgba(var(--c),.5))}
+.emp.is-hired .emp-frame{opacity:1;padding:1.5px;background:linear-gradient(180deg,rgba(var(--c2),.95),rgba(var(--c),.95))}
+.emp-stage.has-open .emp:not(.is-open) .emp-ob{opacity:.55;filter:saturate(.45)}
 
 /* the small card: orb, name, designation */
 .emp-id{position:absolute;left:0;top:0;bottom:0;width:var(--W,240px)}
@@ -59,7 +65,7 @@
 .emp-spec{color:rgb(var(--c2));font-size:13.5px;font-weight:500}
 
 /* the part that opens: captions, and Hear and Hire */
-.emp-pan{position:absolute;top:0;bottom:0;left:var(--W,240px);right:0;z-index:3;display:flex;flex-direction:column;gap:14px;padding:52px 24px 20px 6px;opacity:0;pointer-events:none;transition:opacity .25s}
+.emp-pan{position:absolute;top:0;bottom:0;left:var(--W,240px);right:0;z-index:3;display:flex;flex-direction:column;gap:14px;padding:52px 24px 18px 6px;opacity:0;pointer-events:none;transition:opacity .25s}
 .emp.is-open .emp-pan{opacity:1;pointer-events:auto;transition:opacity .45s .2s}
 .emp-cap{display:flex;align-items:center;min-height:4em;margin:auto 0;font-size:clamp(18px,calc(var(--W,240px) * .085),23px);line-height:1.3;font-weight:500;letter-spacing:-.015em;color:#F4F7FA;text-wrap:pretty}
 .emp-cap>span{display:block}
@@ -67,7 +73,10 @@
 .emp-prog{display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
 .emp-prog i{display:block;height:100%;background:linear-gradient(90deg,rgba(var(--c),.7),rgb(var(--c2)));transform-origin:0 50%;transform:scaleX(0)}
 .emp.is-quiet .emp-prog{visibility:hidden}
-.emp-act{display:flex;flex-wrap:wrap;gap:8px}   /* narrow cards (short laptops): the two buttons stack */
+/* Hear and the progress line share one row along the bottom, level with the name and designation */
+.emp-bar{display:flex;align-items:center;gap:14px}
+.emp-bar .emp-prog{flex:1}
+.emp-act{display:flex;gap:8px;flex:none}
 .emp-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.06);color:#EEF2F6;font:inherit;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .3s,color .3s}
 .emp-pill:hover{background:rgba(255,255,255,.12)}
 .emp-pill:focus-visible{outline:2px solid rgb(var(--c2));outline-offset:3px}
@@ -105,7 +114,12 @@
   .emp{width:var(--W);height:auto;transform-origin:50% 50%;filter:drop-shadow(0 18px 24px rgba(8,12,18,.24))!important}
   .emp-ob{position:relative;clip-path:none!important}
   .emp-frame{width:auto!important;right:0;opacity:.8}
+  .emp.is-hired{filter:drop-shadow(0 0 1px rgba(var(--c),.9)) drop-shadow(0 0 22px rgba(var(--c),.45)) drop-shadow(0 26px 24px rgba(var(--c),.45))!important}
+  .emp.is-hired .emp-frame{opacity:1}
   .emp-id{position:relative;width:100%;height:calc(var(--W) * 1.02);overflow:hidden}
+  /* a smaller orb, centred between the top row and the name */
+  .emp-id canvas{width:calc(var(--W) * .74);height:calc(var(--W) * .74);top:42%}
+  .emp-rings{top:42%}
   .emp-nm{font-size:44px}
   .emp-pan{position:relative;left:auto;opacity:1;pointer-events:auto;gap:12px;padding:0 20px 20px}
   .emp-cap{min-height:3.9em;margin:0;font-size:17px}

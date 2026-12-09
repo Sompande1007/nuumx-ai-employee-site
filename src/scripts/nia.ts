@@ -82,7 +82,7 @@ export function startMeetNia() {
       cv: el.querySelector('canvas')!,
       words: timed(phrases), end: phrases.length ? phrases[phrases.length - 1][1] : 0,
       state: 'ready' as State, shown: -1, S: 0, ph: i * 1.3, amp: .08,
-      off: 0, o: 0, vis: false
+      off: 0, o: 0, vis: false, lift: 0, lv: 0   // lift: the chosen card's spotlight (0 to 1, on a spring)
     };
   });
   type Card = (typeof cards)[number];
@@ -129,6 +129,8 @@ export function startMeetNia() {
   // ---------------------------------------------------------------- the ring: placing the cards
   const wrap = (v: number) => ((((v % n) + n + n / 2) % n) - n / 2);
   let front = 0;
+  // Spotlight: the chosen card rises and grows a little (on the card itself, so nothing clips it)
+  const lifted = (c: Card) => (c.lift > .001 ? ` translateY(${(-10 * c.lift).toFixed(2)}px) scale(${(1 + .04 * c.lift).toFixed(4)})` : '');
   const render = (pos: number) => {
     let best = Infinity, bi = 0;
     for (const c of cards) { c.off = wrap(c.i - pos); if (Math.abs(c.off) < best) { best = Math.abs(c.off); bi = c.i; } }
@@ -140,7 +142,7 @@ export function startMeetNia() {
       if (geo.phone) {
         c.vis = Math.abs(c.off) <= 2;
         el.style.visibility = c.vis ? 'visible' : 'hidden';
-        if (c.vis) { el.style.opacity = '1'; el.style.transform = `translateX(${(c.off * (geo.W + 12)).toFixed(1)}px)`; }
+        if (c.vis) { el.style.opacity = '1'; el.style.transform = `translateX(${(c.off * (geo.W + 12)).toFixed(1)}px)${lifted(c)}`; }
         continue;
       }
       // distance along the curve from the centre; the open card moves left by half its growth so it stays centred
@@ -154,7 +156,7 @@ export function startMeetNia() {
       const tx = geo.r * Math.sin(rad) * (1 - flat) + arc * flat, tz = geo.r * (1 - Math.cos(rad)) * (1 - flat);
       // each card carries its own perspective(), rather than inheriting one through a preserve-3d parent: Safari draws
       // the inherited kind flat. Every card's transform-origin is the same point (the ring's centre), so the eye is shared
-      el.style.transform = `perspective(${geo.eye}px) translateX(${tx.toFixed(1)}px) translateZ(${tz.toFixed(1)}px) rotateY(${(-a * (1 - flat)).toFixed(2)}deg)`;
+      el.style.transform = `perspective(${geo.eye}px) translateX(${tx.toFixed(1)}px) translateZ(${tz.toFixed(1)}px) rotateY(${(-a * (1 - flat)).toFixed(2)}deg)${lifted(c)}`;
       el.style.zIndex = String(Math.round(tz) + 1);   // nearer cards are drawn over farther ones
       el.style.opacity = Math.max(0, 1 - Math.pow(Math.abs(a) / MAX_A, 8)).toFixed(3);   // solid until it reaches the edge
       const inset = (1 - c.o) * D;
@@ -183,12 +185,19 @@ export function startMeetNia() {
     }
     // the front card opens only once the ring has settled; every other card closes
     const settled = s.snap === null && !s.drag && s.vel === 0, open = wantOpen();
+    let anyOpen = false;
     for (const c of cards) {
       const t = c.i === front && settled && open ? 1 : 0;
       c.o += (t - c.o) * Math.min(1, dt * (t ? 5 : 7));
       if (Math.abs(t - c.o) < .001) c.o = t;
       c.el.classList.toggle('is-open', c.o > .5);
+      if (c.o > .5) anyOpen = true;
+      // the spotlight's spring: a quick rise with a slight overshoot
+      const lt = c.el.classList.contains('is-hired') ? 1 : 0, h = Math.min(dt, 1 / 30);
+      c.lv += ((lt - c.lift) * 170 - c.lv * 15) * h; c.lift += c.lv * h;
+      if (Math.abs(lt - c.lift) < .001 && Math.abs(c.lv) < .01) { c.lift = lt; c.lv = 0; }
     }
+    stage.classList.toggle('has-open', anyOpen);   // the spotlight: the other cards step back while one is open
     render(s.pos);
   };
 
