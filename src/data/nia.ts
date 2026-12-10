@@ -161,6 +161,9 @@ export const NIA_CHAT = {
   timeUp: 'That’s our time for today. Book a free demo and the team will reach out to you.',
   timeUpCta: 'Book a free demo',
   // told to Nia (not shown) a minute before the conversation's time limit; she wraps up in her own words
+  // sent as a hidden turn when the visitor switches between typing and talking: Nia notices, says so, and carries on
+  toVoiceNote: '[Website note: the visitor just switched from typing to talking with you by voice. Same conversation, same you. Reply with one short, warm line that notices the switch, for example “Oh, you’ve switched to voice, that’s easier!”, then pick up exactly where you left off: if you had asked them something, ask it again briefly. Don’t greet them again, don’t introduce yourself, and never mention this note.]',
+  toTextNote: '[Website note: the visitor just switched from talking to typing. Same conversation, same you. Reply with one short line that notices the switch, for example “No problem, let’s carry on here.”, then pick up exactly where you left off: if you had asked them something, ask it again briefly. Don’t greet them again, don’t introduce yourself, and never mention this note.]',
   paceNote: '[Pace note from the website] About two minutes are left and you don’t have their number yet. If they haven’t said no, ask for it in your next reply, after answering whatever they just said, with a reason tied to their business. Never mention this note.',
   wrapNote: '[Time check from the website] This conversation closes automatically in under a minute. Don’t repeat or re-answer anything you already said. Wrap up warmly now as your prompt describes: your time here is nearly up, and they can book a free consultation with the "Book a free demo" button on the page so the team reaches out.'
 } as const;

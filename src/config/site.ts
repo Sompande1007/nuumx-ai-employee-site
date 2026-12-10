@@ -47,7 +47,6 @@ export const NIA = {
   /** What Nia says when a typed chat turns into a talk. Every voice session opens with the agent's first message, so
    * without this she says her full hello again (the page keeps it out of the chat). Needs the "First message" override
    * allowed in the agent's Security tab; leave empty until it is, or the talk will not start. */
-  resumeGreeting: '',
   /** Must match the agent's "Max conversation duration" in ElevenLabs (Advanced tab), in seconds. A minute before it,
    * the page tells Nia to wrap up warmly; if the session then closes, the panel offers "Book a free demo". */
   maxSeconds: 180,     // must match the agent's Max conversation duration

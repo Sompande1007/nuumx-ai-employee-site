@@ -2,7 +2,9 @@
  * Nia's chat panel (components/nia/NiaCompanion.astro): type to Nia, or talk to her, through the ElevenLabs agent
  * (config/site.ts NIA). One conversation at a time: a typed chat is a "text only" session, a talk is a voice session.
  * Switching between them ends one session and starts the other, and the new one is told what was said so far
- * (sendContextualUpdate), so Nia carries on instead of starting again.
+ * (sendContextualUpdate), so Nia carries on instead of starting again. The new session opens with no greeting (an empty
+ * "first message" override; the agent must allow that override in ElevenLabs Security). If the agent refuses it, the
+ * page reconnects without it and her automatic greeting is silenced and hidden instead.
  *
  * Opened by any element with data-nia="chat" (the pill's Chat, the phone bar's orb) or data-nia="voice" (the mics).
  * The ElevenLabs client is loaded only when the panel is first used. Events: nx:nia-panel (detail: open?) for the pill,
@@ -31,11 +33,14 @@ export function startNiaChat() {
   const history: { who: Who; text: string }[] = [];
   let conv: Conv | null = null, kind: 'text' | 'voice' | null = null, connecting: Promise<void> | null = null, gen = 0;
   let isOpen = false, opener: HTMLElement | null = null, view: 'chat' | 'voice' | 'block' = 'chat';
-  let wrapT = 0, paceT = 0, wrapping = false;   // the time-limit wrap-up for the current session
+  let wrapT = 0, paceT = 0, wrapping = false, overrideOk = true;   // the time-limit wrap-up for the current session
   // The page ends a finished conversation itself, in case Nia says goodbye without hanging up:
   // after her goodbye (or the time-limit wrap-up) and a short quiet spell, or after a long silence in a voice chat.
-  let idleT = 0, closing = false, asked = false;
-  const BYE = /\b(good ?bye|bye for now|bye|take care|talk soon|have a (?:wonderful|great|lovely|good|nice) (?:day|evening|night|week|weekend))\b/i;
+  let idleT = 0, closing = false, asked = false, theyLeft = false;
+  // her closing words (only when the reply doesn't end with a question, so a mid-chat "the team will call you" is not an end)
+  const BYE = /\b(good ?bye|bye|take care|talk soon|speak soon|all the best|have a (?:wonderful|great|lovely|good|nice|fantastic|productive|brilliant) (?:day|evening|night|week|weekend|one)|enjoy (?:your|the rest of your) (?:day|evening|week|weekend)|(?:great|nice|lovely|wonderful|a pleasure) (?:chatting|talking|speaking) (?:with|to) you|(?:it was|it's been) (?:great|lovely|nice|a pleasure)|thank(?:s| you) (?:so much )?for (?:your time|chatting|talking|stopping by|visiting|reaching out|your interest))\b/i;
+  // the visitor signing off
+  const LEAVING = /\b(good ?bye|bye|that'?s all|that is all|nothing else|no,? (?:that'?s it|thanks|thank you)|i'?m done|i have to go|gotta go|got to go|talk later|speak later|i'?ll (?:book|think about it|get back))\b/i;
   let typing: HTMLElement | null = null, typingT = 0, muted = false, speaking = false, t0 = 0, clock = 0;
 
   // ---- the chat log
@@ -103,7 +108,8 @@ export function startNiaChat() {
   // what the new session should know when Nia switches between typing and talking, or reconnects
   const context = () => 'Earlier in this same website conversation:\n'
     + history.slice(-24).map((l) => `${l.who === 'nia' ? 'Nia' : 'Visitor'}: ${l.text}`).join('\n')
-    + '\nCarry on from here. Do not greet the visitor again or repeat your introduction.';
+    + '\nCarry on from here. Do not greet the visitor again, repeat your introduction or ask for anything they already told you.'
+    + ' If this session opened with your standard greeting, the visitor did not see or hear it: ignore it.';
 
   // ---- sessions
   const clearIdle = () => { clearTimeout(idleT); idleT = 0; };
@@ -124,46 +130,59 @@ export function startNiaChat() {
     if (ms) idleT = window.setTimeout(finish, ms);
   };
   const endConv = async () => {
-    clearIdle(); closing = false; asked = false;
+    clearIdle(); closing = false; asked = false; theyLeft = false;
     gen++; const c = conv; conv = null; kind = null; connecting = null; speaking = false; clearTimeout(wrapT); clearTimeout(paceT); wrapping = false;
     if (c) { try { await c.endSession(); } catch { /* already closed */ } }
   };
-  const connect = (mode: 'text' | 'voice'): Promise<void> => {
+  // switched: the visitor moved between typing and talking mid-conversation, so Nia is told and says so in her own words
+  const connect = (mode: 'text' | 'voice', switched = false): Promise<void> => {
     if (kind === mode && (conv || connecting)) return connecting ?? Promise.resolve();
-    const my = ++gen, resumed = history.length > 0;
-    let skipGreeting = resumed && mode === 'text';   // a typed chat that carries on never shows a second hello
-    let quietGreeting = resumed && mode === 'voice';  // a talk that carries on: her opening line is a caption, not a new chat message
+    let my = ++gen;
+    const resumed = history.length > 0;
     const old = conv; conv = null; kind = mode;
+    let unmuted: (() => void) | null = null;   // runs once a silenced greeting has finished
     connecting = (async () => {
       if (old) { try { await old.endSession(); } catch { /* ignore */ } }
       const { Conversation, stripAudioTags } = await loadClient();
-      const c = await Conversation.startSession({
+      // A session that carries on a conversation opens without a greeting (empty first-message override). If the agent
+      // doesn't allow that override, it closes at once; the page then opens a plain session and hides her greeting
+      // (silenced in a voice session), so the visitor never sees or hears her start again.
+      let muting = () => false;
+      const open = async (noGreeting: boolean) => {
+        let refused = false, hideGreeting = resumed && !noGreeting, muteGreeting = hideGreeting && mode === 'voice';
+        // her standard greeting is recognised by its words (the first thing she said in this conversation)
+        const greeting = history.find((h) => h.who === 'nia')?.text ?? '';
+        let self: Conv | null = null;   // this session, once it has started (callbacks can fire before that)
+        const c = await Conversation.startSession({
         agentId: NIA.agentId,
         connectionType: 'websocket',
         textOnly: mode === 'text',
-        ...(resumed && mode === 'voice' && NIA.resumeGreeting ? { overrides: { agent: { firstMessage: NIA.resumeGreeting } } } : {}),
+        ...(noGreeting ? { overrides: { agent: { firstMessage: '' } } } : {}),
         onMessage: ({ role, message }) => {
           if (my !== gen) return;
           if (role === 'agent') {
             const text = stripAudioTags(message).trim();   // voice cues like [cheerful] never reach the page
             if (!text) return;
-            if (skipGreeting) { skipGreeting = false; return; }
-            if (quietGreeting) { quietGreeting = false; setSaid(text); return; }
+            if (hideGreeting && greeting && text === greeting) { hideGreeting = false; return; }
             niaSays(text);
-            closing = wrapping || BYE.test(text); asked = /\?["”']?\s*$/.test(text);
+            asked = /\?["”']?\s*$/.test(text);
+            closing = wrapping || (!asked && (BYE.test(text) || theyLeft));
             if (mode === 'text') armIdle();
           } else if (mode === 'voice' && message.trim()) {
-            clearIdle(); closing = false;
+            clearIdle(); closing = false; theyLeft = LEAVING.test(message);
             line('u', message.trim()); remember('you', message.trim()); you.textContent = `You: “${message.trim()}”`;
           }
         },
         onModeChange: ({ mode: m }) => {
           if (my !== gen) return;
-          speaking = m === 'speaking'; paintVoice();
+          // the silenced greeting has finished: her voice comes back for the real conversation
+          if (muteGreeting && m !== 'speaking' && !hideGreeting) { muteGreeting = false; self?.setVolume({ volume: 1 }); unmuted?.(); unmuted = null; }
+          speaking = m === 'speaking' && !muteGreeting; paintVoice();
           if (speaking) clearIdle(); else if (mode === 'voice') armIdle();
         },
-        onDisconnect: () => {
+        onDisconnect: (d: { reason: string; message?: string; closeReason?: string }) => {
           if (my !== gen) return;
+          if (noGreeting && /override|first_message/i.test(`${d?.closeReason ?? ''} ${d?.message ?? ''}`)) { refused = true; return; }
           const timedOut = wrapping;
           gen++; conv = null; kind = null; connecting = null; speaking = false; hideTyping(); clearTimeout(wrapT); clearTimeout(paceT); wrapping = false; clearIdle(); closing = false;
           saveChatLead();
@@ -171,11 +190,34 @@ export function startNiaChat() {
           else if (view !== 'chat') { note(C.ended); show('chat'); }
         },
         onAgentToolResponse: (r: { tool_name?: string; is_error?: boolean }) => { if (r?.tool_name === 'save_lead' && !r.is_error) niaSaved = true; },
-        onError: (m: string) => console.warn('[nia]', m)
-      });
+        onError: (m: string) => { if (!/override|first_message/i.test(String(m))) console.warn('[nia]', m); }
+        });
+        self = c;
+        if (muteGreeting) c.setVolume({ volume: 0 });
+        muting = () => muteGreeting;
+        // a refusal arrives right after the connection opens: give it a moment before the session is used
+        if (noGreeting) await new Promise((r) => setTimeout(r, 700));
+        if (refused) { try { await c.endSession(); } catch { /* already closed */ } return null; }
+        return c;
+      };
+      let c = await open(resumed && overrideOk);
+      if (!c && my === gen) {
+        overrideOk = false;   // this agent doesn't allow it: don't ask again on this page
+        my = ++gen;
+        c = await open(false);
+      }
+      if (!c) { if (my !== gen) return; throw new Error('nia: could not open a session'); }
       if (my !== gen) { c.endSession(); return; }
       conv = c; setOffline(false);
       if (resumed) c.sendContextualUpdate(context());
+      if (resumed && switched) {
+        // a hidden turn: only her reply shows. After a silenced greeting, it waits for the greeting to end (at most 8s)
+        const cc = c, note = () => { if (my === gen && conv === cc) cc.sendUserMessage(mode === 'voice' ? C.toVoiceNote : C.toTextNote); };
+        if (muting()) {
+          unmuted = note;
+          setTimeout(() => { if (unmuted) { unmuted = null; cc.setVolume({ volume: 1 }); note(); } }, 8000);
+        } else note();
+      }
       // a minute before the agent's time limit, Nia is asked to wrap up warmly (she has no clock of her own)
       clearTimeout(wrapT); clearTimeout(paceT); wrapping = false;
       // Sent as a turn of its own (a background note alone waits for the visitor's next turn), at a pause: never while she
@@ -200,7 +242,7 @@ export function startNiaChat() {
     const text = raw.trim();
     if (!text) return;
     chips.hidden = true; input.value = '';
-    line('u', text); showTyping(); clearIdle(); closing = false;
+    line('u', text); showTyping(); clearIdle(); closing = false; theyLeft = LEAVING.test(text);
     try {
       await connect('text');
       remember('you', text);
@@ -218,10 +260,12 @@ export function startNiaChat() {
   };
   const talk = async () => {
     show('voice'); muted = false; muteB.setAttribute('aria-pressed', 'false'); muteB.querySelector('span')!.textContent = C.mute;
-    said.textContent = ''; you.textContent = ''; paintVoice();
+    const lastNia = [...history].reverse().find((h) => h.who === 'nia');
+    said.textContent = ''; you.textContent = ''; if (lastNia) setSaid(lastNia.text);   // carrying on: show where we left off
+    paintVoice();
     dispatchEvent(new Event('nx:nia-voice'));
     try {
-      await connect('voice');
+      await connect('voice', history.length > 0);
       t0 = Date.now(); paintVoice(); orb();
     } catch (e) {
       console.warn('[nia] talk did not start', e);
@@ -229,7 +273,14 @@ export function startNiaChat() {
       else { note(C.offline); setOffline(true); show('chat'); }
     }
   };
-  const toTyping = async () => { await endConv(); show('chat'); input.focus(); };
+  const toTyping = async () => {
+    const fromTalk = kind === 'voice' && history.length > 0;
+    await endConv(); show('chat'); input.focus();
+    if (!fromTalk) return;
+    // carrying on in writing: Nia acknowledges the switch straight away
+    showTyping();
+    try { await connect('text', true); } catch { hideTyping(); note(C.offline); setOffline(true); }
+  };
 
   // her orb, moved by her voice: the clock runs steadily and speaking adds at most ~40% pace; loudness shows as size
   const pts = sphere(420), spr = glowSprite(PALETTES.nia);
