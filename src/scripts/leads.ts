@@ -7,6 +7,7 @@
 import { LEADS } from '../config/site';
 import { COUNTRIES } from '../data/countries';
 import { track, campaignSource } from './analytics';
+import { mountBooking } from './booking';
 
 type Mode = 'demo' | 'call';
 const COPY: Record<Mode, { title: string; lede: string; btn: string; fine: string; company: boolean }> = {
@@ -25,6 +26,7 @@ export function initLeadDialog() {
   const source = campaignSource();
   let mode: Mode = 'demo';
   let lastFocus: HTMLElement | null = null;
+  let unmountBooking: (() => void) | null = null;   // the calendar step after a saved demo request
 
   type Field = 'name' | 'phone' | 'email';
   const clearErrors = () => (['name', 'phone', 'email'] as const).forEach((k) => { $('e-' + k).hidden = true; $('f-' + k).removeAttribute('aria-invalid'); });
@@ -61,6 +63,7 @@ export function initLeadDialog() {
     const c = COPY[m];
     $('dlgTitle').textContent = c.title; $('dlgLede').textContent = c.lede; btn.textContent = c.btn; $('dlgFine').textContent = c.fine;
     dlg.querySelectorAll<HTMLElement>('[data-demo]').forEach((f) => (f.hidden = !c.company));
+    unmountBooking?.(); unmountBooking = null; done.querySelectorAll<HTMLElement>(':scope > [data-std]').forEach((n) => (n.hidden = false));
     form.hidden = false; done.hidden = true; clearErrors();
     dlg.hidden = false; document.body.style.overflow = 'hidden'; dispatchEvent(new Event('nx:scroll-lock'));
     setTimeout(() => $('f-name').focus(), 30);
@@ -109,6 +112,12 @@ export function initLeadDialog() {
       // saved, but no calling system connected yet: a person calls back
       $('doneTitle').textContent = 'Request received';
       $('doneText').textContent = `Thanks, ${first}. Our team will call you back shortly to set up your call with Nia.`;
+    } else if (sent && LEADS.cal?.eventTypeId && lead.email) {
+      // saved: the dialog widens into the calendar; a tap on a time books the demo
+      done.querySelectorAll<HTMLElement>(':scope > [data-std]').forEach((n) => (n.hidden = true));
+      unmountBooking = mountBooking(done, dlg.querySelector<HTMLElement>('.panel')!, { name: lead.name, phone: lead.phone, email: lead.email, company: lead.company, message: lead.message }, close);
+      track('generate_lead', { mode, connected: sent });
+      return;
     } else if (sent) {
       $('doneTitle').textContent = 'Request received';
       $('doneText').textContent = `Thanks, ${first}. Our team will call you within one business day to confirm your demo. You can also pick an exact time now.`;
@@ -139,7 +148,9 @@ export function initLeadDialog() {
     if (!ph.ok) return showError('phone', ph.msg);
     const demo = mode === 'demo';
     const email = demo ? val('f-email') : '';
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showError('email');
+    // the demo needs an email: the calendar invite goes there
+    if (demo && !email) return showError('email', 'Enter your email so we can send your demo invite.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showError('email', 'Check the email address.');
     const lead = {
       type: demo ? 'Demo request' : 'Call me request', name, phone: ph.full, region: ph.region, email,
       company: demo ? val('f-company') : '', message: demo ? val('f-msg') : '',

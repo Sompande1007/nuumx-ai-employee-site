@@ -1,0 +1,83 @@
+/* One-tap demo booking in the lead dialog (scripts/booking.ts). Mockup: mockups/booking/onetap-hifi.
+   The dialog widens into a calendar on laptops; on phones it becomes a sheet with a row of days. */
+.dlg .panel{transition:width .55s var(--ease-out)}
+.dlg .panel.is-wide{width:min(940px,100%);background:linear-gradient(140deg,rgba(255,255,255,.985),rgba(255,255,255,.96))}
+.bk-retry{padding:0 22px}
+.bk-fix{gap:10px}.bk-fix label{font-size:13px;font-weight:500;margin-top:4px}
+.bk-fix input{height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(14,16,19,.16);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.bk-fix input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(14,16,19,.08)}
+.bk-fix input[aria-invalid=true]{border-color:var(--err)}
+.bk-fix .btn-primary{min-height:46px;padding:0 16px;font-size:14px}
+.bk-back{border:0;background:none;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+.dlg .done-state:has(.bk){gap:0}
+
+.bk{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;animation:bk-in .45s var(--ease-out) .12s both}
+@keyframes bk-in{from{opacity:0;transform:translateY(6px)}}
+.bk-side{display:flex;flex-direction:column;align-items:flex-start}
+.bk-ok{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--ok);background:var(--ok-bg);padding:4px 10px 4px 8px;border-radius:999px;margin-bottom:12px}
+.bk-ok svg{width:14px;height:14px}
+.dlg .bk h2,.dlg .bk-done h2{outline:none}
+.bk-who{width:100%;margin:18px 0 0;padding:4px 14px;border-radius:12px;background:rgba(14,16,19,.035);font-size:13.5px}
+.bk-who div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.bk-who div:last-child{border:0}
+.bk-who dt{color:var(--muted)}
+.bk-who dd{margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.bk-skip{margin-top:auto;padding-top:20px;font-size:13.5px;color:var(--muted)}
+.bk-skip button{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.bk-cal{background:#fff;border:1px solid var(--line);border-radius:14px;min-height:440px;display:flex;flex-direction:column}
+.bk-in{display:grid;grid-template-columns:minmax(0,1fr) 196px;flex:1}
+.bk-month{padding:20px 20px 16px;border-right:1px solid var(--line)}
+.bk-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bk-mh strong{font-size:15px;font-weight:600}.bk-mh strong span{color:var(--muted);font-weight:500}
+.bk-mh button{width:32px;height:32px;border:0;border-radius:8px;background:none;font-size:18px;color:var(--ink-2);cursor:pointer}
+.bk-mh button:hover{background:var(--paper)}.bk-mh button:disabled{opacity:.3;cursor:default}
+.bk-wk,.bk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.bk-wk span{font-size:12px;color:var(--muted);text-align:center;padding-bottom:4px}
+.bk-day{height:44px;border:0;border-radius:10px;background:none;font:inherit;font-size:14px;font-weight:500;color:#A9AEB6;font-variant-numeric:tabular-nums;position:relative}
+.bk-day.is-free{background:var(--paper);color:var(--ink);cursor:pointer}
+.bk-day.is-free:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bk-day.is-sel{background:var(--ink)!important;color:#fff!important}
+.bk-day.is-today::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.bk-day:focus-visible,.bk-slot:focus-visible,.bk-mh button:focus-visible,.bk-skip button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bk-times{padding:20px 16px 16px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.bk-th{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.bk-th strong{font-size:14px;font-weight:600}.bk-th strong span{color:var(--muted);font-weight:500}
+.bk-th>span{font-size:12px;color:var(--muted)}
+.bk-list{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:330px;padding:2px}
+.bk-slot{flex:none;min-height:42px;border-radius:999px;border:1px solid rgba(14,16,19,.14);background:#fff;font:inherit;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:border-color .2s,transform .15s}
+.bk-slot:hover{border-color:var(--ink)}.bk-slot:active{transform:scale(.98)}
+.bk-slot.is-busy{background:var(--nx-grad);color:#fff;border-color:transparent}
+.bk-slot:disabled:not(.is-busy){opacity:.45;cursor:default}
+.bk-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:bk-sp .8s linear infinite}
+@keyframes bk-sp{to{transform:rotate(1turn)}}
+.bk-taken{margin:0;padding:8px 10px;border-radius:8px;background:#FBEDEB;color:var(--err);font-size:12.5px;line-height:1.4}
+.bk-none{font-size:13px;color:var(--muted);margin:0}
+.bk-foot{margin:0;border-top:1px solid var(--line);padding:8px;text-align:center;font-size:12px;color:var(--muted)}
+.bk-msg{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding:28px}
+.bk-msg p:first-child{margin:0;font-size:15px;font-weight:500}
+.bk-sk{background:linear-gradient(90deg,#F1F3F5 0,#E7EAEE 40%,#F1F3F5 80%);background-size:300% 100%;animation:bk-sh 1.2s linear infinite;border-radius:8px}
+.bk-skd{height:44px}
+@keyframes bk-sh{to{background-position:-150% 0}}
+.bk-done{animation:bk-in .45s var(--ease-out) .05s both}
+.bk-acts{display:flex;flex-direction:column;margin-top:18px}
+
+/* phones: the dialog becomes a sheet, the calendar a row of days */
+.bk-strip{display:flex;gap:6px;overflow-x:auto;padding:14px 14px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.bk-strip::-webkit-scrollbar{display:none}
+.bk-strip .bk-day{flex:none;width:54px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;scroll-snap-align:start}
+.bk-strip .bk-day small{font-size:10.5px;font-weight:500;opacity:.7;text-transform:uppercase}
+@media (max-width:640px){
+  .dlg:has(.panel.is-wide){place-items:end stretch;padding:0}
+  .dlg .panel.is-wide{width:100%;max-height:calc(100dvh - 40px);border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+  .bk{grid-template-columns:minmax(0,1fr);gap:14px}
+  .bk .bk-who,.bk-lede{display:none}
+  .bk-side h2{font-size:20px}
+  .bk-skip{order:3;padding-top:0}
+  .bk-cal{min-height:0}
+  .bk-in{grid-template-columns:minmax(0,1fr)}
+  .bk-month{border-right:0;padding:14px}
+  .bk-times{padding:8px 14px 14px}
+  .bk-list{display:grid;grid-template-columns:1fr 1fr;max-height:none}
+}
+@media (prefers-reduced-motion:reduce){.bk,.bk-done,.bk-sk,.bk-spin{animation:none}.dlg .panel{transition:none}}

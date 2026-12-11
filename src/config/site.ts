@@ -36,7 +36,10 @@ export const LEADS = {
   formEndpoint: 'https://script.google.com/macros/s/AKfycbwAG9ou5TKv-3d2UDnhgPmmQnQsi2HzE9gQNJGQ9EtbdBwFlTxB5SbN0TOvt0-lCQClWw/exec',
   callMeEndpoint: '',
   whatsapp: '918808102108',
-  bookingUrl: 'https://www.nuumx.ai/calendar'
+  bookingUrl: 'https://cal.com/nuumx-ai-employee-strategic-call/30min',
+  /** One-tap booking after the demo form (scripts/booking.ts): the Cal.com event "Introduction Call" (public, no key).
+   *  Set eventTypeId to 0 to turn it off; the done screen then offers bookingUrl as a link. */
+  cal: { eventTypeId: 8252046 }
 };
 
 /** Nia, the nuumx AI Employee, in ElevenLabs (setup: ../../../integrations/nia-agent/SETUP.md). Public agent: the browser

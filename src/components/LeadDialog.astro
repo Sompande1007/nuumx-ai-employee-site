@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { TOP, REST } from '../data/countries';
+import '../styles/booking.css';
 ---
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" data-lenis-prevent hidden>
   <div class="panel">
@@ -10,12 +11,12 @@ import { TOP, REST } from '../data/countries';
       <p class="lede" id="dlgLede">30 minutes on your own use case. No obligation.</p>
       <div class="fields">
         <div class="field">
-          <label for="f-name">Your name</label>
-          <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Priya Sharma" aria-describedby="e-name" />
+          <label for="f-name">Your name <span class="req" aria-hidden="true">*</span></label>
+          <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Priya Sharma" aria-describedby="e-name" aria-required="true" />
           <span class="err" id="e-name" hidden>Enter your name so we know who to ask for.</span>
         </div>
         <div class="field">
-          <label for="f-phone">Phone or WhatsApp</label>
+          <label for="f-phone">Phone or WhatsApp <span class="req" aria-hidden="true">*</span></label>
           <div class="tel">
             <span class="cc">
               <span class="cc-show" id="ccShow" aria-hidden="true">+91</span>
@@ -24,14 +25,14 @@ import { TOP, REST } from '../data/countries';
                 <optgroup label="All countries">{REST.map((c) => <option value={c.iso} selected={c.iso === 'IN'}>{c.name} (+{c.dial})</option>)}</optgroup>
               </select>
             </span>
-            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" aria-describedby="e-phone" />
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" aria-describedby="e-phone" aria-required="true" />
           </div>
           <span class="err" id="e-phone" hidden></span>
         </div>
         <div class="field" data-demo>
-          <label for="f-email">Work email <small>(optional)</small></label>
-          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="priya@yourcompany.com" aria-describedby="e-email" />
-          <span class="err" id="e-email" hidden>Check the email address, or leave it empty.</span>
+          <label for="f-email">Work email <span class="req" aria-hidden="true">*</span></label>
+          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="priya@yourcompany.com" aria-describedby="e-email" aria-required="true" />
+          <span class="err" id="e-email" hidden>Enter your email so we can send your demo invite.</span>
         </div>
         <div class="field" data-demo>
           <label for="f-company">Company <small>(optional)</small></label>
@@ -47,9 +48,9 @@ import { TOP, REST } from '../data/countries';
       <p class="fine" id="dlgFine">We only use your number to arrange your demo.</p>
     </form>
     <div class="done-state" id="doneState" hidden aria-live="polite">
-      <h2 id="doneTitle" tabindex="-1">Request received</h2>
-      <p class="lede" id="doneText"></p>
-      <div class="acts" id="doneActs"></div>
+      <h2 id="doneTitle" tabindex="-1" data-std>Request received</h2>
+      <p class="lede" id="doneText" data-std></p>
+      <div class="acts" id="doneActs" data-std></div>
     </div>
   </div>
 </div>
@@ -66,6 +67,7 @@ import { TOP, REST } from '../data/countries';
   .dlg .field{display:flex;flex-direction:column;gap:6px}
   .dlg .field label{font-size:13px;font-weight:500}
   .dlg .field label small{font-weight:400;color:var(--muted)}
+  .dlg .req{color:var(--err);font-weight:500;margin-left:1px}
   .dlg .field :is(input,textarea){height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(14,16,19,.16);background:#fff;font:inherit;font-size:15px;color:var(--ink)}
   .dlg .field textarea{height:auto;min-height:84px;padding:11px 14px;line-height:1.45;resize:vertical}
   .dlg .field :is(input,textarea)::placeholder{color:#8A9099}
