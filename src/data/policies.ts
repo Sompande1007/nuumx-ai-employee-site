@@ -1,7 +1,8 @@
-// Privacy Policy and Terms, copied word for word from https://www.nuumx.ai/policies (20 Dec 2026). That page prints the
-// Terms sections out of order; here they follow their own numbers. Text may hold <a>, <strong> and <br>.
-// Changed from the source: PIN code 122002 on both; Terms 12.1 names India and the courts at Gurugram.
-// When a policy changes, change the text here and its "Last Updated" date.
+// PRIVACY: written for this website on 20 Dec 2026, from what the site really does. Update it whenever that changes: a new
+// form field, a new service that receives data, an analytics or ads tag, or cookies.
+// TERMS: copied from https://www.nuumx.ai/policies (20 Dec 2026), in number order, with the PIN code corrected to 122002
+// and 12.1 naming India and the courts at Gurugram.
+// Text may hold <a>, <strong> and <br>. When a policy changes, change its "Last Updated" date too.
 
 export type Block = { p?: string; ul?: string[]; h?: string };
 export interface Policy { title: string; dates: string[]; sections: { id: string; title: string; blocks: Block[] }[] }
@@ -9,8 +10,8 @@ export interface Policy { title: string; dates: string[]; sections: { id: string
 export const PRIVACY: Policy = {
   "title": "Privacy Policy",
   "dates": [
-    "Effective Date: 23/05/2025",
-    "Last Updated: 23/05/2025"
+    "Effective Date: 20/12/2026",
+    "Last Updated: 20/12/2026"
   ],
   "sections": [
     {
@@ -18,7 +19,10 @@ export const PRIVACY: Policy = {
       "title": "Introduction",
       "blocks": [
         {
-          "p": "Nuum X (\"we,\" \"our,\" or \"us\") is committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website and use our services."
+          "p": "Nuum X Ventures Pvt. Ltd. (\"Nuum X,\" \"we,\" \"our,\" or \"us\") runs this website, ai-employee.nuumx.ai, to show businesses our AI Employee and arrange demos. This Privacy Policy explains what personal information we collect when you visit this website, fill in a form, book a demo, or chat or talk with Nia, our AI assistant. It also explains why we collect it, who handles it for us, and the choices you have."
+        },
+        {
+          "p": "It covers this website only. If your business becomes a customer, how we handle your customers' information is set out in our agreement with you. Our main website, nuumx.ai, has its own policy."
         }
       ]
     },
@@ -27,36 +31,45 @@ export const PRIVACY: Policy = {
       "title": "Information We Collect",
       "blocks": [
         {
-          "h": "Information You Provide Directly"
+          "h": "Information You Give Us in a Form"
         },
         {
           "ul": [
-            "<strong>Account Information:</strong> Name, email address, username, and password when you create an account",
-            "<strong>Profile Information:</strong> Additional details you choose to provide in your user profile",
-            "<strong>Communication Data:</strong> Messages, feedback, and correspondence you send to us",
-            "<strong>Payment Information:</strong> Billing details and payment card information (processed securely through third-party payment processors)"
+            "<strong>Book a free demo:</strong> your name, phone or WhatsApp number, country and work email and, if you choose to add them, your company name and a message",
+            "<strong>Get a call from Nia:</strong> your name, phone number and country",
+            "<strong>Demo booking:</strong> the date and time you pick and your time zone"
           ]
+        },
+        {
+          "h": "Conversations With Nia"
+        },
+        {
+          "ul": [
+            "<strong>Typed chats:</strong> the messages you send and Nia's replies",
+            "<strong>Voice conversations:</strong> your voice, which may be recorded, and a written transcript. Your browser asks for permission to use your microphone first, and you can type instead",
+            "<strong>Details you share:</strong> anything you tell Nia, such as your name, phone number, email, business, number of enquiries and preferred demo time"
+          ]
+        },
+        {
+          "p": "Please don't share sensitive information with Nia, such as passwords, payment details, government ID numbers or health information. We don't need it to arrange a demo."
         },
         {
           "h": "Information Collected Automatically"
         },
         {
           "ul": [
-            "<strong>Usage Data:</strong> How you interact with our website and services, including pages visited, features used, and time spent",
-            "<strong>Device Information:</strong> IP address, browser type, operating system, device identifiers, and technical specifications",
-            "<strong>Cookies and Tracking Technologies:</strong> Information collected through cookies, web beacons, and similar technologies",
-            "<strong>Log Data:</strong> Server logs, error reports, and system activity records"
+            "<strong>Technical information:</strong> your IP address, browser and device type, and the pages requested, which our hosting provider and the services below receive when your browser connects to them",
+            "<strong>Where you came from:</strong> if you arrive from one of our ads or campaign links, the campaign details in that link. We save them with your request if you send a form"
           ]
         },
         {
-          "h": "Information from Third Parties"
+          "h": "Information You Send Us Directly"
         },
         {
-          "ul": [
-            "<strong>Social Media:</strong> Information from social media platforms if you choose to connect your accounts",
-            "<strong>Service Providers:</strong> Data from third-party services we use to provide our platform",
-            "<strong>Public Sources:</strong> Publicly available information that may be relevant to our services"
-          ]
+          "p": "If you message us on WhatsApp, call or email us, we receive your contact details and what you send."
+        },
+        {
+          "p": "This website has no user accounts and takes no payments, so we don't collect passwords or card details here."
         }
       ]
     },
@@ -66,117 +79,69 @@ export const PRIVACY: Policy = {
       "blocks": [
         {
           "ul": [
-            "<strong>Service Provision:</strong> To provide, maintain, and improve our AI services and platform",
-            "<strong>Account Management:</strong> To create and manage your account, authenticate users, and provide customer support",
-            "<strong>Personalization:</strong> To customize your experience and provide relevant content and recommendations",
-            "<strong>Communication:</strong> To send you updates, notifications, and respond to your inquiries",
-            "<strong>Analytics:</strong> To analyze usage patterns, improve our services, and develop new features",
-            "<strong>Security:</strong> To protect against fraud, unauthorized access, and other security threats",
-            "<strong>Legal Compliance:</strong> To comply with applicable laws, regulations, and legal processes"
+            "<strong>Arranging your demo or call:</strong> to contact you by phone, WhatsApp or email, book your time and send the invite",
+            "<strong>Answering you:</strong> so Nia and our team can reply to your questions and carry on a conversation when you move between typing and talking",
+            "<strong>Preparing for your demo:</strong> to understand your business and what you need",
+            "<strong>Improving Nia and this website:</strong> to review conversations, fix mistakes and see which campaigns bring visitors",
+            "<strong>Security:</strong> to prevent spam, misuse and fraud",
+            "<strong>Legal compliance:</strong> to meet our legal obligations and handle disputes"
           ]
+        },
+        {
+          "p": "We use your information with your consent, which you give by sending a form or starting a conversation with Nia, or where the law otherwise allows it. If European or UK data protection law applies to you, we rely on your consent, on taking steps you asked for before a contract, on our legitimate interest in running and protecting this website, or on a legal obligation."
         }
       ]
     },
     {
-      "id": "information-sharing-and-disclosure",
-      "title": "Information Sharing and Disclosure",
+      "id": "nia-is-an-ai",
+      "title": "Nia Is an AI",
       "blocks": [
         {
-          "h": "With Your Consent"
+          "p": "Nia is an AI assistant, not a person. Her replies are generated automatically and can be wrong, so please check anything important with our team. Nia doesn't make decisions that have legal or similarly significant effects on you."
         },
         {
-          "p": "We will share personal information with third parties when you explicitly consent to such sharing."
-        },
+          "p": "If you'd rather not talk to an AI, use the \"Book a free demo\" form or message us on WhatsApp."
+        }
+      ]
+    },
+    {
+      "id": "who-we-share-it-with",
+      "title": "Who We Share It With",
+      "blocks": [
         {
-          "h": "Service Providers"
-        },
-        {
-          "p": "We work with trusted third-party service providers who assist us in operating our platform, including:"
+          "p": "We don't sell your personal information. These companies handle it for us, or receive it when you use their service:"
         },
         {
           "ul": [
-            "Cloud hosting and infrastructure providers",
-            "Payment processing services",
-            "Analytics and monitoring tools",
-            "Customer support platforms"
+            "<strong>ElevenLabs:</strong> runs Nia's voice and chat, and processes and stores those conversations, using AI model providers to generate her replies",
+            "<strong>Google:</strong> stores the requests you send us (Google Sheets), emails them to our team, and hosts the demo video call (Google Meet)",
+            "<strong>Cal.com:</strong> shows our free times and books your demo. It receives your name, email, phone number, time zone and, if you gave them, your company and message",
+            "<strong>Vercel:</strong> hosts this website",
+            "<strong>WhatsApp (Meta):</strong> carries your messages if you choose to contact us there"
           ]
         },
         {
-          "h": "Legal Requirements"
-        },
-        {
-          "p": "We may disclose information when required by law, court order, or government request, or to:"
+          "p": "Each of them also has its own privacy policy. We may also share information:"
         },
         {
           "ul": [
-            "Protect our rights, property, or safety",
-            "Investigate potential violations of our terms of service",
-            "Respond to claims of illegal activity or infringement"
+            "when the law, a court order or a government authority requires it",
+            "to protect our rights, property or safety, or those of others",
+            "as part of a merger, acquisition or sale of our business",
+            "with anyone else, when you give your consent"
           ]
-        },
-        {
-          "h": "Business Transfers"
-        },
-        {
-          "p": "In the event of a merger, acquisition, or sale of assets, your information may be transferred as part of the transaction."
         }
       ]
     },
     {
-      "id": "data-security",
-      "title": "Data Security",
+      "id": "cookies-and-browser-storage",
+      "title": "Cookies and Browser Storage",
       "blocks": [
         {
-          "p": "We implement appropriate technical and organizational measures to protect your personal information, including:"
+          "p": "This website doesn't set advertising or analytics cookies. It keeps two small items in your browser's session storage: the AI Employee you chose to view, and the campaign link you arrived from. Both are cleared when you close the tab."
         },
         {
-          "ul": [
-            "<strong>Encryption:</strong> Data encryption in transit and at rest",
-            "<strong>Access Controls:</strong> Limited access to personal information on a need-to-know basis",
-            "<strong>Security Monitoring:</strong> Regular security assessments and monitoring for threats",
-            "<strong>Employee Training:</strong> Staff training on data protection and security practices"
-          ]
-        },
-        {
-          "p": "Despite our efforts, no method of transmission over the internet or electronic storage is 100% secure"
-        }
-      ]
-    },
-    {
-      "id": "your-rights-and-choices",
-      "title": "Your Rights and Choices",
-      "blocks": [
-        {
-          "ul": [
-            "<strong>Access and Portability:</strong> Request access to your data or receive a copy in a portable format",
-            "<strong>Correction and Updates:</strong> Correct inaccuracies or update your preferences",
-            "<strong>Deletion:</strong> Request deletion of your personal information or delete your account",
-            "<strong>Opt-Out Rights:</strong> Unsubscribe from marketing, opt out of processing, or disable cookies"
-          ]
-        },
-        {
-          "p": "To exercise these rights, please contact us using the details in the \"Contact Us\" section."
-        }
-      ]
-    },
-    {
-      "id": "cookies-and-tracking-technologies",
-      "title": "Cookies and Tracking Technologies",
-      "blocks": [
-        {
-          "p": "We use cookies to remember preferences, analyze usage, provide personalized content, and enhance security."
-        },
-        {
-          "p": "You can control cookies through your browser, but some features may not work correctly if disabled"
-        }
-      ]
-    },
-    {
-      "id": "third-party-links-and-services",
-      "title": "Third-Party Links and Services",
-      "blocks": [
-        {
-          "p": "Our site may include links or integrations with third-party services. Please review their privacy policies separately."
+          "p": "Services you open from this website, such as WhatsApp or our Cal.com page, may set their own cookies. If we start using analytics or advertising tools here, we will update this policy and ask for your consent where the law requires it."
         }
       ]
     },
@@ -185,16 +150,7 @@ export const PRIVACY: Policy = {
       "title": "International Data Transfers",
       "blocks": [
         {
-          "p": "Your data may be transferred internationally. We implement safeguards to ensure compliance with applicable laws."
-        }
-      ]
-    },
-    {
-      "id": "childrens-privacy",
-      "title": "Children's Privacy",
-      "blocks": [
-        {
-          "p": "We do not knowingly collect personal information from children under 13 (or minimum age per local law)."
+          "p": "We are based in India. The companies listed above may process your information in other countries, including the United States. When this happens, we take the steps that applicable law requires to protect it."
         }
       ]
     },
@@ -203,7 +159,60 @@ export const PRIVACY: Policy = {
       "title": "Data Retention",
       "blocks": [
         {
-          "p": "We retain data only as long as needed for service provision, legal compliance, and legitimate business needs."
+          "p": "We keep your information only as long as we need it to arrange your demo, follow up on your enquiry, improve Nia and meet our legal obligations. We then delete it or make it anonymous. You can ask us to delete it sooner, including recordings and transcripts of your conversations with Nia."
+        }
+      ]
+    },
+    {
+      "id": "data-security",
+      "title": "Data Security",
+      "blocks": [
+        {
+          "p": "This website and its forms use encrypted connections (HTTPS), and access to your information is limited to people who need it for their work. Despite our efforts, no method of transmission over the internet or electronic storage is 100% secure. If a breach affects your personal information, we will notify you and the authorities as the law requires."
+        }
+      ]
+    },
+    {
+      "id": "your-rights-and-choices",
+      "title": "Your Rights and Choices",
+      "blocks": [
+        {
+          "p": "Depending on the law that applies to you, including India's Digital Personal Data Protection Act, 2023, you can:"
+        },
+        {
+          "ul": [
+            "<strong>Access:</strong> ask what personal information we hold about you, how we use it and who we share it with",
+            "<strong>Correct:</strong> ask us to correct or update it",
+            "<strong>Delete:</strong> ask us to erase it",
+            "<strong>Withdraw consent:</strong> at any time, as easily as you gave it. This doesn't affect what we did before you withdrew it",
+            "<strong>Opt out:</strong> tell us to stop contacting you",
+            "<strong>Nominate:</strong> name someone to use these rights for you if you die or become unable to",
+            "<strong>Complain:</strong> raise a grievance with us"
+          ]
+        },
+        {
+          "p": "To use any of these rights, email <a href=\"mailto:privacy@nuumx.ai\">privacy@nuumx.ai</a>. We may need to confirm who you are first. So we can find a conversation with Nia, tell us the phone number or email you gave her and roughly when you spoke."
+        },
+        {
+          "p": "If you're not satisfied with our answer, you can complain to the Data Protection Board of India or, if you live elsewhere, to your local data protection authority."
+        }
+      ]
+    },
+    {
+      "id": "childrens-privacy",
+      "title": "Children's Privacy",
+      "blocks": [
+        {
+          "p": "This website is for businesses and is not meant for anyone under 18. We do not knowingly collect personal information from children. If you think a child has given us theirs, contact us and we will delete it."
+        }
+      ]
+    },
+    {
+      "id": "third-party-links-and-services",
+      "title": "Third-Party Links and Services",
+      "blocks": [
+        {
+          "p": "This website links to other sites, including nuumx.ai, WhatsApp, Cal.com and our social media pages. Please review their privacy policies separately."
         }
       ]
     },
@@ -212,7 +221,7 @@ export const PRIVACY: Policy = {
       "title": "Changes to This Privacy Policy",
       "blocks": [
         {
-          "p": "We may update this policy. We will notify you via website updates, email, or in-app messages where applicable."
+          "p": "We may update this policy. We will post the new version on this page and change the \"Last Updated\" date. If a change is significant, we will make it clear on this website."
         }
       ]
     },
@@ -221,7 +230,7 @@ export const PRIVACY: Policy = {
       "title": "Contact Us",
       "blocks": [
         {
-          "p": "If you have questions or requests, contact us:<br>Email: <a href=\"mailto:privacy@nuumx.ai\">privacy@nuumx.ai</a><br>Address: Nuum X Ventures Pvt. Ltd. DLF Forum, Cybercity, Phase 3, Sector 24, Gurugram, Haryana, India – 122002<br>Phone: <a href=\"tel:+918808102108\">+91 8808-102-108</a><br>EU Data Protection Officer: <a href=\"mailto:dpo@nuumx.ai\">dpo@nuumx.ai</a>"
+          "p": "For questions, requests or grievances about your personal information:<br>Email: <a href=\"mailto:privacy@nuumx.ai\">privacy@nuumx.ai</a><br>Address: Nuum X Ventures Pvt. Ltd. DLF Forum, Cybercity, Phase 3, Sector 24, Gurugram, Haryana, India – 122002<br>Phone: <a href=\"tel:+918808102108\">+91 8808-102-108</a><br>EU Data Protection Officer: <a href=\"mailto:dpo@nuumx.ai\">dpo@nuumx.ai</a>"
         }
       ]
     }
