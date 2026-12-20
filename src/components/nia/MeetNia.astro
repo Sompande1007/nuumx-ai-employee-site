@@ -1,6 +1,6 @@
 ---
 // Meet your AI Employee (just after the hero): one obsidian card per AI Employee (Nel, Neo, Noa, Nav, Nya) on a concave
-// ring that turns like the testimonials. Each card shows an orb, a name and a designation. Hovering the front card lets
+// ring that turns like the testimonials. Each card shows an orb, a name, a designation and the place their story is set in. Hovering the front card lets
 // the ring settle and opens it sideways (a clip reveal) to the captions of their recorded introduction and two buttons,
 // Hear <name>; the cards either side slide along the ring to make room. Clicking a side card brings it round and opens
 // it. Drag, flick or the arrow keys turn the ring. Phones: full cards in a row that drifts and swipes.
@@ -45,7 +45,7 @@ const cards = [0, 1].flatMap((copy) => EMPLOYEE_ORDER.map((k) => ({ k, copy, src
                     {Array.from({ length: 30 }, (_, i) => <circle cx="450" cy="450" r={60 + i * 14} />)}
                   </svg>
                   <canvas aria-hidden="true"></canvas>
-                  <p class="emp-meta" aria-hidden="true"><span>nuumx</span><span class="emp-no">{e.no}</span><span class="emp-ht"><i></i>{M.hiredTag}</span></p>
+                  <p class="emp-meta"><span class="emp-place"><Icon name="material-symbols:location-on" class="icon" />{e.place}</span><span class="emp-no" aria-hidden="true">{e.no}</span><span class="emp-ht" aria-hidden="true"><i></i>{M.hiredTag}</span></p>
                   <div class="emp-who"><h3 class="emp-nm" id={copy ? undefined : `emp-${k}`}>{e.name}</h3><p class="emp-spec">{e.spec}</p></div>
                 </div>
                 <div class="emp-pan">

@@ -57,6 +57,7 @@ export const MEET = {
  * (empty until the recording exists: the card then shows the first two lines and no Hear button). */
 export type Intro = {
   name: string; no: string; spec: string;
+  place: string;  // where their How it works story is set (data/how-it-works.ts); the pin on the card
   ind: string;    // the industry chip
   show: string;   // the button: "Show me <show>" (the chip's word, lower case)
   story: string;  // the confirmation: "This page now follows <name> through <story>." (matches their How it works story)
@@ -65,7 +66,7 @@ export type Intro = {
 export const INTROS: Record<Employee, Intro> = {
   nia: {
     // Nel was called Nia until 2026-12-08; Nia is now only the calling agent (her recording, nia-intro.mp3, is off the cards)
-    name: 'Nel', no: 'No. 001', spec: 'Property sales specialist',
+    name: 'Nel', no: 'No. 001', spec: 'Property sales specialist', place: 'Dubai, UAE',
     ind: 'Real estate', show: 'real estate', story: 'a late-night property enquiry',
     phrases: [
       [0, 1.31, "Hi, I'm Nel."], [1.6, 4.06, 'Your AI Employee for property sales.'],
@@ -78,7 +79,7 @@ export const INTROS: Record<Employee, Intro> = {
     ]
   },
   neo: {
-    name: 'Neo', no: 'No. 003', spec: 'Healthcare concierge',
+    name: 'Neo', no: 'No. 003', spec: 'Healthcare concierge', place: 'Sydney, Australia',
     ind: 'Healthcare', show: 'healthcare', story: 'a patient’s Saturday evening message',
     phrases: [
       [0, 1.43, "Hi, I'm Neo."], [1.66, 3.77, 'Your AI Employee for healthcare.'],
@@ -90,7 +91,7 @@ export const INTROS: Record<Employee, Intro> = {
     ]
   },
   noa: {
-    name: 'Noa', no: 'No. 002', spec: 'Admissions counsellor',
+    name: 'Noa', no: 'No. 002', spec: 'Admissions counsellor', place: 'London, UK',
     ind: 'Education', show: 'education', story: 'a parent’s Sunday afternoon question',
     phrases: [
       [0, 1.31, "Hi, I'm Noa."], [1.61, 4.12, 'Your AI Employee for school admissions.'],
@@ -101,7 +102,7 @@ export const INTROS: Record<Employee, Intro> = {
     ]
   },
   nav: {
-    name: 'Nav', no: 'No. 004', spec: 'Mortgage advisor',
+    name: 'Nav', no: 'No. 004', spec: 'Mortgage advisor', place: 'California, USA',
     ind: 'Mortgages', show: 'mortgages', story: 'a buyer’s 7:05 am mortgage question',
     phrases: [
       [0, 1.3, "Hi, I'm Nav."], [1.6, 3.7, 'Your AI Employee for mortgages.'],
@@ -113,7 +114,7 @@ export const INTROS: Record<Employee, Intro> = {
     ]
   },
   nya: {
-    name: 'Nya', no: 'No. 005', spec: 'Life cover advisor',
+    name: 'Nya', no: 'No. 005', spec: 'Life cover advisor', place: 'Gurugram, India',
     ind: 'Insurance', show: 'insurance', story: 'a lunch-break question about life cover',
     phrases: [
       [0, 1.22, "Hi, I'm Nya."], [1.53, 3.59, 'Your AI Employee for insurance.'],
