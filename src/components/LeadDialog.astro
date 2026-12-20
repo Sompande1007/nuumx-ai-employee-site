@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import { TOP, REST } from '../data/countries';
 import '../styles/booking.css';
+import { path } from '../data/links';
 ---
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" data-lenis-prevent hidden>
   <div class="panel">
@@ -45,7 +46,7 @@ import '../styles/booking.css';
         <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
         <button class="btn-primary submit" id="submitBtn" type="submit">Book my demo</button>
       </div>
-      <p class="fine" id="dlgFine">We only use your number to arrange your demo.</p>
+      <p class="fine"><span id="dlgFine">We only use your number to arrange your demo.</span> <a href={path('/privacy-policy/')} target="_blank" rel="noopener">Privacy Policy</a></p>
     </form>
     <div class="done-state" id="doneState" hidden aria-live="polite">
       <h2 id="doneTitle" tabindex="-1" data-std>Request received</h2>
@@ -85,6 +86,7 @@ import '../styles/booking.css';
   .dlg .err{font-size:12.5px;color:var(--err)}
   .dlg .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .dlg .submit{margin-top:6px;width:100%}
+  .dlg .fine a{white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
   .dlg .fine{font-size:12.5px;color:var(--muted);margin-top:12px;text-align:center}
   .dlg .done-state{display:flex;flex-direction:column;gap:12px}
   .dlg .acts{display:flex;flex-direction:column;gap:10px;margin-top:8px}

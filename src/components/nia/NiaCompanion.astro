@@ -8,6 +8,7 @@
 import { Icon } from 'astro-icon/components';
 import NiaMark from './NiaMark.astro';
 import { NIA_CHAT as C } from '../../data/nia';
+import { path } from '../../data/links';
 ---
 <aside class="nia-comp" aria-label="Nia" hidden>
   <NiaMark size={46} dark fixed />
@@ -33,7 +34,7 @@ import { NIA_CHAT as C } from '../../data/nia';
       <button class="nc-mic" type="button" data-nia="voice" aria-label={C.talk} data-track="chat_talk"><Icon name="material-symbols:mic-outline" /></button>
       <button class="nc-send" type="submit" aria-label={C.send}><Icon name="material-symbols:arrow-forward" /></button>
     </form>
-    <p class="nc-foot"><span>{C.foot}</span><button type="button" data-open="call" data-track="chat_call">{C.callLink}</button></p>
+    <p class="nc-foot"><span>{C.foot} <a href={path('/privacy-policy/')} target="_blank" rel="noopener">{C.privacy}</a></span><button type="button" data-open="call" data-track="chat_call">{C.callLink}</button></p>
   </div>
 
   <div class="nc-voice" hidden>
@@ -46,6 +47,7 @@ import { NIA_CHAT as C } from '../../data/nia';
       <button type="button" class="nc-b" data-nia="type"><Icon name="material-symbols:chat-outline" /><span>{C.typeInstead}</span></button>
       <button type="button" class="nc-b nc-end" data-nia="end">{C.end}</button>
     </div>
+    <p class="nc-vfoot">{C.voiceFoot} <a href={path('/privacy-policy/')} target="_blank" rel="noopener">{C.privacy}</a></p>
   </div>
 
   <div class="nc-block" hidden>
@@ -111,6 +113,9 @@ import { NIA_CHAT as C } from '../../data/nia';
   .nc-send{background:var(--nx-grad)}
   .nc-send:disabled{opacity:.45;cursor:default}
   .nc-foot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;padding:2px 14px 12px;font-size:11.5px;line-height:1.4;color:rgba(255,255,255,.5)}
+  .nc-vfoot{margin:0;font-size:11.5px;line-height:1.4;text-align:center;color:rgba(255,255,255,.6)}
+  .nc-foot a,.nc-vfoot a{white-space:nowrap;color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:2px}
+  .nc-foot a:focus-visible,.nc-vfoot a:focus-visible{outline:2px solid #fff;outline-offset:3px}
   .nc-foot button{flex:none;padding:0;border:0;background:none;color:rgba(255,255,255,.85);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 
   .nc-voice,.nc-block{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;min-height:0}
