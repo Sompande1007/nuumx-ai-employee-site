@@ -1,5 +1,6 @@
 // Privacy Policy and Terms, copied word for word from https://www.nuumx.ai/policies (20 Dec 2026). That page prints the
 // Terms sections out of order; here they follow their own numbers. Text may hold <a>, <strong> and <br>.
+// Changed from the source: PIN code 122002 on both; Terms 12.1 names India and the courts at Gurugram.
 // When a policy changes, change the text here and its "Last Updated" date.
 
 export type Block = { p?: string; ul?: string[]; h?: string };
@@ -220,7 +221,7 @@ export const PRIVACY: Policy = {
       "title": "Contact Us",
       "blocks": [
         {
-          "p": "If you have questions or requests, contact us:<br>Email: <a href=\"mailto:privacy@nuumx.ai\">privacy@nuumx.ai</a><br>Address: Nuum X Ventures Pvt. Ltd. DLF Forum, Cybercity, Phase 3, Sector 24, Gurugram, Haryana, India – 2121003<br>Phone: <a href=\"tel:+918808102108\">+91 8808-102-108</a><br>EU Data Protection Officer: <a href=\"mailto:dpo@nuumx.ai\">dpo@nuumx.ai</a>"
+          "p": "If you have questions or requests, contact us:<br>Email: <a href=\"mailto:privacy@nuumx.ai\">privacy@nuumx.ai</a><br>Address: Nuum X Ventures Pvt. Ltd. DLF Forum, Cybercity, Phase 3, Sector 24, Gurugram, Haryana, India – 122002<br>Phone: <a href=\"tel:+918808102108\">+91 8808-102-108</a><br>EU Data Protection Officer: <a href=\"mailto:dpo@nuumx.ai\">dpo@nuumx.ai</a>"
         }
       ]
     }
@@ -231,7 +232,7 @@ export const TERMS: Policy = {
   "title": "Terms of Use",
   "dates": [
     "Effective Date: 23/05/2025",
-    "Last Updated: 23/05/2025"
+    "Last Updated: 20/12/2026"
   ],
   "sections": [
     {
@@ -460,7 +461,7 @@ export const TERMS: Policy = {
           "h": "12.1 Governing Law"
         },
         {
-          "p": "These Terms are governed by the laws of [Insert Jurisdiction], without regard to conflict of law principles."
+          "p": "These Terms are governed by the laws of India, without regard to conflict of law principles. Subject to Section 12.2, the courts at Gurugram, Haryana, India will have jurisdiction."
         },
         {
           "h": "12.2 Arbitration"
@@ -496,7 +497,7 @@ export const TERMS: Policy = {
           "h": "13.4 Contact Information"
         },
         {
-          "p": "For questions about these Terms, please contact us at:<br>Email: <a href=\"mailto:legal@nuumx.ai\">legal@nuumx.ai</a><br>Address: Nuum X Ventures Pvt. Ltd. DLF Forum, Cybercity, Phase 3, Sector 24, Gurugram, Haryana, India – 2121003"
+          "p": "For questions about these Terms, please contact us at:<br>Email: <a href=\"mailto:legal@nuumx.ai\">legal@nuumx.ai</a><br>Address: Nuum X Ventures Pvt. Ltd. DLF Forum, Cybercity, Phase 3, Sector 24, Gurugram, Haryana, India – 122002"
         }
       ]
     }
