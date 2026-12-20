@@ -2,7 +2,7 @@
 // The end state: one nuumx window where Nel runs Priya's whole journey as one conversation.
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
-import wordmark from '../../assets/nuumx-wordmark.png';
+import logo from '../../assets/nuumx-logo.png';
 
 const leads = [
   { av: 'PS', name: 'Priya Sharma', status: 'Visit booked, Sat', on: true },
@@ -26,7 +26,7 @@ const facts = [
 import NiaMark from '../nia/NiaMark.astro';
 ---
 <div class="win one" id="one">
-  <div class="ot"><Image src={wordmark} alt="" width={59} height={16} densities={[1, 2]} /><small class="ot-nia"><NiaMark size={24} fixed /><b>Nel</b> is working this lead</small></div>
+  <div class="ot"><Image src={logo} alt="" width={71} height={16} densities={[1, 2, 3]} /><small class="ot-nia"><NiaMark size={24} fixed /><b>Nel</b> is working this lead</small></div>
   <div class="ob">
     <aside class="side">
       <span class="srch"><Icon name="material-symbols:search" class="icon" />Search leads</span>

@@ -76,7 +76,7 @@
 .ft-in{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:clamp(40px,6svh,56px) clamp(16px,4vw,48px) 28px}
 .ft-top{display:grid;gap:40px 64px}
 @media (min-width:1024px){.ft-top{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
-.ft-brand img{display:block;height:32px;width:auto}
+.ft-brand img{display:block;height:56px;width:auto}
 .ft-brand p{max-width:32ch;margin-top:16px;font-size:14.5px;line-height:1.55;color:var(--muted)}
 .ft-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
 @media (min-width:768px){.ft-cols{grid-template-columns:repeat(4,minmax(0,1fr))}}

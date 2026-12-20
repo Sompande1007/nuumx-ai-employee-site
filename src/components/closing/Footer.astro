@@ -2,7 +2,7 @@
 // Footer: brand and tagline, page and nuumx.ai links, how to reach us, then the legal line and social links.
 import { Image } from 'astro:assets';
 import '../../styles/closing.css';
-import wordmark from '../../assets/nuumx-wordmark.png';
+import logo from '../../assets/nuumx-logo-tagline.png';
 import { FOOTER as F } from '../../data/footer';
 import { LEADS } from '../../config/site';
 const wa = String(LEADS.whatsapp || '').replace(/\D/g, '');
@@ -13,7 +13,7 @@ const waLabel = wa ? `+${wa.slice(0, 2)} ${wa.slice(2, 7)} ${wa.slice(7)}` : '';
   <div class="ft-in">
     <div class="ft-top">
       <div class="ft-brand">
-        <a href="#top" aria-label="nuumx, back to top"><Image src={wordmark} alt="nuumx" width={118} height={32} densities={[1, 2, 3]} /></a>
+        <a href="#top" aria-label="nuumx, back to top"><Image src={logo} alt="nuumx, Inspiring tomorrow" width={159} height={56} densities={[1, 2, 3]} /></a>
         <p>{F.tagline}</p>
       </div>
       <nav class="ft-cols" aria-label="Footer">
