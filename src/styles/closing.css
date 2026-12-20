@@ -87,6 +87,7 @@
 .ft-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;margin-top:clamp(28px,4svh,40px);padding-top:18px;border-top:1px solid rgba(14,16,19,.08);font-size:13px;color:var(--muted)}
 .ft-bottom a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .ft-bottom a:hover{color:var(--ink)}
+.ft-policy{margin-left:8px;white-space:nowrap}
 .ft-social{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none}
 .ft-social a{text-decoration:none}
 .ft a:focus-visible,.ft button:focus-visible{outline:2px solid #5A6A9E;outline-offset:3px;border-radius:4px}

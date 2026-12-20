@@ -34,5 +34,8 @@ export const FOOTER = {
   ],
   legal: '© 2026 Nuum X Ventures Pvt. Ltd. All rights reserved.',
   note: 'Prices in ₹, GST extra at 18%.',
-  policies: { label: 'Policies', href: 'https://www.nuumx.ai/policies' }
+  policies: [ // this site's own pages (src/data/policies.ts)
+    { label: 'Privacy Policy', href: '/privacy-policy/' },
+    { label: 'Terms of Service', href: '/terms-of-service/' }
+  ]
 };

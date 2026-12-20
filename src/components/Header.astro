@@ -3,14 +3,16 @@ import { Image } from 'astro:assets';
 import logo from '../assets/nuumx-logo.png';
 import logoTagline from '../assets/nuumx-logo-tagline.png';
 import { SITE } from '../config/site';
+import { fromPage } from '../data/links';
+const to = fromPage(Astro.url.pathname);
 ---
 <header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="nuumx home">
+  <a class="brand" href={to('#top')} aria-label="nuumx home">
     <Image class="brand-full" src={logoTagline} alt="" width={125} height={44} densities={[1, 2, 3]} loading="eager" />
     <Image class="brand-short" src={logo} alt="" width={125} height={28} densities={[1, 2, 3]} loading="eager" />
   </a>
   <nav class="links glass" aria-label="Page sections">
-    {SITE.nav.map((item) => <a href={item.href} data-track={item.track} data-also={item.also?.join(' ')}>{item.label}</a>)}
+    {SITE.nav.map((item) => <a href={to(item.href)} data-track={item.track} data-also={item.also?.join(' ')}>{item.label}</a>)}
   </nav>
   <div class="nav-end">
     <button class="nav-cta" type="button" data-open="demo" data-track="nav_demo">Book a free demo</button>

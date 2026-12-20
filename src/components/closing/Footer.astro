@@ -5,6 +5,8 @@ import '../../styles/closing.css';
 import logo from '../../assets/nuumx-logo-tagline.png';
 import { FOOTER as F } from '../../data/footer';
 import { LEADS } from '../../config/site';
+import { fromPage, path } from '../../data/links';
+const to = fromPage(Astro.url.pathname);
 const wa = String(LEADS.whatsapp || '').replace(/\D/g, '');
 const waHref = wa ? `https://wa.me/${wa}` : '';
 const waLabel = wa ? `+${wa.slice(0, 2)} ${wa.slice(2, 7)} ${wa.slice(7)}` : '';
@@ -13,14 +15,14 @@ const waLabel = wa ? `+${wa.slice(0, 2)} ${wa.slice(2, 7)} ${wa.slice(7)}` : '';
   <div class="ft-in">
     <div class="ft-top">
       <div class="ft-brand">
-        <a href="#top" aria-label="nuumx, back to top"><Image src={logo} alt="nuumx, Inspiring tomorrow" width={159} height={56} densities={[1, 2, 3]} /></a>
+        <a href={to('#top')} aria-label="nuumx, back to top"><Image src={logo} alt="nuumx, Inspiring tomorrow" width={159} height={56} densities={[1, 2, 3]} /></a>
         <p>{F.tagline}</p>
       </div>
       <nav class="ft-cols" aria-label="Footer">
         {F.columns.map((c) => (
           <div>
             <p class="ft-h">{c.title}</p>
-            <ul>{c.links.map((l) => <li><a href={l.href} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a></li>)}</ul>
+            <ul>{c.links.map((l) => <li><a href={to(l.href)} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a></li>)}</ul>
           </div>
         ))}
         <div>
@@ -35,7 +37,7 @@ const waLabel = wa ? `+${wa.slice(0, 2)} ${wa.slice(2, 7)} ${wa.slice(7)}` : '';
       </nav>
     </div>
     <div class="ft-bottom">
-      <p>{F.legal} <span>{F.note}</span> <a href={F.policies.href} target="_blank" rel="noopener">{F.policies.label}</a></p>
+      <p>{F.legal} <span>{F.note}</span> {F.policies.map((l) => <a class="ft-policy" href={path(l.href)}>{l.label}</a>)}</p>
       <ul class="ft-social" aria-label="nuumx on social media">{F.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}</ul>
     </div>
   </div>
